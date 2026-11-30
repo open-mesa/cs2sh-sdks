@@ -1,0 +1,44 @@
+{
+  "id": "live-cursor-mismatch",
+  "description": "A live 400 surfaces details.code and field.",
+  "operation": "live.youpin.listings",
+  "depends_on_unreleased": true,
+  "params": {
+    "cursor": "token-from-another-path"
+  },
+  "responses": [
+    {
+      "status": 400,
+      "headers": {
+        "X-Request-ID": "mm"
+      },
+      "body": {
+        "error": "validation_error",
+        "message": "Cursor belongs to a different live path; send it to the path that returned it",
+        "request_id": "mm",
+        "details": {
+          "code": "cursor_mismatch",
+          "field": "cursor",
+          "path": "/v1/live/csfloat/listings"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/youpin/listings",
+        "json": {
+          "cursor": "token-from-another-path"
+        }
+      }
+    ],
+    "error": {
+      "class": "validation",
+      "details_code": "cursor_mismatch",
+      "field": "cursor"
+    },
+    "sleeps": []
+  }
+}

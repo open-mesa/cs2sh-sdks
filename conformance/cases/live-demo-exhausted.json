@@ -1,0 +1,50 @@
+{
+  "id": "live-demo-exhausted",
+  "description": "A demo key out of live requests gets forbidden with details code live_demo_exhausted.",
+  "operation": "live.csfloat.listings",
+  "depends_on_unreleased": true,
+  "params": {
+    "filters": {
+      "weapon": "AK-47"
+    }
+  },
+  "responses": [
+    {
+      "status": 403,
+      "headers": {
+        "X-Request-ID": "demo",
+        "X-Live-Demo-Limit": "100",
+        "X-Live-Demo-Remaining": "0"
+      },
+      "body": {
+        "error": "forbidden",
+        "message": "This demo key has used all of its live requests",
+        "request_id": "demo",
+        "details": {
+          "code": "live_demo_exhausted",
+          "limit": 100
+        }
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/csfloat/listings",
+        "json": {
+          "filters": {
+            "weapon": "AK-47"
+          },
+          "raw_response": false
+        }
+      }
+    ],
+    "error": {
+      "class": "forbidden",
+      "status": 403,
+      "details_code": "live_demo_exhausted"
+    },
+    "sleeps": []
+  }
+}

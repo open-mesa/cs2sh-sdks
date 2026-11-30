@@ -1,0 +1,79 @@
+{
+  "response_time": "2026-06-08T14:40:39.567Z",
+  "run_date": "2026-06-08",
+  "items": {
+    "AWP | Asiimov (Field-Tested)": {
+      "market_hash_name": "AWP | Asiimov (Field-Tested)",
+      "liquidity": "extremely_liquid",
+      "estimated_sale_time": "under 1 hour"
+    },
+    "USP-S | Printstream (Factory New)": {
+      "market_hash_name": "USP-S | Printstream (Factory New)",
+      "liquidity": "very_liquid",
+      "estimated_sale_time": "2 - 6 hours"
+    },
+    "★ M9 Bayonet | Doppler (Factory New)": {
+      "market_hash_name": "★ M9 Bayonet | Doppler (Factory New)",
+      "liquidity": "extremely_liquid",
+      "estimated_sale_time": "under 1 hour",
+      "variants": {
+        "Black Pearl": {
+          "market_hash_name": "★ M9 Bayonet | Doppler (Factory New)",
+          "name": "★ M9 Bayonet | Doppler (Factory New) | Black Pearl",
+          "display_name": "Black Pearl",
+          "version": "blackpearl",
+          "liquidity": "illiquid",
+          "estimated_sale_time": "5 - 7 days"
+        },
+        "Phase 1": {
+          "market_hash_name": "★ M9 Bayonet | Doppler (Factory New)",
+          "name": "★ M9 Bayonet | Doppler (Factory New) | Phase 1",
+          "display_name": "Phase 1",
+          "version": "p1",
+          "liquidity": "very_liquid",
+          "estimated_sale_time": "2 - 6 hours"
+        },
+        "Phase 2": {
+          "market_hash_name": "★ M9 Bayonet | Doppler (Factory New)",
+          "name": "★ M9 Bayonet | Doppler (Factory New) | Phase 2",
+          "display_name": "Phase 2",
+          "version": "p2",
+          "liquidity": "very_liquid",
+          "estimated_sale_time": "2 - 6 hours"
+        },
+        "Phase 3": {
+          "market_hash_name": "★ M9 Bayonet | Doppler (Factory New)",
+          "name": "★ M9 Bayonet | Doppler (Factory New) | Phase 3",
+          "display_name": "Phase 3",
+          "version": "p3",
+          "liquidity": "liquid",
+          "estimated_sale_time": "6 - 12 hours"
+        },
+        "Phase 4": {
+          "market_hash_name": "★ M9 Bayonet | Doppler (Factory New)",
+          "name": "★ M9 Bayonet | Doppler (Factory New) | Phase 4",
+          "display_name": "Phase 4",
+          "version": "p4",
+          "liquidity": "liquid",
+          "estimated_sale_time": "6 - 12 hours"
+        },
+        "Ruby": {
+          "market_hash_name": "★ M9 Bayonet | Doppler (Factory New)",
+          "name": "★ M9 Bayonet | Doppler (Factory New) | Ruby",
+          "display_name": "Ruby",
+          "version": "ruby",
+          "liquidity": "moderate",
+          "estimated_sale_time": "2 - 3 days"
+        },
+        "Sapphire": {
+          "market_hash_name": "★ M9 Bayonet | Doppler (Factory New)",
+          "name": "★ M9 Bayonet | Doppler (Factory New) | Sapphire",
+          "display_name": "Sapphire",
+          "version": "sapphire",
+          "liquidity": "moderate",
+          "estimated_sale_time": "2 - 3 days"
+        }
+      }
+    }
+  }
+}

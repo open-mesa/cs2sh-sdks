@@ -1,0 +1,50 @@
+{
+  "id": "error-other-4xx",
+  "description": "A status >= 400 outside the named classes maps to api.",
+  "operation": "live.csfloat.listings",
+  "depends_on_unreleased": true,
+  "params": {
+    "filters": {
+      "weapon": "AK-47"
+    }
+  },
+  "responses": [
+    {
+      "status": 413,
+      "headers": {
+        "X-Request-ID": "big"
+      },
+      "body": {
+        "error": "validation_error",
+        "message": "Request body exceeds 64 KiB",
+        "request_id": "big",
+        "details": {
+          "code": "body_too_large",
+          "field": "$"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/csfloat/listings",
+        "json": {
+          "filters": {
+            "weapon": "AK-47"
+          },
+          "raw_response": false
+        }
+      }
+    ],
+    "error": {
+      "class": "api",
+      "status": 413,
+      "code": "validation_error",
+      "details_code": "body_too_large",
+      "field": "$"
+    },
+    "sleeps": []
+  }
+}

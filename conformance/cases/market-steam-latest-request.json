@@ -1,0 +1,39 @@
+{
+  "id": "market-steam-latest-request",
+  "description": "GET /v1/market/steam/latest without currency sends no query.",
+  "operation": "market.steam.latest",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "steam-latest.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/market/steam/latest"
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "AWP | Asiimov (Field-Tested)",
+          "top",
+          "bid_volume"
+        ],
+        "equals": 7205
+      },
+      {
+        "path": [
+          "as_of"
+        ],
+        "present": true
+      }
+    ],
+    "sleeps": []
+  }
+}

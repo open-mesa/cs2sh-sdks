@@ -1,0 +1,32 @@
+{
+  "id": "prices-latest-all-no-query",
+  "description": "GET /v1/prices/latest without parameters sends no query string.",
+  "operation": "prices.latest_all",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "latest-prices.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/prices/latest"
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "\u2605 M9 Bayonet | Doppler (Factory New)",
+          "variants"
+        ],
+        "present": true
+      }
+    ],
+    "sleeps": []
+  }
+}

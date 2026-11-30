@@ -1,0 +1,102 @@
+{
+  "id": "chunk-nonfoldable-partial",
+  "description": "A non-foldable failure stops the loop and carries the merged partial result.",
+  "operation": "prices.latest",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      {
+        "$items": {
+          "prefix": "Item ",
+          "start": 0,
+          "count": 250,
+          "width": 3
+        }
+      }
+    ]
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "response_time": "2026-11-30T12:00:00Z",
+        "currency": "USD",
+        "items": {
+          "Item 000": {
+            "market_hash_name": "Item 000"
+          }
+        }
+      }
+    },
+    {
+      "status": 403,
+      "headers": {
+        "X-Request-ID": "forbidden-2"
+      },
+      "body": {
+        "error": "forbidden",
+        "message": "Your plan does not include this endpoint.",
+        "request_id": "forbidden-2"
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            {
+              "$items": {
+                "prefix": "Item ",
+                "start": 0,
+                "count": 100,
+                "width": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            {
+              "$items": {
+                "prefix": "Item ",
+                "start": 100,
+                "count": 100,
+                "width": 3
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "error": {
+      "class": "forbidden",
+      "status": 403,
+      "code": "forbidden",
+      "request_id": "forbidden-2",
+      "partial": [
+        {
+          "path": [
+            "items"
+          ],
+          "count": 1
+        },
+        {
+          "path": [
+            "items",
+            "Item 000",
+            "market_hash_name"
+          ],
+          "equals": "Item 000"
+        }
+      ]
+    },
+    "sleeps": []
+  }
+}

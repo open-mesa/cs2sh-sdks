@@ -1,0 +1,35 @@
+{
+  "id": "error-auth",
+  "description": "A 401 maps to auth.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 401,
+      "headers": {
+        "X-Request-ID": "a-1"
+      },
+      "body": {
+        "error": "unauthorized",
+        "message": "invalid API key",
+        "request_id": "a-1"
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      }
+    ],
+    "error": {
+      "class": "auth",
+      "status": 401,
+      "code": "unauthorized",
+      "request_id": "a-1"
+    },
+    "sleeps": []
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "market-csfloat-latest-request",
+  "description": "GET /v1/market/csfloat/latest; book prices are whole currency units, passed through.",
+  "operation": "market.csfloat.latest",
+  "depends_on_unreleased": false,
+  "params": {
+    "currency": "USD"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "market-csfloat-latest.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/market/csfloat/latest",
+        "query": [
+          [
+            "currency",
+            "USD"
+          ]
+        ]
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "AK-47 | Case Hardened (Field-Tested)",
+          "top_generic_bid"
+        ],
+        "equals": 142
+      }
+    ],
+    "sleeps": []
+  }
+}

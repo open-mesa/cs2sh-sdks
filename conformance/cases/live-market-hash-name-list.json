@@ -1,0 +1,43 @@
+{
+  "id": "live-market-hash-name-list",
+  "description": "CSFloat listings accept market_hash_name as a list.",
+  "operation": "live.csfloat.listings",
+  "depends_on_unreleased": true,
+  "params": {
+    "market_hash_name": [
+      "AK-47 | Redline",
+      "M4A1-S | Printstream"
+    ]
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-csfloat-listings.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/csfloat/listings",
+        "json": {
+          "market_hash_name": [
+            "AK-47 | Redline",
+            "M4A1-S | Printstream"
+          ],
+          "raw_response": false
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "data",
+          "listings"
+        ],
+        "count": 3
+      }
+    ],
+    "sleeps": []
+  }
+}

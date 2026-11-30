@@ -1,0 +1,174 @@
+{
+  "id": "chunk-150-items",
+  "description": "150 items become two sequential POSTs of 100 and 50; items and errors merge; meta is the last chunk's.",
+  "operation": "prices.latest",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      {
+        "$items": {
+          "prefix": "Item ",
+          "start": 0,
+          "count": 150,
+          "width": 3
+        }
+      }
+    ],
+    "currency": "EUR"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "response_time": "2026-11-30T12:00:00Z",
+        "currency": "EUR",
+        "items": {
+          "Item 000": {
+            "market_hash_name": "Item 000",
+            "buff": {
+              "ask": 1.5
+            }
+          }
+        },
+        "errors": [
+          {
+            "item": "Item 001",
+            "code": "not_in_cache",
+            "message": "no data"
+          }
+        ]
+      },
+      "headers": {
+        "X-Request-ID": "chunk-1"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "response_time": "2026-11-30T12:00:01Z",
+        "currency": "EUR",
+        "items": {
+          "Item 100": {
+            "market_hash_name": "Item 100",
+            "buff": {
+              "ask": 2.5
+            }
+          }
+        },
+        "errors": [
+          {
+            "item": "Item 101",
+            "code": "unknown_item",
+            "message": "item not found"
+          }
+        ]
+      },
+      "headers": {
+        "X-Request-ID": "chunk-2"
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            {
+              "$items": {
+                "prefix": "Item ",
+                "start": 0,
+                "count": 100,
+                "width": 3
+              }
+            }
+          ],
+          "currency": "EUR"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            {
+              "$items": {
+                "prefix": "Item ",
+                "start": 100,
+                "count": 50,
+                "width": 3
+              }
+            }
+          ],
+          "currency": "EUR"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items"
+        ],
+        "count": 2
+      },
+      {
+        "path": [
+          "items",
+          "Item 000",
+          "buff",
+          "ask"
+        ],
+        "equals": 1.5
+      },
+      {
+        "path": [
+          "items",
+          "Item 100",
+          "buff",
+          "ask"
+        ],
+        "equals": 2.5
+      },
+      {
+        "path": [
+          "errors"
+        ],
+        "count": 2
+      },
+      {
+        "path": [
+          "errors",
+          0,
+          "item"
+        ],
+        "equals": "Item 001"
+      },
+      {
+        "path": [
+          "errors",
+          1,
+          "item"
+        ],
+        "equals": "Item 101"
+      },
+      {
+        "path": [
+          "response_time"
+        ],
+        "equals": "2026-11-30T12:00:00Z"
+      },
+      {
+        "path": [
+          "currency"
+        ],
+        "equals": "EUR"
+      }
+    ],
+    "meta": {
+      "request_id": "chunk-2",
+      "status": 200
+    },
+    "sleeps": []
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "retry-statuses-408-502",
+  "description": "408 and 502 are retried.",
+  "operation": "schema",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 408,
+      "body_text": "timeout"
+    },
+    {
+      "status": 502,
+      "headers": {
+        "X-Request-ID": "g"
+      },
+      "body": {
+        "error": "service_unavailable",
+        "message": "bad gateway",
+        "request_id": "g"
+      }
+    },
+    {
+      "status": 200,
+      "body_fixture": "schema.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/schema"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/schema"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/schema"
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "counts",
+          "items"
+        ],
+        "equals": 6
+      }
+    ],
+    "sleeps": [
+      {
+        "min": 0,
+        "max": 0.5
+      },
+      {
+        "min": 0,
+        "max": 1.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "prices-latest-all-query",
+  "description": "GET /v1/prices/latest sends currency and one comma-joined sources key.",
+  "operation": "prices.latest_all",
+  "depends_on_unreleased": false,
+  "params": {
+    "sources": [
+      "buff",
+      "youpin"
+    ],
+    "currency": "EUR"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "latest-prices-eur.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/prices/latest",
+        "query": [
+          [
+            "currency",
+            "EUR"
+          ],
+          [
+            "sources",
+            "buff,youpin"
+          ]
+        ]
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "currency"
+        ],
+        "equals": "EUR"
+      }
+    ],
+    "sleeps": []
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "id": "archive-steam-request",
+  "description": "POST /v1/archive/steam keeps the wire-only raw_price.",
+  "operation": "archive.steam",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "AWP | Asiimov (Field-Tested)",
+      "USP-S | Printstream (Factory New)",
+      "\u2605 M9 Bayonet | Doppler (Factory New)"
+    ],
+    "start": "2026-10-01",
+    "interval": "1d"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "archive-steam-1d.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/archive/steam",
+        "json": {
+          "items": [
+            "AWP | Asiimov (Field-Tested)",
+            "USP-S | Printstream (Factory New)",
+            "\u2605 M9 Bayonet | Doppler (Factory New)"
+          ],
+          "start": "2026-10-01",
+          "interval": "1d"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "AWP | Asiimov (Field-Tested)",
+          "data",
+          0,
+          "price"
+        ],
+        "equals": 145.83
+      },
+      {
+        "path": [
+          "items",
+          "AWP | Asiimov (Field-Tested)",
+          "data",
+          0,
+          "raw_price"
+        ],
+        "equals": 145.831
+      }
+    ],
+    "sleeps": []
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "fx-request",
+  "description": "GET /v1/fx takes no parameters.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "fx.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "rates",
+          "EUR"
+        ],
+        "equals": 0.91856053
+      },
+      {
+        "path": [
+          "base"
+        ],
+        "equals": "USD"
+      }
+    ],
+    "sleeps": []
+  }
+}

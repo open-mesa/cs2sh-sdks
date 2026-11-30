@@ -1,0 +1,39 @@
+{
+  "id": "auth-from-env",
+  "description": "Without an explicit key the client uses CS2SH_API_KEY.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "client": {
+    "api_key": null,
+    "env": {
+      "CS2SH_API_KEY": "env-key"
+    }
+  },
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "fx.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx",
+        "headers": {
+          "Authorization": "Bearer env-key"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "base"
+        ],
+        "equals": "USD"
+      }
+    ],
+    "sleeps": []
+  }
+}

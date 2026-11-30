@@ -1,0 +1,50 @@
+{
+  "id": "retry-after-equal-cap",
+  "description": "A Retry-After equal to the cap is waited.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 429,
+      "headers": {
+        "X-Request-ID": "eq",
+        "Retry-After": "60"
+      },
+      "body": {
+        "error": "rate_limited",
+        "message": "rate limited",
+        "request_id": "eq"
+      }
+    },
+    {
+      "status": 200,
+      "body_fixture": "fx.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "base"
+        ],
+        "equals": "USD"
+      }
+    ],
+    "sleeps": [
+      {
+        "seconds": 60
+      }
+    ]
+  }
+}

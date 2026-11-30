@@ -1,0 +1,105 @@
+{
+  "id": "chunk-fold-synthesized-code",
+  "description": "A foldable 404 without details.errors synthesizes one error per chunk item with the endpoint's missing code.",
+  "operation": "archive.csfloat",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      {
+        "$items": {
+          "prefix": "Item ",
+          "start": 0,
+          "count": 102,
+          "width": 3
+        }
+      }
+    ]
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "response_time": "2026-11-30T12:00:00Z",
+        "currency": "USD",
+        "start": "2022-01-01T00:00:00Z",
+        "end": "2026-06-16T00:00:00Z",
+        "items": {}
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "X-Request-ID": "fold-synth"
+      },
+      "body": {
+        "error": "not_found",
+        "message": "no requested items found in archive",
+        "request_id": "fold-synth"
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/archive/csfloat",
+        "json": {
+          "items": [
+            {
+              "$items": {
+                "prefix": "Item ",
+                "start": 0,
+                "count": 100,
+                "width": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/archive/csfloat",
+        "json": {
+          "items": [
+            {
+              "$items": {
+                "prefix": "Item ",
+                "start": 100,
+                "count": 2,
+                "width": 3
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "errors"
+        ],
+        "count": 2
+      },
+      {
+        "path": [
+          "errors",
+          0
+        ],
+        "equals": {
+          "item": "Item 100",
+          "code": "not_in_archive",
+          "message": "no requested items found in archive"
+        }
+      },
+      {
+        "path": [
+          "errors",
+          1,
+          "item"
+        ],
+        "equals": "Item 101"
+      }
+    ],
+    "sleeps": []
+  }
+}

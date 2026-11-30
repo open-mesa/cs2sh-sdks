@@ -1,0 +1,26 @@
+{
+  "id": "error-transport-non-json-2xx",
+  "description": "A 2xx body that is not JSON is a transport error and is not retried.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body_text": "not json",
+      "encoding": "gzip"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      }
+    ],
+    "error": {
+      "class": "transport"
+    },
+    "sleeps": []
+  }
+}

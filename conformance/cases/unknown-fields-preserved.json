@@ -1,0 +1,70 @@
+{
+  "id": "unknown-fields-preserved",
+  "description": "Unknown response fields and unknown response enum values survive parsing.",
+  "operation": "health",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "status": "maintenance",
+        "last_refreshed_at": "2026-11-30T12:00:00Z",
+        "schema_ready": true,
+        "sources": {},
+        "variants": {},
+        "endpoints": {},
+        "stats": {
+          "total_events": 1,
+          "market_hash_names": 2,
+          "variant_items": 3,
+          "new_stat": 4
+        },
+        "new_field": {
+          "nested": [
+            1,
+            2
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/health",
+        "headers_absent": [
+          "Authorization"
+        ]
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "status"
+        ],
+        "equals": "maintenance"
+      },
+      {
+        "path": [
+          "new_field"
+        ],
+        "equals": {
+          "nested": [
+            1,
+            2
+          ]
+        }
+      },
+      {
+        "path": [
+          "stats",
+          "new_stat"
+        ],
+        "equals": 4
+      }
+    ],
+    "sleeps": []
+  }
+}

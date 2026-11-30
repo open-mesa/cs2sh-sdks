@@ -1,0 +1,40 @@
+{
+  "id": "schema-request",
+  "description": "GET /v1/schema keeps c5game ids above 2^53 exact.",
+  "operation": "schema",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "schema.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/schema"
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "Sticker | 00 Nation (Glitter) | Rio 2022",
+          "ids",
+          "c5game"
+        ],
+        "integer_text": "1057744043233132544"
+      },
+      {
+        "path": [
+          "counts",
+          "items"
+        ],
+        "equals": 6
+      }
+    ],
+    "sleeps": []
+  }
+}

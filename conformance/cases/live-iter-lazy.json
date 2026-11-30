@@ -1,0 +1,36 @@
+{
+  "id": "live-iter-lazy",
+  "description": "Live iter() yields rows lazily; five rows need one page.",
+  "operation": "live.youpin.listings",
+  "mode": "iter",
+  "take": 5,
+  "depends_on_unreleased": true,
+  "params": {
+    "item_id": "1537"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-youpin-listings.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/youpin/listings",
+        "json": {
+          "item_id": "1537",
+          "raw_response": false
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [],
+        "count": 5
+      }
+    ],
+    "sleeps": []
+  }
+}

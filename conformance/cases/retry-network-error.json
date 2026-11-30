@@ -1,0 +1,42 @@
+{
+  "id": "retry-network-error",
+  "description": "A connection failure is retried.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "transport_error": "connection_reset"
+    },
+    {
+      "status": 200,
+      "body_fixture": "fx.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "base"
+        ],
+        "equals": "USD"
+      }
+    ],
+    "sleeps": [
+      {
+        "min": 0,
+        "max": 0.5
+      }
+    ]
+  }
+}

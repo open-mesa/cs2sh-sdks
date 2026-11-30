@@ -1,0 +1,71 @@
+{
+  "id": "sales-iter-rows",
+  "description": "iter() yields every sale across pages in order.",
+  "operation": "sales.csfloat",
+  "mode": "iter",
+  "depends_on_unreleased": true,
+  "params": {
+    "market_hash_name": "A",
+    "start": "2026-10-01",
+    "end": "2026-11-02"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "sales-csfloat-chain-page1.json"
+    },
+    {
+      "status": 200,
+      "body_fixture": "sales-csfloat-chain-page2.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/sales/csfloat",
+        "json": {
+          "market_hash_name": "A",
+          "start": "2026-10-01",
+          "end": "2026-11-02"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/sales/csfloat",
+        "json": {
+          "cursor": {
+            "$fixture": {
+              "file": "sales-csfloat-chain-page1.json",
+              "path": [
+                "page",
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [],
+        "count": 150
+      },
+      {
+        "path": [
+          0,
+          "sale_id"
+        ],
+        "equals": "0150"
+      },
+      {
+        "path": [
+          149,
+          "sale_id"
+        ],
+        "equals": "0001"
+      }
+    ],
+    "sleeps": []
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "live-options",
+  "description": "The _options variant posts field and context to the /options path.",
+  "operation": "live.csfloat.listings_options",
+  "depends_on_unreleased": true,
+  "params": {
+    "field": "listing_type",
+    "contains": "buy"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-csfloat-listings-options.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/csfloat/listings/options",
+        "json": {
+          "field": "listing_type",
+          "contains": "buy"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "options"
+        ],
+        "count": 2
+      },
+      {
+        "path": [
+          "options",
+          0,
+          "query",
+          "body"
+        ],
+        "equals": {
+          "listing_type": "buy_now"
+        }
+      },
+      {
+        "path": [
+          "completeness"
+        ],
+        "equals": "complete"
+      }
+    ],
+    "sleeps": []
+  }
+}

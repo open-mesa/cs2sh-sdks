@@ -1,0 +1,41 @@
+{
+  "id": "rows-latest-prices",
+  "description": "Latest prices have no series: one row per item and variant, source objects flattened with _.",
+  "operation": "prices.latest",
+  "mode": "rows",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "AWP | Asiimov (Field-Tested)"
+    ]
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "latest-prices.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            "AWP | Asiimov (Field-Tested)"
+          ]
+        }
+      }
+    ],
+    "rows": {
+      "count": 10,
+      "lines": {
+        "0": "market_hash_name,variant,name,display_name,version,currency,buff_updated_at,buff_collected_at,buff_ask,buff_ask_volume,buff_bid,buff_bid_volume,youpin_updated_at,youpin_collected_at,youpin_ask,youpin_ask_volume,youpin_bid,youpin_bid_volume,csfloat_updated_at,csfloat_collected_at,csfloat_ask,csfloat_ask_volume,csfloat_bid,skinport_updated_at,skinport_collected_at,skinport_ask,skinport_ask_volume,skinport_max_ask,skinport_mean_ask,skinport_median_ask,skinport_24h_history_price,skinport_24h_history_max_price,skinport_24h_history_mean_price,skinport_24h_history_median_price,skinport_24h_history_volume,skinport_7d_history_price,skinport_7d_history_max_price,skinport_7d_history_mean_price,skinport_7d_history_median_price,skinport_7d_history_volume,skinport_30d_history_price,skinport_30d_history_max_price,skinport_30d_history_mean_price,skinport_30d_history_median_price,skinport_30d_history_volume,skinport_90d_history_price,skinport_90d_history_max_price,skinport_90d_history_mean_price,skinport_90d_history_median_price,skinport_90d_history_volume,c5game_updated_at,c5game_collected_at,c5game_ask,c5game_ask_volume,c5game_bid,c5game_bid_volume,steam_updated_at,steam_collected_at,steam_ask,steam_ask_volume,steam_bid,steam_bid_volume",
+        "1": "AWP | Asiimov (Field-Tested),,,,,USD,2026-07-26T20:58:11Z,2026-07-26T21:01:10.209Z,114.74,2179,112.31,63,2026-07-26T21:01:02.768Z,2026-07-26T21:01:15.468Z,114.74,1935,112.52,34,2026-07-26T21:01:05.618Z,2026-07-26T21:01:05.671Z,111.41,722,108,2026-07-26T21:00:09.396Z,2026-07-26T21:00:18.404Z,120.9,172,68488.72,569.51,143.48,119.55,130.96,125.2,125.1,3,103.55,152.48,126.06,124.57,26,103.55,409.63,129.74,121.76,144,88.51,409.63,131.36,124.96,512,2026-07-26T20:59:00.381Z,2026-07-26T20:59:03.941Z,116.36,587,236.27,,2026-07-26T21:01:03.087Z,2026-07-26T21:01:10.397Z,172.8,140,161.04,7203",
+        "2": "USP-S | Printstream (Factory New),,,,,USD,2026-07-26T20:58:48Z,2026-07-26T21:01:10.209Z,109.65,463,106.11,43,2026-07-26T21:00:53.027Z,2026-07-26T21:01:15.468Z,108.24,507,107.06,63,2026-07-26T21:01:05.618Z,2026-07-26T21:01:05.671Z,107.99,228,105,2026-07-26T21:00:09.396Z,2026-07-26T21:00:18.404Z,115.95,39,575.78,181.61,156.61,113.78,116.48,115.13,115.13,2,102.41,147.72,118.31,113.79,7,102.41,147.72,119.16,118.57,44,96.72,210.73,123.13,119.33,149,2026-07-26T20:59:04.208Z,2026-07-26T20:59:07.917Z,113.56,140,221.52,,2026-07-26T20:53:57.388Z,2026-07-26T20:54:32.677Z,168.64,70,155.2,2953",
+        "-1": "★ M9 Bayonet | Doppler (Factory New),Sapphire,★ M9 Bayonet | Doppler (Factory New) | Sapphire,Sapphire,sapphire,USD,2026-07-26T20:58:27Z,2026-07-26T21:01:10.209Z,4545.01,,4237.01,,2026-07-26T21:00:48.43Z,2026-07-26T21:00:49.372Z,4489.14,121,,,2026-07-26T21:00:10.859Z,2026-07-26T21:00:31.367Z,4633.99,,4240,2026-07-26T21:00:09.396Z,2026-07-26T21:00:18.404Z,4380.91,2,4779.18,4580.05,4580.05,,,,,0,,,,,0,4380.91,4779.18,4580.05,4580.05,2,4210.22,4779.18,4396.42,4331.88,5,2026-07-26T20:55:38.195Z,2026-07-26T20:57:12.914Z,4725.26,23,3337.32,,,,,,,"
+      }
+    },
+    "sleeps": []
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "market-steam-history-request",
+  "description": "POST /v1/market/steam/history sends the required interval.",
+  "operation": "market.steam.history",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "USP-S | Printstream (Factory New)",
+      "\u2605 M9 Bayonet | Doppler (Factory New)"
+    ],
+    "start": "2026-06-09",
+    "end": "2026-06-14",
+    "interval": "1d"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "steam-history-1d.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/market/steam/history",
+        "json": {
+          "items": [
+            "USP-S | Printstream (Factory New)",
+            "\u2605 M9 Bayonet | Doppler (Factory New)"
+          ],
+          "start": "2026-06-09",
+          "end": "2026-06-14",
+          "interval": "1d"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "USP-S | Printstream (Factory New)",
+          "count"
+        ],
+        "equals": 5
+      }
+    ],
+    "sleeps": []
+  }
+}

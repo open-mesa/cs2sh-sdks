@@ -1,0 +1,31 @@
+{
+  "id": "rows-steam-book-latest",
+  "description": "No series and no variants: one row per item, depth arrays left out.",
+  "operation": "market.steam.latest",
+  "mode": "rows",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "steam-latest.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/market/steam/latest"
+      }
+    ],
+    "rows": {
+      "count": 2,
+      "lines": {
+        "0": "market_hash_name,currency,updated_at,collected_at,top_ask,top_ask_volume,top_bid,top_bid_volume,depth_ask_levels,depth_bid_levels",
+        "1": "AWP | Asiimov (Field-Tested),USD,2026-06-13T23:56:03.059Z,2026-06-13T23:57:29.248Z,172.84,157,164.91,7205,136,816",
+        "-1": "USP-S | Printstream (Factory New),USD,2026-06-13T23:56:07.497Z,2026-06-13T23:57:29.248Z,177.68,64,161.09,2845,60,395"
+      }
+    },
+    "sleeps": []
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "id": "live-follow-data-cursor",
+  "description": "live.follow on a data path whose body holds cursor sends the cursor alone, without raw_response (R25, R27).",
+  "operation": "live.follow",
+  "mode": "follow",
+  "depends_on_unreleased": true,
+  "params": {
+    "path": "/v1/live/csfloat/listings",
+    "body": {
+      "filters": {
+        "weapon": [
+          "AK-47"
+        ]
+      },
+      "raw_response": true,
+      "cursor": {
+        "$fixture": {
+          "file": "live-csfloat-listings.json",
+          "path": [
+            "page",
+            "next_cursor"
+          ]
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-csfloat-listings-page2.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/csfloat/listings",
+        "json": {
+          "cursor": {
+            "$fixture": {
+              "file": "live-csfloat-listings.json",
+              "path": [
+                "page",
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "data"
+        ],
+        "present": true
+      }
+    ],
+    "sleeps": []
+  }
+}

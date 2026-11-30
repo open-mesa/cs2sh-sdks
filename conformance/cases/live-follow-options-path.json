@@ -1,0 +1,39 @@
+{
+  "id": "live-follow-options-path",
+  "description": "live.follow on an /options path sends the body unchanged and returns options.",
+  "operation": "live.follow",
+  "mode": "follow",
+  "depends_on_unreleased": true,
+  "params": {
+    "path": "/v1/live/csfloat/listings/options",
+    "body": {
+      "field": "listing_type"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-csfloat-listings-options.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/csfloat/listings/options",
+        "json": {
+          "field": "listing_type"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "options"
+        ],
+        "count": 2
+      }
+    ],
+    "sleeps": []
+  }
+}

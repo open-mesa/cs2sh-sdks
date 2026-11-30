@@ -1,0 +1,42 @@
+{
+  "id": "rows-archive-youpin",
+  "description": "A fields level (intervals.*) gives an interval column; an interval with no points gives one row padded with nulls.",
+  "operation": "archive.youpin",
+  "mode": "rows",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "AWP | Asiimov (Field-Tested)"
+    ],
+    "start": "2026-11-27"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "archive-youpin.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/archive/youpin",
+        "json": {
+          "items": [
+            "AWP | Asiimov (Field-Tested)"
+          ],
+          "start": "2026-11-27"
+        }
+      }
+    ],
+    "rows": {
+      "count": 357,
+      "lines": {
+        "0": "market_hash_name,variant,name,display_name,version,currency,interval,count,bucket,time,price",
+        "1": "AWP | Asiimov (Field-Tested),,,,,USD,1h,65,2026-11-27T00:00:00Z,2026-11-27T00:54:22.433Z,79.4",
+        "-1": "★ M9 Bayonet | Doppler (Factory New),Sapphire,★ M9 Bayonet | Doppler (Factory New) | Sapphire,Sapphire,sapphire,USD,12h,0,,,"
+      }
+    },
+    "sleeps": []
+  }
+}

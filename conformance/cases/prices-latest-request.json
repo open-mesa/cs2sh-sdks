@@ -1,0 +1,66 @@
+{
+  "id": "prices-latest-request",
+  "description": "POST /v1/prices/latest sends items, sources and currency by wire name.",
+  "operation": "prices.latest",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "AWP | Asiimov (Field-Tested)",
+      "USP-S | Printstream (Factory New)"
+    ],
+    "sources": [
+      "buff",
+      "youpin"
+    ],
+    "currency": "EUR"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "latest-prices-eur.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            "AWP | Asiimov (Field-Tested)",
+            "USP-S | Printstream (Factory New)"
+          ],
+          "sources": [
+            "buff",
+            "youpin"
+          ],
+          "currency": "EUR"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "currency"
+        ],
+        "equals": "EUR"
+      },
+      {
+        "path": [
+          "items",
+          "AWP | Asiimov (Field-Tested)",
+          "buff",
+          "ask"
+        ],
+        "equals": 72.329154
+      },
+      {
+        "path": [
+          "items"
+        ],
+        "count": 3
+      }
+    ],
+    "sleeps": []
+  }
+}

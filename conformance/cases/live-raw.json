@@ -1,0 +1,66 @@
+{
+  "id": "live-raw",
+  "description": "The _raw variant omits raw_response and returns the marketplace payload untyped.",
+  "operation": "live.csfloat.listings_raw",
+  "depends_on_unreleased": true,
+  "params": {
+    "filters": {
+      "weapon": [
+        "AK-47",
+        "M4A1-S"
+      ]
+    },
+    "sort": {
+      "field": "price"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-csfloat-listings-raw.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/csfloat/listings",
+        "json": {
+          "filters": {
+            "weapon": [
+              "AK-47",
+              "M4A1-S"
+            ]
+          },
+          "sort": {
+            "field": "price"
+          }
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "data",
+          "data"
+        ],
+        "count": 3
+      },
+      {
+        "path": [
+          "data",
+          "cursor"
+        ],
+        "present": true
+      },
+      {
+        "path": [
+          "page",
+          "page_size"
+        ],
+        "equals": 50
+      }
+    ],
+    "sleeps": []
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "id": "error-rate-limited-no-retry-after",
+  "description": "A 429 without Retry-After is retried with jitter, then raised with retry_after null.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 429,
+      "headers": {
+        "X-Request-ID": "x1"
+      },
+      "body": {
+        "error": "rate_limited",
+        "message": "rate limited",
+        "request_id": "x1"
+      }
+    },
+    {
+      "status": 429,
+      "headers": {
+        "X-Request-ID": "x2"
+      },
+      "body": {
+        "error": "rate_limited",
+        "message": "rate limited",
+        "request_id": "x2"
+      }
+    },
+    {
+      "status": 429,
+      "headers": {
+        "X-Request-ID": "x3"
+      },
+      "body": {
+        "error": "rate_limited",
+        "message": "rate limited",
+        "request_id": "x3"
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      }
+    ],
+    "error": {
+      "class": "rate_limited",
+      "status": 429,
+      "retry_after": null,
+      "request_id": "x3"
+    },
+    "sleeps": [
+      {
+        "min": 0,
+        "max": 0.5
+      },
+      {
+        "min": 0,
+        "max": 1.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "error-not-found",
+  "description": "A 404 on a non-chunked call maps to not_found.",
+  "operation": "schema",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 404,
+      "headers": {
+        "X-Request-ID": "nf-1"
+      },
+      "body": {
+        "error": "not_found",
+        "message": "no such endpoint",
+        "request_id": "nf-1",
+        "details": {
+          "path": "/v1/schema"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/schema"
+      }
+    ],
+    "error": {
+      "class": "not_found",
+      "status": 404,
+      "code": "not_found"
+    },
+    "sleeps": []
+  }
+}

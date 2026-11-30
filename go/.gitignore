@@ -1,0 +1,15 @@
+# Compiled binaries / build outputs.
+/demo
+demo
+*.exe
+*.test
+*.out
+
+# CSV data written by the example programs into the working directory.
+*.csv
+
+# Go workspace / coverage artifacts
+go.work
+go.work.sum
+coverage.out
+coverage.html

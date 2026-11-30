@@ -1,0 +1,31 @@
+{
+  "id": "identity-body-accepted",
+  "description": "A 2xx body without Content-Encoding is read as is.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "fx.json",
+      "encoding": "identity"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "base"
+        ],
+        "equals": "USD"
+      }
+    ],
+    "sleeps": []
+  }
+}

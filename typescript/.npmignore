@@ -1,0 +1,20 @@
+# Source & tests - never published; `files` in package.json is the allowlist,
+# this is belt-and-braces so only `dist` + docs ship.
+src
+test
+examples
+coverage
+
+# Configs & build tooling
+tsconfig.json
+tsconfig.*.json
+tsup.config.ts
+vitest.config.ts
+biome.json
+*.tsbuildinfo
+
+# Repo / CI artifacts
+.github
+.gitignore
+DESIGN.md
+.DS_Store

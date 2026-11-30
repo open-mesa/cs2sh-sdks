@@ -1,0 +1,55 @@
+{
+  "id": "archive-youpin-request",
+  "description": "POST /v1/archive/youpin returns the 1h, 4h and 12h series.",
+  "operation": "archive.youpin",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "AWP | Asiimov (Field-Tested)",
+      "\u2605 M9 Bayonet | Doppler (Factory New)"
+    ],
+    "start": "2026-11-27"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "archive-youpin.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/archive/youpin",
+        "json": {
+          "items": [
+            "AWP | Asiimov (Field-Tested)",
+            "\u2605 M9 Bayonet | Doppler (Factory New)"
+          ],
+          "start": "2026-11-27"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "AWP | Asiimov (Field-Tested)",
+          "intervals"
+        ],
+        "count": 3
+      },
+      {
+        "path": [
+          "items",
+          "AWP | Asiimov (Field-Tested)",
+          "intervals",
+          "1h",
+          "count"
+        ],
+        "equals": 65
+      }
+    ],
+    "sleeps": []
+  }
+}

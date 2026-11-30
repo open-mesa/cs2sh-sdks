@@ -1,0 +1,69 @@
+{
+  "id": "retry-statuses-500-504",
+  "description": "500 and 504 are retried.",
+  "operation": "liquidity.items",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 500,
+      "headers": {
+        "X-Request-ID": "i"
+      },
+      "body": {
+        "error": "internal_error",
+        "message": "boom",
+        "request_id": "i"
+      }
+    },
+    {
+      "status": 504,
+      "headers": {
+        "X-Request-ID": "t"
+      },
+      "body": {
+        "error": "timeout",
+        "message": "too slow",
+        "request_id": "t"
+      }
+    },
+    {
+      "status": 200,
+      "body_fixture": "liquidity-items.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/liquidity/items"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/liquidity/items"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/liquidity/items"
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items"
+        ],
+        "count": 3
+      }
+    ],
+    "sleeps": [
+      {
+        "min": 0,
+        "max": 0.5
+      },
+      {
+        "min": 0,
+        "max": 1.0
+      }
+    ]
+  }
+}

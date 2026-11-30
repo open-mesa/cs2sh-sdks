@@ -1,0 +1,65 @@
+{
+  "id": "account-scale",
+  "description": "GET /v1/account takes no query and returns the key's access.",
+  "operation": "account",
+  "depends_on_unreleased": true,
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "account-scale.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/account"
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "plan"
+        ],
+        "equals": "scale"
+      },
+      {
+        "path": [
+          "key",
+          "type"
+        ],
+        "equals": "paid"
+      },
+      {
+        "path": [
+          "key",
+          "expires_at"
+        ],
+        "present": false
+      },
+      {
+        "path": [
+          "limits",
+          "requests_per_second"
+        ],
+        "equals": 10
+      },
+      {
+        "path": [
+          "endpoints"
+        ],
+        "count": 47
+      },
+      {
+        "path": [
+          "live",
+          "csfloat/listings",
+          "remaining"
+        ],
+        "equals": 36
+      }
+    ],
+    "sleeps": []
+  }
+}

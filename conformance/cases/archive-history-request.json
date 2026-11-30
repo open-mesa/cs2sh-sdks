@@ -1,0 +1,53 @@
+{
+  "id": "archive-history-request",
+  "description": "POST /v1/archive/history sends archive sources.",
+  "operation": "archive.history",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "USP-S | Printstream (Factory New)"
+    ],
+    "start": "2023-01-01",
+    "interval": "1d",
+    "sources": [
+      "aggregate",
+      "buff"
+    ]
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "archive-history-1d.default.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/archive/history",
+        "json": {
+          "items": [
+            "USP-S | Printstream (Factory New)"
+          ],
+          "start": "2023-01-01",
+          "interval": "1d",
+          "sources": [
+            "aggregate",
+            "buff"
+          ]
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "USP-S | Printstream (Factory New)",
+          "count"
+        ],
+        "equals": 1261
+      }
+    ],
+    "sleeps": []
+  }
+}

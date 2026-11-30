@@ -1,0 +1,62 @@
+{
+  "id": "sales-csfloat-page",
+  "description": "POST /v1/sales/csfloat returns one page of sales.",
+  "operation": "sales.csfloat",
+  "depends_on_unreleased": true,
+  "params": {
+    "market_hash_name": "AK-47 | Aphrodite (Field-Tested)",
+    "start": "2026-10-04",
+    "end": "2026-10-07"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "sales-csfloat.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/sales/csfloat",
+        "json": {
+          "market_hash_name": "AK-47 | Aphrodite (Field-Tested)",
+          "start": "2026-10-04",
+          "end": "2026-10-07"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "sales"
+        ],
+        "count": 4
+      },
+      {
+        "path": [
+          "sales",
+          0,
+          "sale_id"
+        ],
+        "equals": "1027312682417653566"
+      },
+      {
+        "path": [
+          "sales",
+          0,
+          "listing_type"
+        ],
+        "equals": "buy_now"
+      },
+      {
+        "path": [
+          "page",
+          "next_cursor"
+        ],
+        "present": false
+      }
+    ],
+    "sleeps": []
+  }
+}

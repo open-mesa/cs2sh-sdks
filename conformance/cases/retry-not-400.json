@@ -1,0 +1,49 @@
+{
+  "id": "retry-not-400",
+  "description": "A 400 is not retried.",
+  "operation": "prices.latest_all",
+  "depends_on_unreleased": false,
+  "params": {
+    "currency": "XXX"
+  },
+  "responses": [
+    {
+      "status": 400,
+      "headers": {
+        "X-Request-ID": "v"
+      },
+      "body": {
+        "error": "validation_error",
+        "message": "unknown currency",
+        "request_id": "v",
+        "details": {
+          "code": "unknown_value",
+          "field": "currency",
+          "allowed_values": [
+            "AUD",
+            "USD"
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/prices/latest",
+        "query": [
+          [
+            "currency",
+            "XXX"
+          ]
+        ]
+      }
+    ],
+    "error": {
+      "class": "validation",
+      "status": 400
+    },
+    "sleeps": []
+  }
+}

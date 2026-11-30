@@ -1,0 +1,32 @@
+{
+  "id": "liquidity-items-request",
+  "description": "GET /v1/liquidity/items takes no parameters.",
+  "operation": "liquidity.items",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "liquidity-items.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/liquidity/items"
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "AWP | Asiimov (Field-Tested)",
+          "liquidity"
+        ],
+        "equals": "extremely_liquid"
+      }
+    ],
+    "sleeps": []
+  }
+}

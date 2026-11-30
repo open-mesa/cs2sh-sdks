@@ -1,0 +1,55 @@
+{
+  "id": "live-cursor-call",
+  "description": "A live call with cursor sends {cursor} alone, even on the structured variant.",
+  "operation": "live.csfloat.listings",
+  "depends_on_unreleased": true,
+  "params": {
+    "cursor": {
+      "$fixture": {
+        "file": "live-csfloat-listings.json",
+        "path": [
+          "page",
+          "next_cursor"
+        ]
+      }
+    },
+    "filters": {
+      "weapon": "AK-47"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-csfloat-listings-page2.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/csfloat/listings",
+        "json": {
+          "cursor": {
+            "$fixture": {
+              "file": "live-csfloat-listings.json",
+              "path": [
+                "page",
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "data",
+          "listings"
+        ],
+        "count": 3
+      }
+    ],
+    "sleeps": []
+  }
+}

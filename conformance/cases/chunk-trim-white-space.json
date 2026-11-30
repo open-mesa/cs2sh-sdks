@@ -1,0 +1,43 @@
+{
+  "id": "chunk-trim-white-space",
+  "description": "Trimming removes Unicode White_Space only (as Go strings.TrimSpace): U+0085 and U+00A0 go, U+FEFF and U+001C stay.",
+  "operation": "prices.latest",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      " AWP | Asiimov (Field-Tested)",
+      "﻿AWP | Asiimov (Field-Tested)",
+      "\u001cAWP | Asiimov (Field-Tested)"
+    ]
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "latest-prices.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            "AWP | Asiimov (Field-Tested)",
+            "﻿AWP | Asiimov (Field-Tested)",
+            "\u001cAWP | Asiimov (Field-Tested)"
+          ]
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items"
+        ],
+        "count": 3
+      }
+    ],
+    "sleeps": []
+  }
+}

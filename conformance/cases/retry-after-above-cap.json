@@ -1,0 +1,37 @@
+{
+  "id": "retry-after-above-cap",
+  "description": "A Retry-After above the cap is not waited: the error is raised with retry_after.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 429,
+      "headers": {
+        "X-Request-ID": "cap",
+        "Retry-After": "120"
+      },
+      "body": {
+        "error": "rate_limited",
+        "message": "rate limited",
+        "request_id": "cap"
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      }
+    ],
+    "error": {
+      "class": "rate_limited",
+      "status": 429,
+      "code": "rate_limited",
+      "retry_after": 120,
+      "request_id": "cap"
+    },
+    "sleeps": []
+  }
+}

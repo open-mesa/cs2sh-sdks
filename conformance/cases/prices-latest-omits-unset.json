@@ -1,0 +1,40 @@
+{
+  "id": "prices-latest-omits-unset",
+  "description": "Unset optional parameters and an empty sources list are omitted.",
+  "operation": "prices.latest",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "AWP | Asiimov (Field-Tested)"
+    ],
+    "sources": []
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "latest-prices.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            "AWP | Asiimov (Field-Tested)"
+          ]
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "currency"
+        ],
+        "equals": "USD"
+      }
+    ],
+    "sleeps": []
+  }
+}

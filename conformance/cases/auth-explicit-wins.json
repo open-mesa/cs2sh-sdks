@@ -1,0 +1,39 @@
+{
+  "id": "auth-explicit-wins",
+  "description": "An explicit key wins over CS2SH_API_KEY.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "client": {
+    "api_key": "explicit-key",
+    "env": {
+      "CS2SH_API_KEY": "env-key"
+    }
+  },
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "fx.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx",
+        "headers": {
+          "Authorization": "Bearer explicit-key"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "base"
+        ],
+        "equals": "USD"
+      }
+    ],
+    "sleeps": []
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "id": "merge-variants-base-first",
+  "description": "A base item and its phase in different chunks merge: the real base series is kept and variants unioned.",
+  "operation": "prices.history",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      {
+        "$items": {
+          "prefix": "Item ",
+          "start": 0,
+          "count": 99,
+          "width": 3
+        }
+      },
+      "\u2605 M9 Bayonet | Doppler (Factory New)",
+      "\u2605 M9 Bayonet | Doppler (Factory New) | Phase 2"
+    ],
+    "start": "2026-06-27"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "response_time": "2026-11-30T12:00:00Z",
+        "currency": "USD",
+        "start": "2026-06-27T00:00:00Z",
+        "end": "2026-07-27T00:00:00Z",
+        "interval": "1d",
+        "items": {
+          "\u2605 M9 Bayonet | Doppler (Factory New)": {
+            "market_hash_name": "\u2605 M9 Bayonet | Doppler (Factory New)",
+            "count": 1,
+            "data": [
+              {
+                "bucket": "2026-06-27T00:00:00Z",
+                "buff": {
+                  "open_ask": 962.67
+                }
+              }
+            ],
+            "variants": {
+              "Phase 1": {
+                "market_hash_name": "\u2605 M9 Bayonet | Doppler (Factory New)",
+                "name": "\u2605 M9 Bayonet | Doppler (Factory New) | Phase 1",
+                "display_name": "Phase 1",
+                "version": "p1",
+                "count": 1,
+                "data": [
+                  {
+                    "bucket": "2026-06-27T00:00:00Z",
+                    "buff": {
+                      "close_ask": 900.0
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "response_time": "2026-11-30T12:00:00Z",
+        "currency": "USD",
+        "start": "2026-06-27T00:00:00Z",
+        "end": "2026-07-27T00:00:00Z",
+        "interval": "1d",
+        "items": {
+          "\u2605 M9 Bayonet | Doppler (Factory New)": {
+            "market_hash_name": "\u2605 M9 Bayonet | Doppler (Factory New)",
+            "count": 0,
+            "data": [],
+            "variants": {
+              "Phase 2": {
+                "market_hash_name": "\u2605 M9 Bayonet | Doppler (Factory New)",
+                "name": "\u2605 M9 Bayonet | Doppler (Factory New) | Phase 2",
+                "display_name": "Phase 2",
+                "version": "p2",
+                "count": 1,
+                "data": [
+                  {
+                    "bucket": "2026-06-27T00:00:00Z",
+                    "buff": {
+                      "close_ask": 1320.99
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/history",
+        "json": {
+          "items": [
+            {
+              "$items": {
+                "prefix": "Item ",
+                "start": 0,
+                "count": 99,
+                "width": 3
+              }
+            },
+            "\u2605 M9 Bayonet | Doppler (Factory New)"
+          ],
+          "start": "2026-06-27"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/prices/history",
+        "json": {
+          "items": [
+            "\u2605 M9 Bayonet | Doppler (Factory New) | Phase 2"
+          ],
+          "start": "2026-06-27"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "\u2605 M9 Bayonet | Doppler (Factory New)",
+          "count"
+        ],
+        "equals": 1
+      },
+      {
+        "path": [
+          "items",
+          "\u2605 M9 Bayonet | Doppler (Factory New)",
+          "data"
+        ],
+        "count": 1
+      },
+      {
+        "path": [
+          "items",
+          "\u2605 M9 Bayonet | Doppler (Factory New)",
+          "data",
+          0,
+          "buff",
+          "open_ask"
+        ],
+        "equals": 962.67
+      },
+      {
+        "path": [
+          "items",
+          "\u2605 M9 Bayonet | Doppler (Factory New)",
+          "variants"
+        ],
+        "count": 2
+      },
+      {
+        "path": [
+          "items",
+          "\u2605 M9 Bayonet | Doppler (Factory New)",
+          "variants",
+          "Phase 2",
+          "version"
+        ],
+        "equals": "p2"
+      }
+    ],
+    "sleeps": []
+  }
+}

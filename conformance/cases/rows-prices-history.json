@@ -1,0 +1,42 @@
+{
+  "id": "rows-prices-history",
+  "description": "History rows: one per (item, variant, bucket); items and variants in code point order, base first.",
+  "operation": "prices.history",
+  "mode": "rows",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "AWP | Asiimov (Field-Tested)"
+    ],
+    "start": "2026-06-27"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "history-1d.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/history",
+        "json": {
+          "items": [
+            "AWP | Asiimov (Field-Tested)"
+          ],
+          "start": "2026-06-27"
+        }
+      }
+    ],
+    "rows": {
+      "count": 300,
+      "lines": {
+        "0": "market_hash_name,variant,name,display_name,version,currency,count,bucket,buff_open_ask,buff_high_ask,buff_low_ask,buff_close_ask,buff_ask_volume,buff_open_bid,buff_high_bid,buff_low_bid,buff_close_bid,buff_bid_volume,buff_sample_count,buff_open_time,buff_close_time,youpin_open_ask,youpin_high_ask,youpin_low_ask,youpin_close_ask,youpin_ask_volume,youpin_open_bid,youpin_high_bid,youpin_low_bid,youpin_close_bid,youpin_bid_volume,youpin_sample_count,youpin_open_time,youpin_close_time,csfloat_open_ask,csfloat_high_ask,csfloat_low_ask,csfloat_close_ask,csfloat_ask_volume,csfloat_open_bid,csfloat_high_bid,csfloat_low_bid,csfloat_close_bid,csfloat_bid_volume,csfloat_sample_count,csfloat_open_time,csfloat_close_time,skinport_open_ask,skinport_high_ask,skinport_low_ask,skinport_close_ask,skinport_ask_volume,skinport_open_bid,skinport_high_bid,skinport_low_bid,skinport_close_bid,skinport_bid_volume,skinport_sample_count,skinport_open_time,skinport_close_time,c5game_open_ask,c5game_high_ask,c5game_low_ask,c5game_close_ask,c5game_ask_volume,c5game_open_bid,c5game_high_bid,c5game_low_bid,c5game_close_bid,c5game_bid_volume,c5game_sample_count,c5game_open_time,c5game_close_time,steam_open_ask,steam_high_ask,steam_low_ask,steam_close_ask,steam_ask_volume,steam_open_bid,steam_high_bid,steam_low_bid,steam_close_bid,steam_bid_volume,steam_sample_count,steam_open_time,steam_close_time",
+        "1": "AWP | Asiimov (Field-Tested),,,,,USD,30,2026-06-27T00:00:00Z,121.91,122.43,121.41,121.55,2012,117.28,117.43,116.99,117.43,87,1801,2026-06-27T00:00:14Z,2026-06-27T23:58:12Z,118.02,120.37,118.02,119.71,1960,117.28,117.58,115.96,116.26,34,288,2026-06-27T00:01:04Z,2026-06-27T23:56:04Z,115.42,116,115.42,116,644,,,,,,1440,2026-06-27T00:00:32.823Z,2026-06-27T23:59:32.372Z,121.93,122.24,121.66,122.24,153,,,,,,1441,2026-06-27T00:00:37.645Z,2026-06-27T23:59:37.645Z,121.84,121.84,119.58,121.62,563,243.97,243.97,243.85,243.97,,288,2026-06-27T00:04:49.675Z,2026-06-27T21:35:05.604Z,171.27,175.99,162.8,175.99,125,165.9,165.9,162.05,162.12,7202,199,2026-06-27T00:03:20.501Z,2026-06-27T23:59:17.689Z",
+        "-1": "★ M9 Bayonet | Doppler (Factory New),Sapphire,★ M9 Bayonet | Doppler (Factory New) | Sapphire,Sapphire,sapphire,USD,30,2026-07-26T00:00:00Z,4547.76,4550.99,4533.44,4545.01,,4239.58,4242.58,4230.7,4237.01,,1576,2026-07-26T00:00:33Z,2026-07-26T20:58:27Z,4519.3,4519.3,4429.48,4489.14,121,,,,,,234,2026-07-26T00:06:28.763Z,2026-07-26T21:00:48.43Z,4405,4634.99,4405,4633.99,,4240,4240,4240,4240,,180,2026-07-26T00:00:09.701Z,2026-07-26T20:26:21.966Z,4380.91,4380.91,4380.91,4380.91,2,,,,,,1252,2026-07-26T00:00:29.987Z,2026-07-26T21:01:09.401Z,4725.26,4725.26,4725.26,4725.26,23,3899.94,3899.94,3337.32,3337.32,,144,2026-07-26T00:06:24.683Z,2026-07-26T19:48:46.126Z,,,,,,,,,,,,,"
+      }
+    },
+    "sleeps": []
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "chunk-single-all-missing-raises",
+  "description": "A single-chunk call whose one chunk is all-missing raises not_found.",
+  "operation": "prices.latest",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "Not A Real Item"
+    ]
+  },
+  "responses": [
+    {
+      "status": 404,
+      "headers": {
+        "X-Request-ID": "missing-1"
+      },
+      "body": {
+        "error": "not_found",
+        "message": "no requested items found in latest cache; try /history",
+        "request_id": "missing-1",
+        "details": {
+          "errors": [
+            {
+              "item": "Not A Real Item",
+              "code": "not_in_cache",
+              "message": "not cached"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            "Not A Real Item"
+          ]
+        }
+      }
+    ],
+    "error": {
+      "class": "not_found",
+      "status": 404,
+      "code": "not_found",
+      "request_id": "missing-1",
+      "partial": null
+    },
+    "sleeps": []
+  }
+}

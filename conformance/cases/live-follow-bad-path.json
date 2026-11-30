@@ -1,0 +1,23 @@
+{
+  "id": "live-follow-bad-path",
+  "description": "live.follow on a path that is not a live path is a usage error with no request.",
+  "operation": "live.follow",
+  "mode": "follow",
+  "depends_on_unreleased": true,
+  "params": {
+    "path": "/v1/prices/latest",
+    "body": {
+      "items": [
+        "x"
+      ]
+    }
+  },
+  "responses": [],
+  "expect": {
+    "requests": [],
+    "error": {
+      "class": "usage"
+    },
+    "sleeps": []
+  }
+}

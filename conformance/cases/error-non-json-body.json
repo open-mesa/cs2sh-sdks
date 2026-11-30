@@ -1,0 +1,30 @@
+{
+  "id": "error-non-json-body",
+  "description": "A non-JSON error body still maps by status, with code null.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "client": {
+    "max_retries": 0
+  },
+  "params": {},
+  "responses": [
+    {
+      "status": 502,
+      "body_text": "<html>Bad Gateway</html>"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      }
+    ],
+    "error": {
+      "class": "server",
+      "status": 502,
+      "code": null
+    },
+    "sleeps": []
+  }
+}

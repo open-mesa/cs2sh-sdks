@@ -1,0 +1,85 @@
+{
+  "id": "live-structured",
+  "description": "live.csfloat.listings sends raw_response:false and returns structured rows.",
+  "operation": "live.csfloat.listings",
+  "depends_on_unreleased": true,
+  "params": {
+    "filters": {
+      "weapon": [
+        "AK-47",
+        "M4A1-S"
+      ]
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-csfloat-listings.json",
+      "headers": {
+        "X-Request-ID": "live-1",
+        "X-RateLimit-Limit": "36",
+        "X-RateLimit-Remaining": "35",
+        "X-RateLimit-Reset": "2"
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/csfloat/listings",
+        "json": {
+          "filters": {
+            "weapon": [
+              "AK-47",
+              "M4A1-S"
+            ]
+          },
+          "raw_response": false
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "market"
+        ],
+        "equals": "csfloat"
+      },
+      {
+        "path": [
+          "data",
+          "listings"
+        ],
+        "count": 3
+      },
+      {
+        "path": [
+          "data",
+          "listings",
+          0,
+          "auction",
+          "current_bid"
+        ],
+        "equals": 163.88
+      },
+      {
+        "path": [
+          "data",
+          "listings",
+          0,
+          "detail_query",
+          "path"
+        ],
+        "equals": "/v1/live/csfloat/listing_detail"
+      }
+    ],
+    "meta": {
+      "request_id": "live-1",
+      "rate_limit_limit": 36,
+      "rate_limit_remaining": 35,
+      "rate_limit_reset": 2
+    },
+    "sleeps": []
+  }
+}

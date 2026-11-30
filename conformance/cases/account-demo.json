@@ -1,0 +1,57 @@
+{
+  "id": "account-demo",
+  "description": "A demo key sees its expiry and lifetime live allowance.",
+  "operation": "account",
+  "depends_on_unreleased": true,
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "account-demo.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/account"
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "plan"
+        ],
+        "equals": "DEMO"
+      },
+      {
+        "path": [
+          "key",
+          "type"
+        ],
+        "equals": "demo"
+      },
+      {
+        "path": [
+          "key",
+          "expires_at"
+        ],
+        "equals": "2026-12-03T08:00:00Z"
+      },
+      {
+        "path": [
+          "live_demo",
+          "limit"
+        ],
+        "equals": 100
+      },
+      {
+        "path": [
+          "live"
+        ],
+        "present": false
+      }
+    ],
+    "sleeps": []
+  }
+}

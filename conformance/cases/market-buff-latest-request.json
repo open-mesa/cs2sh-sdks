@@ -1,0 +1,40 @@
+{
+  "id": "market-buff-latest-request",
+  "description": "GET /v1/market/buff/latest sends currency as the only query key.",
+  "operation": "market.buff.latest",
+  "depends_on_unreleased": false,
+  "params": {
+    "currency": "CNY"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "market-buff-latest.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/market/buff/latest",
+        "query": [
+          [
+            "currency",
+            "CNY"
+          ]
+        ]
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "AK-47 | Case Hardened (Field-Tested)",
+          "market_hash_name"
+        ],
+        "equals": "AK-47 | Case Hardened (Field-Tested)"
+      }
+    ],
+    "sleeps": []
+  }
+}

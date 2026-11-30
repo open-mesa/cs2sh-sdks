@@ -1,0 +1,26 @@
+{
+  "id": "error-transport-corrupt-gzip",
+  "description": "A 2xx body claiming gzip that does not decompress is a transport error, not retried.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "fx.json",
+      "encoding": "corrupt_gzip"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      }
+    ],
+    "error": {
+      "class": "transport"
+    },
+    "sleeps": []
+  }
+}

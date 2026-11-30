@@ -1,0 +1,36 @@
+{
+  "id": "retry-disabled",
+  "description": "max_retries 0 makes one attempt.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "client": {
+    "max_retries": 0
+  },
+  "params": {},
+  "responses": [
+    {
+      "status": 503,
+      "headers": {
+        "X-Request-ID": "once"
+      },
+      "body": {
+        "error": "service_unavailable",
+        "message": "down",
+        "request_id": "once"
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      }
+    ],
+    "error": {
+      "class": "server",
+      "status": 503
+    },
+    "sleeps": []
+  }
+}

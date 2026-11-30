@@ -1,0 +1,170 @@
+# Publishes all three SDKs for a tag vX.Y.Z equal to VERSION.
+#
+# The publish jobs run in the `release` environment, whose required reviewer
+# approves them. Nothing here holds a token: npm and PyPI accept this
+# workflow through trusted publishing (OIDC), and the Go module is published
+# by pushing the tag go/vX.Y.Z at the same commit.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: tag matches VERSION
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: version
+        name: check the tag, the stamped versions and the changelog section
+        run: |
+          version="$(cat VERSION)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match VERSION $version"
+            exit 1
+          fi
+          python3 tools/version.py --check
+          python3 tools/version.py notes "$version" > /dev/null
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  ci:
+    needs: version
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  build-python:
+    name: build the Python distributions
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.12"
+      - name: uv build
+        working-directory: python
+        run: uv build --out-dir dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-dist
+          path: python/dist/
+          if-no-files-found: error
+
+  publish-pypi:
+    name: publish cs2sh to PyPI
+    needs: [version, build-python]
+    runs-on: ubuntu-latest
+    environment:
+      name: release
+      url: https://pypi.org/project/cs2sh/${{ needs.version.outputs.version }}/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
+
+  publish-npm:
+    name: publish @cs2sh/client to npm
+    needs: [version, ci]
+    runs-on: ubuntu-latest
+    environment:
+      name: release
+      url: https://www.npmjs.com/package/@cs2sh/client/v/${{ needs.version.outputs.version }}
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: typescript
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: npm with trusted publishing (11.5.1 or later)
+        run: npm install -g npm@11.20.0
+      - run: npm ci
+      - name: npm publish (prepublishOnly builds dist/)
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          # npm accepts a trusted publisher only for a package that exists, so
+          # the very first version may have been published by hand.
+          if [ "$(npm view "@cs2sh/client@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
+            echo "::notice::@cs2sh/client@$VERSION is already on npm; not publishing it again"
+            exit 0
+          fi
+          npm publish --provenance --access public
+
+  go-tag:
+    name: tag the Go module
+    needs: [version, ci]
+    runs-on: ubuntu-latest
+    environment:
+      name: release
+      url: https://pkg.go.dev/github.com/open-mesa/cs2sh-sdks/go@v${{ needs.version.outputs.version }}
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: push go/vX.Y.Z at the release commit
+        run: |
+          git tag "go/v$VERSION" "$GITHUB_SHA"
+          git push origin "refs/tags/go/v$VERSION"
+      - name: warm proxy.golang.org
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS "https://proxy.golang.org/github.com/open-mesa/cs2sh-sdks/go/@v/v$VERSION.info"; then
+              exit 0
+            fi
+            sleep $((attempt * 10))
+          done
+          echo "::warning::proxy.golang.org has not served go/v$VERSION yet; the tag is pushed and the proxy fetches it on first request"
+
+  github-release:
+    name: GitHub release
+    needs: [version, publish-pypi, publish-npm, go-tag]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: create the release from the CHANGELOG section
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/version.py notes "$VERSION" > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"

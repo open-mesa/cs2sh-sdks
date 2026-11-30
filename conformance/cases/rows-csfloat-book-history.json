@@ -1,0 +1,42 @@
+{
+  "id": "rows-csfloat-book-history",
+  "description": "One row per order of each history point; the point's top_generic_bid rides on every order row.",
+  "operation": "market.csfloat.history",
+  "mode": "rows",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "AK-47 | Case Hardened (Field-Tested)"
+    ],
+    "start": "2026-11-28"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "market-csfloat-history-1d.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/market/csfloat/history",
+        "json": {
+          "items": [
+            "AK-47 | Case Hardened (Field-Tested)"
+          ],
+          "start": "2026-11-28"
+        }
+      }
+    ],
+    "rows": {
+      "count": 580,
+      "lines": {
+        "0": "market_hash_name,variant,name,display_name,version,currency,count,bucket,updated_at,collected_at,top_generic_bid,price,quantity,kind,conditions_paint_index,conditions_min_float,conditions_max_float,conditions_min_keychain_pattern,conditions_max_keychain_pattern",
+        "1": "AK-47 | Case Hardened (Field-Tested),,,,,USD,3,2026-11-28T00:00:00Z,2026-11-28T23:45:00.794Z,2026-11-28T23:45:04.307Z,144,451,1,mixed,,0.15,0.379,,",
+        "-1": "★ M9 Bayonet | Doppler (Factory New),Sapphire,★ M9 Bayonet | Doppler (Factory New) | Sapphire,Sapphire,sapphire,USD,3,2026-11-30T00:00:00Z,2026-11-30T17:42:59.394Z,2026-11-30T17:43:21.988Z,620,0.01,1,generic,,,,,"
+      }
+    },
+    "sleeps": []
+  }
+}

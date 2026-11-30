@@ -1,0 +1,66 @@
+{
+  "id": "error-allowed-fallback",
+  "description": "details.allowed (history and archive validators) fills allowed_values when details.allowed_values is absent.",
+  "operation": "prices.history",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "AK-47 | Redline (Field-Tested)"
+    ],
+    "start": "2026-11-01",
+    "interval": "2h"
+  },
+  "responses": [
+    {
+      "status": 400,
+      "headers": {
+        "X-Request-ID": "val-1"
+      },
+      "body": {
+        "error": "validation_error",
+        "message": "invalid interval",
+        "request_id": "val-1",
+        "details": {
+          "code": "invalid_value",
+          "field": "interval",
+          "allowed": [
+            "5m",
+            "30m",
+            "1h",
+            "1d"
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/history",
+        "json": {
+          "items": [
+            "AK-47 | Redline (Field-Tested)"
+          ],
+          "start": "2026-11-01",
+          "interval": "2h"
+        }
+      }
+    ],
+    "error": {
+      "class": "validation",
+      "status": 400,
+      "code": "validation_error",
+      "request_id": "val-1",
+      "details_code": "invalid_value",
+      "field": "interval",
+      "allowed_values": [
+        "5m",
+        "30m",
+        "1h",
+        "1d"
+      ]
+    },
+    "sleeps": []
+  }
+}

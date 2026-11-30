@@ -1,0 +1,67 @@
+{
+  "id": "rows-csv-format",
+  "description": "CSV cells: quoting for comma, quote and line breaks; numbers in plain decimal (no exponent, no trailing .0, -0 as 0).",
+  "operation": "prices.latest",
+  "mode": "rows",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "Sticker | Team \"Q\", Paris",
+      "AK-47 | Line\nBreak"
+    ]
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "response_time": "2026-11-30T12:00:00Z",
+        "currency": "EUR",
+        "items": {
+          "Sticker | Team \"Q\", Paris": {
+            "market_hash_name": "Sticker | Team \"Q\", Paris",
+            "buff": {
+              "ask": 1e-07,
+              "ask_volume": 3,
+              "bid": 142.0,
+              "bid_volume": 0
+            },
+            "steam": {
+              "ask": 1234567.5,
+              "ask_volume": 12
+            }
+          },
+          "AK-47 | Line\nBreak": {
+            "market_hash_name": "AK-47 | Line\nBreak",
+            "youpin": {
+              "ask": 0.1,
+              "bid": -0.0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            "Sticker | Team \"Q\", Paris",
+            "AK-47 | Line\nBreak"
+          ]
+        }
+      }
+    ],
+    "rows": {
+      "count": 2,
+      "lines": {
+        "0": "market_hash_name,variant,name,display_name,version,currency,buff_updated_at,buff_collected_at,buff_ask,buff_ask_volume,buff_bid,buff_bid_volume,youpin_updated_at,youpin_collected_at,youpin_ask,youpin_ask_volume,youpin_bid,youpin_bid_volume,csfloat_updated_at,csfloat_collected_at,csfloat_ask,csfloat_ask_volume,csfloat_bid,skinport_updated_at,skinport_collected_at,skinport_ask,skinport_ask_volume,skinport_max_ask,skinport_mean_ask,skinport_median_ask,skinport_24h_history_price,skinport_24h_history_max_price,skinport_24h_history_mean_price,skinport_24h_history_median_price,skinport_24h_history_volume,skinport_7d_history_price,skinport_7d_history_max_price,skinport_7d_history_mean_price,skinport_7d_history_median_price,skinport_7d_history_volume,skinport_30d_history_price,skinport_30d_history_max_price,skinport_30d_history_mean_price,skinport_30d_history_median_price,skinport_30d_history_volume,skinport_90d_history_price,skinport_90d_history_max_price,skinport_90d_history_mean_price,skinport_90d_history_median_price,skinport_90d_history_volume,c5game_updated_at,c5game_collected_at,c5game_ask,c5game_ask_volume,c5game_bid,c5game_bid_volume,steam_updated_at,steam_collected_at,steam_ask,steam_ask_volume,steam_bid,steam_bid_volume",
+        "1": "\"AK-47 | Line\nBreak\",,,,,EUR,,,,,,,,,0.1,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        "2": "\"Sticker | Team \"\"Q\"\", Paris\",,,,,EUR,,,0.0000001,3,142,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1234567.5,12,,"
+      }
+    },
+    "sleeps": []
+  }
+}

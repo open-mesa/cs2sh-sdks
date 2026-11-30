@@ -1,0 +1,43 @@
+{
+  "id": "live-steam-book-structured",
+  "description": "Steam buy_orders structured: an aggregated book and page null.",
+  "operation": "live.steam.buy_orders",
+  "depends_on_unreleased": true,
+  "params": {
+    "market_hash_name": "AK-47 | Redline (Field-Tested)"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-steam-buy-orders.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/steam/buy_orders",
+        "json": {
+          "market_hash_name": "AK-47 | Redline (Field-Tested)",
+          "raw_response": false
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "data",
+          "highest_buy_order"
+        ],
+        "equals": 33.51
+      },
+      {
+        "path": [
+          "page"
+        ],
+        "present": false
+      }
+    ],
+    "sleeps": []
+  }
+}

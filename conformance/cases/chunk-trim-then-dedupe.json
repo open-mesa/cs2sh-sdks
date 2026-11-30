@@ -1,0 +1,62 @@
+{
+  "id": "chunk-trim-then-dedupe",
+  "description": "Trimming can create a duplicate, which is then removed before chunking.",
+  "operation": "market.steam.history",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      {
+        "$items": {
+          "prefix": "Item ",
+          "start": 0,
+          "count": 99,
+          "width": 3
+        }
+      },
+      "USP-S | Printstream (Factory New)",
+      "USP-S | Printstream (Factory New) "
+    ],
+    "start": "2026-06-09",
+    "interval": "1d"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "steam-history-1d.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/market/steam/history",
+        "json": {
+          "items": [
+            {
+              "$items": {
+                "prefix": "Item ",
+                "start": 0,
+                "count": 99,
+                "width": 3
+              }
+            },
+            "USP-S | Printstream (Factory New)"
+          ],
+          "start": "2026-06-09",
+          "interval": "1d"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "USP-S | Printstream (Factory New)",
+          "count"
+        ],
+        "equals": 5
+      }
+    ],
+    "sleeps": []
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "id": "prices-history-request",
+  "description": "POST /v1/prices/history sends every parameter by wire name.",
+  "operation": "prices.history",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "AWP | Asiimov (Field-Tested)",
+      "USP-S | Printstream (Factory New)",
+      "\u2605 M9 Bayonet | Doppler (Factory New)"
+    ],
+    "start": "2026-06-27",
+    "end": "2026-07-27",
+    "interval": "1d",
+    "sources": [
+      "buff",
+      "steam"
+    ],
+    "currency": "USD"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "history-1d.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/history",
+        "json": {
+          "items": [
+            "AWP | Asiimov (Field-Tested)",
+            "USP-S | Printstream (Factory New)",
+            "\u2605 M9 Bayonet | Doppler (Factory New)"
+          ],
+          "start": "2026-06-27",
+          "end": "2026-07-27",
+          "interval": "1d",
+          "sources": [
+            "buff",
+            "steam"
+          ],
+          "currency": "USD"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "interval"
+        ],
+        "equals": "1d"
+      },
+      {
+        "path": [
+          "items",
+          "\u2605 M9 Bayonet | Doppler (Factory New)",
+          "variants"
+        ],
+        "count": 7
+      },
+      {
+        "path": [
+          "items",
+          "\u2605 M9 Bayonet | Doppler (Factory New)",
+          "data",
+          0,
+          "buff",
+          "open_ask"
+        ],
+        "equals": 962.67
+      }
+    ],
+    "sleeps": []
+  }
+}

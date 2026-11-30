@@ -1,0 +1,49 @@
+{
+  "id": "market-buff-history-request",
+  "description": "POST /v1/market/buff/history sends items, window, interval and currency.",
+  "operation": "market.buff.history",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "AK-47 | Case Hardened (Field-Tested)",
+      "\u2605 M9 Bayonet | Doppler (Factory New)"
+    ],
+    "start": "2026-11-28",
+    "interval": "1d",
+    "currency": "USD"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "market-buff-history-1d.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/market/buff/history",
+        "json": {
+          "items": [
+            "AK-47 | Case Hardened (Field-Tested)",
+            "\u2605 M9 Bayonet | Doppler (Factory New)"
+          ],
+          "start": "2026-11-28",
+          "interval": "1d",
+          "currency": "USD"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "AK-47 | Case Hardened (Field-Tested)",
+          "buckets"
+        ],
+        "count": 6
+      }
+    ],
+    "sleeps": []
+  }
+}

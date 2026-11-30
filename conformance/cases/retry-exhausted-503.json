@@ -1,0 +1,75 @@
+{
+  "id": "retry-exhausted-503",
+  "description": "Three 503s exhaust the default two retries and raise the last error.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 503,
+      "headers": {
+        "X-Request-ID": "a1"
+      },
+      "body": {
+        "error": "service_unavailable",
+        "message": "down",
+        "request_id": "a1"
+      }
+    },
+    {
+      "status": 503,
+      "headers": {
+        "X-Request-ID": "a2"
+      },
+      "body": {
+        "error": "service_unavailable",
+        "message": "down",
+        "request_id": "a2"
+      }
+    },
+    {
+      "status": 503,
+      "headers": {
+        "X-Request-ID": "a3"
+      },
+      "body": {
+        "error": "service_unavailable",
+        "message": "down",
+        "request_id": "a3"
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      }
+    ],
+    "error": {
+      "class": "server",
+      "status": 503,
+      "code": "service_unavailable",
+      "request_id": "a3",
+      "retry_after": null
+    },
+    "sleeps": [
+      {
+        "min": 0,
+        "max": 0.5
+      },
+      {
+        "min": 0,
+        "max": 1.0
+      }
+    ]
+  }
+}

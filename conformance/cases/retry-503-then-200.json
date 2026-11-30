@@ -1,0 +1,50 @@
+{
+  "id": "retry-503-then-200",
+  "description": "A 503 is retried after a full-jitter delay; the same request is resent.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 503,
+      "headers": {
+        "X-Request-ID": "r503"
+      },
+      "body": {
+        "error": "service_unavailable",
+        "message": "temporarily unavailable",
+        "request_id": "r503"
+      }
+    },
+    {
+      "status": 200,
+      "body_fixture": "fx.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "base"
+        ],
+        "equals": "USD"
+      }
+    ],
+    "sleeps": [
+      {
+        "min": 0,
+        "max": 0.5
+      }
+    ]
+  }
+}

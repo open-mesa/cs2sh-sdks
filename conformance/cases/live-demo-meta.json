@@ -1,0 +1,49 @@
+{
+  "id": "live-demo-meta",
+  "description": "Live demo headers reach response meta.",
+  "operation": "live.csfloat.listings",
+  "depends_on_unreleased": true,
+  "params": {
+    "filters": {
+      "weapon": "AK-47"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-csfloat-listings.json",
+      "headers": {
+        "X-Live-Demo-Limit": "100",
+        "X-Live-Demo-Remaining": "97"
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/csfloat/listings",
+        "json": {
+          "filters": {
+            "weapon": "AK-47"
+          },
+          "raw_response": false
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "data",
+          "listings"
+        ],
+        "count": 3
+      }
+    ],
+    "meta": {
+      "live_demo_limit": 100,
+      "live_demo_remaining": 97
+    },
+    "sleeps": []
+  }
+}

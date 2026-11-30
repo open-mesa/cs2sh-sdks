@@ -1,0 +1,121 @@
+{
+  "id": "retry-inside-chunking",
+  "description": "A retried chunk does not disturb the merge.",
+  "operation": "prices.latest",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      {
+        "$items": {
+          "prefix": "Item ",
+          "start": 0,
+          "count": 101,
+          "width": 3
+        }
+      }
+    ]
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "response_time": "2026-11-30T12:00:00Z",
+        "currency": "USD",
+        "items": {
+          "Item 000": {
+            "market_hash_name": "Item 000"
+          }
+        }
+      }
+    },
+    {
+      "status": 503,
+      "headers": {
+        "X-Request-ID": "c2a",
+        "Retry-After": "1"
+      },
+      "body": {
+        "error": "service_unavailable",
+        "message": "busy",
+        "request_id": "c2a"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "response_time": "2026-11-30T12:00:02Z",
+        "currency": "USD",
+        "items": {
+          "Item 100": {
+            "market_hash_name": "Item 100"
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            {
+              "$items": {
+                "prefix": "Item ",
+                "start": 0,
+                "count": 100,
+                "width": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            {
+              "$items": {
+                "prefix": "Item ",
+                "start": 100,
+                "count": 1,
+                "width": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            {
+              "$items": {
+                "prefix": "Item ",
+                "start": 100,
+                "count": 1,
+                "width": 3
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items"
+        ],
+        "count": 2
+      }
+    ],
+    "sleeps": [
+      {
+        "seconds": 1
+      }
+    ]
+  }
+}

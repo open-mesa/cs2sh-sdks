@@ -1,0 +1,26 @@
+{
+  "id": "rows-unsupported-response",
+  "description": "A response with no rows table (fx) is a usage error from the flattener, after the call itself succeeds.",
+  "operation": "fx",
+  "mode": "rows",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "fx.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      }
+    ],
+    "error": {
+      "class": "usage"
+    },
+    "sleeps": []
+  }
+}

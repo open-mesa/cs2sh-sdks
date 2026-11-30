@@ -1,0 +1,42 @@
+{
+  "id": "rows-sales-csfloat",
+  "description": "Sales (root response): response market_hash_name and currency, then each sale with item fields flattened.",
+  "operation": "sales.csfloat",
+  "mode": "rows",
+  "depends_on_unreleased": true,
+  "params": {
+    "market_hash_name": "AK-47 | Aphrodite (Field-Tested)",
+    "start": "2026-10-04",
+    "end": "2026-10-07"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "sales-csfloat.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/sales/csfloat",
+        "json": {
+          "market_hash_name": "AK-47 | Aphrodite (Field-Tested)",
+          "start": "2026-10-04",
+          "end": "2026-10-07"
+        }
+      }
+    ],
+    "rows": {
+      "count": 4,
+      "lines": {
+        "0": "market_hash_name,currency,sale_id,time,price,item_asset_id,item_float,item_paint_seed,item_paint_index,item_variant,listing_type,listed_at",
+        "1": "AK-47 | Aphrodite (Field-Tested),USD,1027312682417653566,2026-10-06T00:05:33.389Z,13.92,50149285333,0.2541220188140869,327,1397,,buy_now,2026-10-05T20:13:50.035Z",
+        "2": "AK-47 | Aphrodite (Field-Tested),USD,1026902411794582897,2026-10-05T22:37:09.75Z,15.05,50041204214,0.23393163084983826,267,1397,,buy_now,2026-10-04T17:03:33.896Z",
+        "3": "AK-47 | Aphrodite (Field-Tested),USD,1026873339811073470,2026-10-05T20:02:41.323Z,19.5,53949161144,0.16584910452365875,627,1397,,buy_now,2026-10-04T15:08:02.595Z",
+        "4": "AK-47 | Aphrodite (Field-Tested),USD,1027196867970207390,2026-10-05T12:57:37.881Z,11.99,52083947935,0.34467923641204834,850,1397,,buy_now,2026-10-05T12:33:37.719Z"
+      }
+    },
+    "sleeps": []
+  }
+}

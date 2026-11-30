@@ -1,0 +1,106 @@
+{
+  "id": "chunk-all-folded-raises-first",
+  "description": "When every chunk folds, the first chunk's error is raised.",
+  "operation": "market.buff.history",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      {
+        "$items": {
+          "prefix": "Item ",
+          "start": 0,
+          "count": 150,
+          "width": 3
+        }
+      }
+    ],
+    "start": "2026-11-28"
+  },
+  "responses": [
+    {
+      "status": 404,
+      "headers": {
+        "X-Request-ID": "first-fold"
+      },
+      "body": {
+        "error": "not_found",
+        "message": "no requested items found in buff market-float history",
+        "request_id": "first-fold",
+        "details": {
+          "errors": [
+            {
+              "item": "Item 000",
+              "code": "not_in_cache",
+              "message": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "status": 404,
+      "headers": {
+        "X-Request-ID": "second-fold"
+      },
+      "body": {
+        "error": "not_found",
+        "message": "no requested items found in buff market-float history",
+        "request_id": "second-fold",
+        "details": {
+          "errors": [
+            {
+              "item": "Item 100",
+              "code": "not_in_cache",
+              "message": "none"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/market/buff/history",
+        "json": {
+          "items": [
+            {
+              "$items": {
+                "prefix": "Item ",
+                "start": 0,
+                "count": 100,
+                "width": 3
+              }
+            }
+          ],
+          "start": "2026-11-28"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/market/buff/history",
+        "json": {
+          "items": [
+            {
+              "$items": {
+                "prefix": "Item ",
+                "start": 100,
+                "count": 50,
+                "width": 3
+              }
+            }
+          ],
+          "start": "2026-11-28"
+        }
+      }
+    ],
+    "error": {
+      "class": "not_found",
+      "status": 404,
+      "request_id": "first-fold",
+      "partial": null
+    },
+    "sleeps": []
+  }
+}

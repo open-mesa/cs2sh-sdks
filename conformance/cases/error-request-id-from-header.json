@@ -1,0 +1,32 @@
+{
+  "id": "error-request-id-from-header",
+  "description": "Without request_id in the body the error takes X-Request-ID.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 401,
+      "headers": {
+        "X-Request-ID": "hdr-id"
+      },
+      "body": {
+        "error": "unauthorized",
+        "message": "API key required"
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      }
+    ],
+    "error": {
+      "class": "auth",
+      "request_id": "hdr-id"
+    },
+    "sleeps": []
+  }
+}

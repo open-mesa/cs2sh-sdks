@@ -1,0 +1,45 @@
+{
+  "id": "meta-from-headers",
+  "description": "Response meta reads X-Request-ID and the X-RateLimit headers.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "fx.json",
+      "headers": {
+        "X-Request-ID": "req-meta",
+        "X-RateLimit-Limit": "20",
+        "X-RateLimit-Remaining": "19",
+        "X-RateLimit-Reset": "1"
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "base"
+        ],
+        "equals": "USD"
+      }
+    ],
+    "meta": {
+      "request_id": "req-meta",
+      "status": 200,
+      "rate_limit_limit": 20,
+      "rate_limit_remaining": 19,
+      "rate_limit_reset": 1,
+      "live_demo_limit": null,
+      "live_demo_remaining": null
+    },
+    "sleeps": []
+  }
+}

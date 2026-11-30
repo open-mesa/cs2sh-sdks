@@ -1,0 +1,31 @@
+{
+  "id": "rows-liquidity",
+  "description": "Liquidity: one row per item and variant.",
+  "operation": "liquidity.items",
+  "mode": "rows",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "liquidity-items.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/liquidity/items"
+      }
+    ],
+    "rows": {
+      "count": 10,
+      "lines": {
+        "0": "market_hash_name,variant,name,display_name,version,liquidity,estimated_sale_time",
+        "1": "AWP | Asiimov (Field-Tested),,,,,extremely_liquid,under 1 hour",
+        "-1": "★ M9 Bayonet | Doppler (Factory New),Sapphire,★ M9 Bayonet | Doppler (Factory New) | Sapphire,Sapphire,sapphire,moderate,2 - 3 days"
+      }
+    },
+    "sleeps": []
+  }
+}

@@ -1,0 +1,31 @@
+# Minimal golangci-lint (v2) configuration for the cs2sh Go SDK.
+#
+# Linting is best-effort. The hard CI gate is `go vet ./...` (see
+# ../.github/workflows/ci.yml); golangci-lint is not required to build, test, or
+# vendor this module, and the SDK has no third-party dependencies.
+version: "2"
+
+run:
+  timeout: 3m
+  tests: true
+
+linters:
+  default: none
+  enable:
+    - govet
+    - errcheck
+    - ineffassign
+    - unused
+  exclusions:
+    # v1's default exclusions: unchecked Close/Flush/print errors are not reported.
+    presets:
+      - std-error-handling
+
+formatters:
+  enable:
+    - gofmt
+
+issues:
+  # Don't cap the number of reported issues; surface everything.
+  max-issues-per-linter: 0
+  max-same-issues: 0

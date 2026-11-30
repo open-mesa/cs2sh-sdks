@@ -1,0 +1,37 @@
+{
+  "id": "error-server",
+  "description": "A 5xx maps to server.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "client": {
+    "max_retries": 0
+  },
+  "params": {},
+  "responses": [
+    {
+      "status": 500,
+      "headers": {
+        "X-Request-ID": "s-1"
+      },
+      "body": {
+        "error": "internal_error",
+        "message": "boom",
+        "request_id": "s-1"
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      }
+    ],
+    "error": {
+      "class": "server",
+      "status": 500,
+      "code": "internal_error"
+    },
+    "sleeps": []
+  }
+}

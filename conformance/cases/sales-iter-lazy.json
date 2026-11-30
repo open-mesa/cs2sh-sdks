@@ -1,0 +1,42 @@
+{
+  "id": "sales-iter-lazy",
+  "description": "iter() is lazy: taking rows from the first page sends one request.",
+  "operation": "sales.csfloat",
+  "mode": "iter",
+  "take": 10,
+  "depends_on_unreleased": true,
+  "params": {
+    "market_hash_name": "A"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "sales-csfloat-chain-page1.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/sales/csfloat",
+        "json": {
+          "market_hash_name": "A"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [],
+        "count": 10
+      },
+      {
+        "path": [
+          9,
+          "sale_id"
+        ],
+        "equals": "0141"
+      }
+    ],
+    "sleeps": []
+  }
+}

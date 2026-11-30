@@ -1,0 +1,18 @@
+{
+  "id": "auth-missing-key",
+  "description": "No key anywhere is a usage error before any request.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "client": {
+    "api_key": null
+  },
+  "params": {},
+  "responses": [],
+  "expect": {
+    "requests": [],
+    "error": {
+      "class": "usage"
+    },
+    "sleeps": []
+  }
+}

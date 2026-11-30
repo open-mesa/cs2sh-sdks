@@ -1,0 +1,57 @@
+{
+  "id": "archive-csfloat-request",
+  "description": "POST /v1/archive/csfloat sends items and window.",
+  "operation": "archive.csfloat",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "USP-S | Printstream (Factory New)"
+    ],
+    "start": "2022-01-01",
+    "end": "2026-06-16"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "archive-csfloat.default.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/archive/csfloat",
+        "json": {
+          "items": [
+            "USP-S | Printstream (Factory New)"
+          ],
+          "start": "2022-01-01",
+          "end": "2026-06-16"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "USP-S | Printstream (Factory New)",
+          "data",
+          0,
+          "date"
+        ],
+        "equals": "2022-08-08"
+      },
+      {
+        "path": [
+          "items",
+          "USP-S | Printstream (Factory New)",
+          "data",
+          0,
+          "price"
+        ],
+        "equals": 1350
+      }
+    ],
+    "sleeps": []
+  }
+}

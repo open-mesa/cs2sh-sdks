@@ -1,0 +1,36 @@
+{
+  "id": "health-no-auth",
+  "description": "GET /health sends no Authorization header and works without a key.",
+  "operation": "health",
+  "depends_on_unreleased": false,
+  "client": {
+    "api_key": null
+  },
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "health.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/health",
+        "headers_absent": [
+          "Authorization"
+        ]
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "status"
+        ],
+        "equals": "up"
+      }
+    ],
+    "sleeps": []
+  }
+}

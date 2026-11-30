@@ -1,0 +1,68 @@
+{
+  "id": "error-validation-details",
+  "description": "A 400 maps to validation with details code, field and allowed values.",
+  "operation": "prices.latest_all",
+  "depends_on_unreleased": false,
+  "params": {
+    "sources": [
+      "buff",
+      "nope"
+    ]
+  },
+  "responses": [
+    {
+      "status": 400,
+      "headers": {
+        "X-Request-ID": "val-1"
+      },
+      "body": {
+        "error": "validation_error",
+        "message": "unknown source",
+        "request_id": "val-1",
+        "details": {
+          "code": "unknown_value",
+          "field": "sources",
+          "allowed_values": [
+            "buff",
+            "youpin",
+            "csfloat",
+            "skinport",
+            "steam",
+            "c5game"
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/prices/latest",
+        "query": [
+          [
+            "sources",
+            "buff,nope"
+          ]
+        ]
+      }
+    ],
+    "error": {
+      "class": "validation",
+      "status": 400,
+      "code": "validation_error",
+      "request_id": "val-1",
+      "details_code": "unknown_value",
+      "field": "sources",
+      "allowed_values": [
+        "buff",
+        "youpin",
+        "csfloat",
+        "skinport",
+        "steam",
+        "c5game"
+      ]
+    },
+    "sleeps": []
+  }
+}

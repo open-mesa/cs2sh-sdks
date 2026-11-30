@@ -1,0 +1,65 @@
+{
+  "id": "live-rate-limit-retry",
+  "description": "A live 429 with Retry-After is waited and retried.",
+  "operation": "live.steam.buy_orders",
+  "depends_on_unreleased": true,
+  "params": {
+    "market_hash_name": "AK-47 | Redline (Field-Tested)"
+  },
+  "responses": [
+    {
+      "status": 429,
+      "headers": {
+        "X-Request-ID": "lr",
+        "Retry-After": "2"
+      },
+      "body": {
+        "error": "rate_limited",
+        "message": "Live request rate exceeded",
+        "request_id": "lr",
+        "details": {
+          "code": "live_rate_limit",
+          "retry_after_seconds": 2
+        }
+      }
+    },
+    {
+      "status": 200,
+      "body_fixture": "live-steam-buy-orders.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/steam/buy_orders",
+        "json": {
+          "market_hash_name": "AK-47 | Redline (Field-Tested)",
+          "raw_response": false
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/live/steam/buy_orders",
+        "json": {
+          "market_hash_name": "AK-47 | Redline (Field-Tested)",
+          "raw_response": false
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "data",
+          "highest_buy_order"
+        ],
+        "equals": 33.51
+      }
+    ],
+    "sleeps": [
+      {
+        "seconds": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "retry-post-resends-body",
+  "description": "A POST is retried like a GET, with the identical body.",
+  "operation": "archive.buff",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "AWP | Asiimov (Field-Tested)"
+    ],
+    "start": "2026-11-20"
+  },
+  "responses": [
+    {
+      "status": 502,
+      "headers": {
+        "X-Request-ID": "r502"
+      },
+      "body": {
+        "error": "service_unavailable",
+        "message": "bad gateway",
+        "request_id": "r502"
+      }
+    },
+    {
+      "status": 200,
+      "body_fixture": "archive-buff.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/archive/buff",
+        "json": {
+          "items": [
+            "AWP | Asiimov (Field-Tested)"
+          ],
+          "start": "2026-11-20"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/archive/buff",
+        "json": {
+          "items": [
+            "AWP | Asiimov (Field-Tested)"
+          ],
+          "start": "2026-11-20"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "AWP | Asiimov (Field-Tested)",
+          "count"
+        ],
+        "equals": 86
+      }
+    ],
+    "sleeps": [
+      {
+        "min": 0,
+        "max": 0.5
+      }
+    ]
+  }
+}

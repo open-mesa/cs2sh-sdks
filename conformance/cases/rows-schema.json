@@ -1,0 +1,32 @@
+{
+  "id": "rows-schema",
+  "description": "Schema rows: booleans as true/false, and an ids.c5game above 2^53 written with every digit.",
+  "operation": "schema",
+  "mode": "rows",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "schema.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/schema"
+      }
+    ],
+    "rows": {
+      "count": 6,
+      "lines": {
+        "0": "market_hash_name,category,image,steam_image,is_tradable,rarity_name,rarity_tier,rarity_color,ids_buff,ids_youpin,ids_c5game,def_index,base_name,weapon,finish,paint_index,has_stattrak,has_souvenir,float_range_min,float_range_max,wear,wear_float_range_min,wear_float_range_max,stattrak,souvenir,variant_family,variant_name,variant_of,phase,color",
+        "1": "AK-47 | Redline (Field-Tested),skin,https://cs2.sh/image/C0x6zwlC-fAu6Oob,https://community.steamstatic.com/economy/image/class/730/360467259,true,Classified,5,#d32ce6,33960,1414,22499,7,AK-47 | Redline,AK-47,Redline,282,true,true,0.1,0.7,Field-Tested,0.15,0.38,false,false,,,,,",
+        "-1": "★ Karambit | Doppler (Factory New) | Phase 2,skin,https://cs2.sh/image/BylEB7979k2sFkwh,https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1Q7uCvZaZkNM-SA1iUzv5mvOR7cDm7lA4i4QKJk4jxNWWXawUgA8dxRLEO40KwkobnMbnj5QKL348Qmy-sji5K7i466uxUUKQn5OSJ2KBZjkQR,true,Covert,6,#eb4b4b,42998,1785,22702,507,★ Karambit | Doppler,Karambit,Doppler,419,true,false,0,0.08,Factory New,0,0.07,false,false,doppler,Phase 2,★ Karambit | Doppler (Factory New),Phase 2,#d63384",
+        "3": "Sticker | 00 Nation (Glitter) | Rio 2022,sticker,https://cs2.sh/image/W2h0HMS9metZ1ByM,https://community.steamstatic.com/economy/image/class/730/5041285242,true,Restricted,4,#8847ff,911299,102704,1057744043233132544,6026,,,Glitter,,,,,,,,,,,,,,,"
+      }
+    },
+    "sleeps": []
+  }
+}

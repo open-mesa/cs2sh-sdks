@@ -1,0 +1,53 @@
+{
+  "id": "sales-cursor-call",
+  "description": "A call with cursor in its params sends {cursor} alone.",
+  "operation": "sales.csfloat",
+  "depends_on_unreleased": true,
+  "params": {
+    "market_hash_name": "A",
+    "start": "2026-10-01",
+    "cursor": {
+      "$fixture": {
+        "file": "sales-csfloat-chain-page1.json",
+        "path": [
+          "page",
+          "next_cursor"
+        ]
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "sales-csfloat-chain-page2.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/sales/csfloat",
+        "json": {
+          "cursor": {
+            "$fixture": {
+              "file": "sales-csfloat-chain-page1.json",
+              "path": [
+                "page",
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "sales"
+        ],
+        "count": 50
+      }
+    ],
+    "sleeps": []
+  }
+}

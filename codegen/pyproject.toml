@@ -1,0 +1,12 @@
+[project]
+name = "cs2sh-sdk-codegen"
+version = "0.0.0"
+description = "Dev-time tooling that builds the SDK IR from the public spec and overlay, checks fixtures and route coverage, and runs the per-language emitters. Never a runtime dependency of any SDK."
+requires-python = ">=3.12"
+dependencies = [
+    "pyyaml==6.0.2",
+    "jsonschema==4.23.0",
+]
+
+[tool.uv]
+package = false

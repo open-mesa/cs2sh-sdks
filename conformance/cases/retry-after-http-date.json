@@ -1,0 +1,53 @@
+{
+  "id": "retry-after-http-date",
+  "description": "Retry-After as an HTTP-date waits until that instant.",
+  "operation": "fx",
+  "depends_on_unreleased": false,
+  "client": {
+    "now": "2026-11-30T12:00:00Z"
+  },
+  "params": {},
+  "responses": [
+    {
+      "status": 503,
+      "headers": {
+        "X-Request-ID": "d",
+        "Retry-After": "Mon, 30 Nov 2026 12:00:05 GMT"
+      },
+      "body": {
+        "error": "service_unavailable",
+        "message": "busy",
+        "request_id": "d"
+      }
+    },
+    {
+      "status": 200,
+      "body_fixture": "fx.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/fx"
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "base"
+        ],
+        "equals": "USD"
+      }
+    ],
+    "sleeps": [
+      {
+        "seconds": 5
+      }
+    ]
+  }
+}

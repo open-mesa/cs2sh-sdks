@@ -1,0 +1,73 @@
+{
+  "id": "live-pages-cursor",
+  "description": "Live pages() sends {cursor} alone (no raw_response) to the same path; take stops the chain.",
+  "operation": "live.csfloat.listings",
+  "mode": "pages",
+  "take": 2,
+  "depends_on_unreleased": true,
+  "params": {
+    "filters": {
+      "weapon": [
+        "AK-47",
+        "M4A1-S"
+      ]
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-csfloat-listings.json"
+    },
+    {
+      "status": 200,
+      "body_fixture": "live-csfloat-listings-page2.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/csfloat/listings",
+        "json": {
+          "filters": {
+            "weapon": [
+              "AK-47",
+              "M4A1-S"
+            ]
+          },
+          "raw_response": false
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/live/csfloat/listings",
+        "json": {
+          "cursor": {
+            "$fixture": {
+              "file": "live-csfloat-listings.json",
+              "path": [
+                "page",
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [],
+        "count": 2
+      },
+      {
+        "path": [
+          1,
+          "data",
+          "listings"
+        ],
+        "count": 3
+      }
+    ],
+    "sleeps": []
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "archive-buff-request",
+  "description": "POST /v1/archive/buff sends items, window and currency.",
+  "operation": "archive.buff",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "AWP | Asiimov (Field-Tested)",
+      "\u2605 M9 Bayonet | Doppler (Factory New)"
+    ],
+    "start": "2026-11-20",
+    "currency": "USD"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "archive-buff.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/archive/buff",
+        "json": {
+          "items": [
+            "AWP | Asiimov (Field-Tested)",
+            "\u2605 M9 Bayonet | Doppler (Factory New)"
+          ],
+          "start": "2026-11-20",
+          "currency": "USD"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "AWP | Asiimov (Field-Tested)",
+          "count"
+        ],
+        "equals": 86
+      }
+    ],
+    "sleeps": []
+  }
+}

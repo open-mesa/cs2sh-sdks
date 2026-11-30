@@ -1,0 +1,45 @@
+{
+  "id": "chunk-normalize-items",
+  "description": "Items are trimmed, empty ones dropped, duplicates removed in first-seen order.",
+  "operation": "prices.latest",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "  AWP | Asiimov (Field-Tested) ",
+      "AWP | Asiimov (Field-Tested)",
+      "",
+      "   ",
+      "USP-S | Printstream (Factory New)",
+      "AWP | Asiimov (Field-Tested)"
+    ]
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "latest-prices.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            "AWP | Asiimov (Field-Tested)",
+            "USP-S | Printstream (Factory New)"
+          ]
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items"
+        ],
+        "count": 3
+      }
+    ],
+    "sleeps": []
+  }
+}

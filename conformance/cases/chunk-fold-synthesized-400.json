@@ -1,0 +1,100 @@
+{
+  "id": "chunk-fold-synthesized-400",
+  "description": "A foldable 400 without details.errors synthesizes invalid_format errors.",
+  "operation": "prices.latest",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      {
+        "$items": {
+          "prefix": "Item ",
+          "start": 0,
+          "count": 101,
+          "width": 3
+        }
+      }
+    ]
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "response_time": "2026-11-30T12:00:00Z",
+        "currency": "USD",
+        "items": {}
+      }
+    },
+    {
+      "status": 400,
+      "headers": {
+        "X-Request-ID": "fold-400s"
+      },
+      "body": {
+        "error": "validation_error",
+        "message": "all requested items are invalid. Names must match market_hash_name exactly (see GET /v1/schema).",
+        "request_id": "fold-400s"
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            {
+              "$items": {
+                "prefix": "Item ",
+                "start": 0,
+                "count": 100,
+                "width": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            {
+              "$items": {
+                "prefix": "Item ",
+                "start": 100,
+                "count": 1,
+                "width": 3
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "errors"
+        ],
+        "count": 1
+      },
+      {
+        "path": [
+          "errors",
+          0,
+          "code"
+        ],
+        "equals": "invalid_format"
+      },
+      {
+        "path": [
+          "errors",
+          0,
+          "item"
+        ],
+        "equals": "Item 100"
+      }
+    ],
+    "sleeps": []
+  }
+}

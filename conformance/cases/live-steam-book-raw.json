@@ -1,0 +1,41 @@
+{
+  "id": "live-steam-book-raw",
+  "description": "Steam buy_orders raw.",
+  "operation": "live.steam.buy_orders_raw",
+  "depends_on_unreleased": true,
+  "params": {
+    "market_hash_name": "AK-47 | Redline (Field-Tested)"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-steam-buy-orders-raw.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/steam/buy_orders",
+        "json": {
+          "market_hash_name": "AK-47 | Redline (Field-Tested)"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "operation"
+        ],
+        "equals": "buy_orders"
+      },
+      {
+        "path": [
+          "data"
+        ],
+        "present": true
+      }
+    ],
+    "sleeps": []
+  }
+}

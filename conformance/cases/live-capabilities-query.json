@@ -1,0 +1,53 @@
+{
+  "id": "live-capabilities-query",
+  "description": "GET /v1/live/capabilities sends market and operation as single keys.",
+  "operation": "live.capabilities",
+  "depends_on_unreleased": true,
+  "params": {
+    "market": "csfloat",
+    "operation": "listings"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-capabilities-csfloat-listings.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/live/capabilities",
+        "query": [
+          [
+            "market",
+            "csfloat"
+          ],
+          [
+            "operation",
+            "listings"
+          ]
+        ]
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "contract_version"
+        ],
+        "equals": 1
+      },
+      {
+        "path": [
+          "markets",
+          0,
+          "operations",
+          "listings",
+          "page_size"
+        ],
+        "equals": 50
+      }
+    ],
+    "sleeps": []
+  }
+}

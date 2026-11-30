@@ -1,0 +1,147 @@
+{
+  "id": "merge-variants-intervals",
+  "description": "archive.youpin merges on its intervals series: an empty intervals map is replaced.",
+  "operation": "archive.youpin",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      {
+        "$items": {
+          "prefix": "Item ",
+          "start": 0,
+          "count": 99,
+          "width": 3
+        }
+      },
+      "\u2605 M9 Bayonet | Doppler (Factory New) | Ruby",
+      "\u2605 M9 Bayonet | Doppler (Factory New)"
+    ],
+    "start": "2026-11-27"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "response_time": "2026-11-30T12:00:00Z",
+        "currency": "USD",
+        "start": "2026-11-27T00:00:00Z",
+        "end": "2026-11-30T19:00:00Z",
+        "items": {
+          "\u2605 M9 Bayonet | Doppler (Factory New)": {
+            "market_hash_name": "\u2605 M9 Bayonet | Doppler (Factory New)",
+            "intervals": {},
+            "variants": {
+              "Ruby": {
+                "market_hash_name": "\u2605 M9 Bayonet | Doppler (Factory New)",
+                "name": "\u2605 M9 Bayonet | Doppler (Factory New) | Ruby",
+                "display_name": "Ruby",
+                "version": "ruby",
+                "intervals": {
+                  "1h": {
+                    "count": 1,
+                    "data": [
+                      {
+                        "bucket": "2026-11-27T00:00:00Z",
+                        "time": "2026-11-27T00:12:00Z",
+                        "price": 1000.5
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "response_time": "2026-11-30T12:00:00Z",
+        "currency": "USD",
+        "start": "2026-11-27T00:00:00Z",
+        "end": "2026-11-30T19:00:00Z",
+        "items": {
+          "\u2605 M9 Bayonet | Doppler (Factory New)": {
+            "market_hash_name": "\u2605 M9 Bayonet | Doppler (Factory New)",
+            "intervals": {
+              "1h": {
+                "count": 1,
+                "data": [
+                  {
+                    "bucket": "2026-11-27T00:00:00Z",
+                    "time": "2026-11-27T00:12:00Z",
+                    "price": 1000.5
+                  }
+                ]
+              },
+              "4h": {
+                "count": 1,
+                "data": [
+                  {
+                    "bucket": "2026-11-27T00:00:00Z",
+                    "time": "2026-11-27T00:12:00Z",
+                    "price": 1000.5
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/archive/youpin",
+        "json": {
+          "items": [
+            {
+              "$items": {
+                "prefix": "Item ",
+                "start": 0,
+                "count": 99,
+                "width": 3
+              }
+            },
+            "\u2605 M9 Bayonet | Doppler (Factory New) | Ruby"
+          ],
+          "start": "2026-11-27"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/archive/youpin",
+        "json": {
+          "items": [
+            "\u2605 M9 Bayonet | Doppler (Factory New)"
+          ],
+          "start": "2026-11-27"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "\u2605 M9 Bayonet | Doppler (Factory New)",
+          "intervals"
+        ],
+        "count": 2
+      },
+      {
+        "path": [
+          "items",
+          "\u2605 M9 Bayonet | Doppler (Factory New)",
+          "variants",
+          "Ruby",
+          "version"
+        ],
+        "equals": "ruby"
+      }
+    ],
+    "sleeps": []
+  }
+}

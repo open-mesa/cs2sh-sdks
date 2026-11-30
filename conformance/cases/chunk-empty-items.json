@@ -1,0 +1,20 @@
+{
+  "id": "chunk-empty-items",
+  "description": "A list that normalizes to empty is a usage error with no request.",
+  "operation": "prices.latest",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "",
+      "  "
+    ]
+  },
+  "responses": [],
+  "expect": {
+    "requests": [],
+    "error": {
+      "class": "usage"
+    },
+    "sleeps": []
+  }
+}

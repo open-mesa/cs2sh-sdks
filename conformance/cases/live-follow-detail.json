@@ -1,0 +1,52 @@
+{
+  "id": "live-follow-detail",
+  "description": "live.follow posts a row's detail_query body plus raw_response:false and returns the structured detail.",
+  "operation": "live.follow",
+  "mode": "follow",
+  "depends_on_unreleased": true,
+  "params": {
+    "path": "/v1/live/csfloat/listing_detail",
+    "body": {
+      "listing": {
+        "listing_id": "941505274034916350"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-csfloat-listing-detail.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/csfloat/listing_detail",
+        "json": {
+          "listing": {
+            "listing_id": "941505274034916350"
+          },
+          "raw_response": false
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "data",
+          "listing",
+          "id"
+        ],
+        "equals": "941505274034916350"
+      },
+      {
+        "path": [
+          "page"
+        ],
+        "present": false
+      }
+    ],
+    "sleeps": []
+  }
+}
