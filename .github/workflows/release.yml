@@ -115,9 +115,15 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           # npm accepts a trusted publisher only for a package that exists, so
-          # the very first version may have been published by hand.
+          # the very first version is published once with a token. Until then
+          # this job skips with a warning instead of holding up PyPI, Go and
+          # the GitHub release.
           if [ "$(npm view "@cs2sh/client@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
             echo "::notice::@cs2sh/client@$VERSION is already on npm; not publishing it again"
+            exit 0
+          fi
+          if ! npm view @cs2sh/client name >/dev/null 2>&1; then
+            echo "::warning::@cs2sh/client does not exist on npm yet, so trusted publishing cannot apply; publish it once with a token, add the trusted publisher, and later releases publish here"
             exit 0
           fi
           npm publish --provenance --access public

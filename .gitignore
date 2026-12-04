@@ -1,6 +1,3 @@
-# Live e2e run artifacts (e2e/run-live-e2e.mjs).
-.e2e-runs/
-
 # Python tooling state (codegen/, tools/).
 __pycache__/
 .venv/

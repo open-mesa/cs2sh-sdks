@@ -101,7 +101,6 @@ var (
 	opPricesLatest                    = &operation{id: "prices.latest", method: "POST", path: "/v1/prices/latest", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_cache", invalidCode: "invalid_format"}}
 	opPricesLatestAll                 = &operation{id: "prices.latest_all", method: "GET", path: "/v1/prices/latest", auth: true}
 	opSalesCSFloat                    = &operation{id: "sales.csfloat", method: "POST", path: "/v1/sales/csfloat", auth: true, cursorField: "cursor"}
-	opSalesYoupin                     = &operation{id: "sales.youpin", method: "POST", path: "/v1/sales/youpin", auth: true, cursorField: "cursor"}
 	opSchema                          = &operation{id: "schema", method: "GET", path: "/v1/schema", auth: true}
 )
 
@@ -1410,34 +1409,6 @@ func (r *SalesResource) CSFloatPages(ctx context.Context, p SalesParams) iter.Se
 // sales.csfloat, in order, fetching a page only when its rows are reached.
 func (r *SalesResource) CSFloatIter(ctx context.Context, p SalesParams) iter.Seq2[CSFloatSale, error] {
 	return rowsOf(r.CSFloatPages(ctx, p), func(v *CSFloatSalesResponse) []CSFloatSale {
-		return v.Sales
-	})
-}
-
-// Youpin calls POST /v1/sales/youpin.
-// One page (up to 100) of recent Youpin sales for one item, newest first.
-//
-// Plans: scale, enterprise.
-//
-// This route is not yet in the public API docs.
-func (r *SalesResource) Youpin(ctx context.Context, p SalesParams) (*YoupinSalesResponse, error) {
-	return callPost[YoupinSalesResponse](ctx, r.c, opSalesYoupin, p, p.Cursor)
-}
-
-// YoupinPages returns a lazy iterator over the pages of sales.youpin. The
-// first request sends p; each later one sends only the previous page's
-// next_cursor to the same path, until it is null. Nothing is sent for a page
-// the loop does not reach.
-func (r *SalesResource) YoupinPages(ctx context.Context, p SalesParams) iter.Seq2[*YoupinSalesResponse, error] {
-	return pagesOf(ctx, r.c, opSalesYoupin, p, p.Cursor, func(v *YoupinSalesResponse) *string {
-		return v.Page.NextCursor
-	})
-}
-
-// YoupinIter returns a lazy iterator over the sales rows of every page of
-// sales.youpin, in order, fetching a page only when its rows are reached.
-func (r *SalesResource) YoupinIter(ctx context.Context, p SalesParams) iter.Seq2[YoupinSale, error] {
-	return rowsOf(r.YoupinPages(ctx, p), func(v *YoupinSalesResponse) []YoupinSale {
 		return v.Sales
 	})
 }

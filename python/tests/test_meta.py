@@ -114,7 +114,7 @@ def test_every_operation_retries_and_carries_meta(mock_api, kind, op_id) -> None
 
 def test_operation_table_matches_the_ir() -> None:
     assert sorted(OPERATIONS) == sorted(op["id"] for op in IR["operations"])
-    assert len(OPERATIONS) == 61
+    assert len(OPERATIONS) == 60
 
 
 def test_every_operation_response_has_meta() -> None:

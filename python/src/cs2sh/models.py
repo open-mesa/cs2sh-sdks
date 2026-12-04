@@ -157,8 +157,6 @@ __all__ = [
     "SteamOrderbookTop",
     "SteamSourcePrice",
     "Variant",
-    "YoupinSale",
-    "YoupinSalesResponse",
     "YoupinSourcePrice",
 ]
 
@@ -2527,27 +2525,3 @@ class SteamOrderbookLatestResponse(_Response):
 
     as_of: Optional[str] = None
     """When the cached order books were last refreshed."""
-
-
-class YoupinSale(_Model):
-    sale_id: str = _ABSENT
-    time: str = _ABSENT
-    price: Optional[float] = None
-    """In the response's currency; null when no FX rate converts it."""
-
-    cny_price: float = _ABSENT
-    """The exact stored native CNY amount, whatever the requested currency."""
-
-    item: SaleItem = _ABSENT
-    template_id: str = _ABSENT
-
-
-class YoupinSalesResponse(_Response):
-    market: str = _ABSENT
-    market_hash_name: str = _ABSENT
-    currency: str = _ABSENT
-    start: str = _ABSENT
-    end: str = _ABSENT
-    sales: list[YoupinSale] = Field(default_factory=list)
-    page: Page = _ABSENT
-    response_time: str = _ABSENT

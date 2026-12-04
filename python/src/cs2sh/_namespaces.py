@@ -63,8 +63,6 @@ from .models import (
     SchemaResponse,
     SteamOrderbookHistoryResponse,
     SteamOrderbookLatestResponse,
-    YoupinSale,
-    YoupinSalesResponse,
 )
 from .params import (
     LiveListingRef,
@@ -3381,99 +3379,6 @@ class SalesCSFloatEndpoint(_Namespace):
         )
 
 
-class SalesYoupinEndpoint(_Namespace):
-    """``sales.youpin``: call it for one page; ``pages()`` and ``iter()`` follow the cursor."""
-
-    def __call__(
-        self,
-        *,
-        market_hash_name: Optional[str] = None,
-        start: Optional[str] = None,
-        end: Optional[str] = None,
-        currency: Optional[Currency] = None,
-        cursor: Optional[str] = None,
-    ) -> YoupinSalesResponse:
-        """One page (up to 100) of recent Youpin sales for one item, newest first.
-
-        ``POST /v1/sales/youpin``. With ``cursor`` set, only the cursor is sent.
-
-        This route is not yet in the public API docs.
-
-        Args:
-            market_hash_name: Required on a first request.
-            start: UTC date or RFC 3339 timestamp; inclusive.
-            end: UTC date or RFC 3339 timestamp; exclusive.
-            cursor: A previous page's next_cursor; send alone.
-        """
-        return self._call(
-            _spec.SALES_YOUPIN,
-            {
-                "market_hash_name": market_hash_name,
-                "start": start,
-                "end": end,
-                "currency": currency,
-                "cursor": cursor,
-            },
-        )
-
-    def pages(
-        self,
-        *,
-        market_hash_name: Optional[str] = None,
-        start: Optional[str] = None,
-        end: Optional[str] = None,
-        currency: Optional[Currency] = None,
-        cursor: Optional[str] = None,
-    ) -> Iterator[YoupinSalesResponse]:
-        """Every page, lazily: the first page, then each ``page.next_cursor`` sent alone to the
-        same path, until it is null. No request is made for a page that is not consumed.
-
-        ``POST /v1/sales/youpin``.
-
-        This route is not yet in the public API docs.
-
-        Takes the same arguments as calling the endpoint.
-        """
-        return self._pages(
-            _spec.SALES_YOUPIN,
-            {
-                "market_hash_name": market_hash_name,
-                "start": start,
-                "end": end,
-                "currency": currency,
-                "cursor": cursor,
-            },
-        )
-
-    def iter(
-        self,
-        *,
-        market_hash_name: Optional[str] = None,
-        start: Optional[str] = None,
-        end: Optional[str] = None,
-        currency: Optional[Currency] = None,
-        cursor: Optional[str] = None,
-    ) -> Iterator[YoupinSale]:
-        """Every row at ``sales`` of every page, lazily (see ``pages()``).
-
-        ``POST /v1/sales/youpin``.
-
-        This route is not yet in the public API docs.
-
-        Takes the same arguments as calling the endpoint.
-        """
-        return self._iter(
-            _spec.SALES_YOUPIN,
-            {
-                "market_hash_name": market_hash_name,
-                "start": start,
-                "end": end,
-                "currency": currency,
-                "cursor": cursor,
-            },
-        )
-
-
 class MarketSteamNamespace(_Namespace):
     """The ``market.steam`` operations."""
 
@@ -3926,7 +3831,6 @@ class SalesNamespace(_Namespace):
     def __init__(self, client: Client) -> None:
         super().__init__(client)
         self.csfloat = SalesCSFloatEndpoint(client)
-        self.youpin = SalesYoupinEndpoint(client)
 
 
 class PricesNamespace(_Namespace):

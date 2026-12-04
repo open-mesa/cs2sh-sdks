@@ -2,48 +2,66 @@
 
 Go, Python and TypeScript clients for the cs2.sh API at `https://api.cs2.sh`.
 
-## Install
+| Language | Install | Package |
+| --- | --- | --- |
+| Go | `go get github.com/open-mesa/cs2sh-sdks/go` | [go/](go/README.md) |
+| Python | `pip install cs2sh` | [python/](python/README.md) |
+| TypeScript | `npm install @cs2sh/client` | [typescript/](typescript/README.md) |
 
-```bash
-go get github.com/open-mesa/cs2sh-sdks/go
-pip install cs2sh
-npm install @cs2sh/client
+All three read your API key from the `CS2SH_API_KEY` environment variable
+unless you pass one.
+
+## Quickstart
+
+Python:
+
+```python
+from cs2sh import Client, best_ask
+
+with Client() as client:
+    resp = client.prices.latest(["AK-47 | Redline (Field-Tested)"])
+    for name, item in resp.items.items():
+        print(name, best_ask(item, "csfloat"))
 ```
 
-## Layout
+TypeScript:
 
-| Path | Contents |
-| --- | --- |
-| `go/` | Go module `github.com/open-mesa/cs2sh-sdks/go` |
-| `python/` | Python package `cs2sh` |
-| `typescript/` | npm package `@cs2sh/client` |
-| `spec/` | The public OpenAPI spec and the live capabilities manifest (both copied verbatim), the SDK overlay, and the generated IR `ir.json` |
-| `codegen/` | The IR builder, the Go, Python and TypeScript emitters, and the drift checks |
-| `conformance/` | Language-neutral behavior rules and cases that every SDK runs in its tests |
-| `shared/` | Captured API responses used as test fixtures, and the script that copies them into each SDK |
-| `e2e/` | Live end-to-end runner across the three SDKs |
-| `docs/` | Architecture, testing and release |
-| `tools/` | `version.py`: the shared version in `VERSION` and every file that stamps it |
-| `.github/workflows/` | CI and release |
-| `CHANGELOG.md` | Release notes |
+```ts
+import { Client, bestAsk } from "@cs2sh/client";
 
-## Checks
-
-```bash
-uv run --project codegen python codegen/generate.py --check
-python3 tools/version.py --check
-(cd go && gofmt -l . && go vet ./... && go build ./... && go test -race -shuffle=on ./... && golangci-lint run ./...)
-(cd python && uv run ruff check . && uv run ruff format --check . && uv run mypy src && uv run python tools/gen_async.py --check && uv run pytest)
-(cd typescript && npm ci && npm test && npm run lint && npm run typecheck && npm run build && npm run examples:check && npm run e2e:check)
+const client = new Client();
+const resp = await client.prices.latest({ items: ["AK-47 | Redline (Field-Tested)"] });
+for (const [name, item] of Object.entries(resp.items)) {
+  console.log(name, bestAsk(item, "csfloat"));
+}
 ```
 
-[docs/testing-and-release.md](docs/testing-and-release.md) has the details and the release steps.
+Go:
+
+```go
+client := cs2sh.New()
+resp, err := client.Prices.Latest(context.Background(), cs2sh.LatestPricesParams{
+	Items: []string{"AK-47 | Redline (Field-Tested)"},
+})
+if err != nil {
+	log.Fatal(err)
+}
+for name, item := range resp.Items {
+	if ask := cs2sh.BestAsk(item, cs2sh.SourceCSFloat); ask != nil {
+		fmt.Println(name, *ask)
+	}
+}
+```
+
+Each package README has a complete example, and each SDK has an `examples/`
+directory.
 
 ## Links
 
 - Documentation: https://cs2.sh/docs
 - Full docs as text: https://cs2.sh/llms-full.txt
 - OpenAPI spec: https://cs2.sh/openapi.yaml
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
 
 The live, sales and account routes are not yet in the public API docs.
 

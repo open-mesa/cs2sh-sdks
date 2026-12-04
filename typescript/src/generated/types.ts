@@ -2499,28 +2499,6 @@ export type VersionCode =
   | "singleblue"
   | (string & {});
 
-export interface YoupinSale {
-  sale_id: string;
-  time: string;
-  /** In the response's currency; null when no FX rate converts it. */
-  price: number | null;
-  /** The exact stored native CNY amount, whatever the requested currency. */
-  cny_price: number;
-  item: SaleItem;
-  template_id: string;
-}
-
-export interface YoupinSalesResponse {
-  market: string;
-  market_hash_name: string;
-  currency: string;
-  start: string;
-  end: string;
-  sales: YoupinSale[];
-  page: Page;
-  response_time: string;
-}
-
 /** Price data from Youpin. */
 export interface YoupinSourcePrice {
   /** When Youpin last updated this price. */

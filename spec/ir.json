@@ -32,7 +32,6 @@
     "sales-csfloat-chain-page1.json": "sales.csfloat",
     "sales-csfloat-chain-page2.json": "sales.csfloat",
     "sales-csfloat.json": "sales.csfloat",
-    "sales-youpin.json": "sales.youpin",
     "schema.json": "schema",
     "steam-history-1d.json": "market.steam.history",
     "steam-latest.json": "market.steam.latest"
@@ -45,7 +44,7 @@
     },
     "overlay": {
       "path": "spec/overlay.yaml",
-      "sha256": "f17eff899f5ddf3be1a51ee1995a2645a3b0beded785653fede179f539304c64"
+      "sha256": "dfb3db60892d133c5d457796d2bc6f5d866ad1eba485e8ed5c890f643aa2d9ec"
     },
     "public_openapi": {
       "path": "spec/public-openapi.yaml",
@@ -3110,41 +3109,6 @@
       ],
       "query_encoding": {},
       "response": "CSFloatSalesResponse",
-      "status": "unreleased"
-    },
-    {
-      "auth": "bearer",
-      "body_constants": {},
-      "chunking": null,
-      "doc": "One page (up to 100) of recent Youpin sales for one item, newest first.",
-      "http_method": "POST",
-      "id": "sales.youpin",
-      "live": null,
-      "name": "youpin",
-      "namespace": [
-        "sales"
-      ],
-      "openapi_operation_id": null,
-      "pagination": {
-        "continuation": "cursor_only",
-        "cursor_field": "cursor",
-        "next_cursor_path": [
-          "page",
-          "next_cursor"
-        ],
-        "rows_path": [
-          "sales"
-        ]
-      },
-      "params": "SalesParams",
-      "params_in": "body",
-      "path": "/v1/sales/youpin",
-      "plans": [
-        "scale",
-        "enterprise"
-      ],
-      "query_encoding": {},
-      "response": "YoupinSalesResponse",
       "status": "unreleased"
     },
     {
@@ -6538,117 +6502,6 @@
       ],
       "levels": [],
       "root": "items",
-      "variants": false
-    },
-    "YoupinSalesResponse": {
-      "columns": [
-        {
-          "from": "response",
-          "name": "market_hash_name",
-          "path": [
-            "market_hash_name"
-          ]
-        },
-        {
-          "from": "response",
-          "name": "currency",
-          "path": [
-            "currency"
-          ]
-        },
-        {
-          "from": "level",
-          "level": 1,
-          "name": "sale_id",
-          "path": [
-            "sale_id"
-          ]
-        },
-        {
-          "from": "level",
-          "level": 1,
-          "name": "time",
-          "path": [
-            "time"
-          ]
-        },
-        {
-          "from": "level",
-          "level": 1,
-          "name": "price",
-          "path": [
-            "price"
-          ]
-        },
-        {
-          "from": "level",
-          "level": 1,
-          "name": "cny_price",
-          "path": [
-            "cny_price"
-          ]
-        },
-        {
-          "from": "level",
-          "level": 1,
-          "name": "item_asset_id",
-          "path": [
-            "item",
-            "asset_id"
-          ]
-        },
-        {
-          "from": "level",
-          "level": 1,
-          "name": "item_float",
-          "path": [
-            "item",
-            "float"
-          ]
-        },
-        {
-          "from": "level",
-          "level": 1,
-          "name": "item_paint_seed",
-          "path": [
-            "item",
-            "paint_seed"
-          ]
-        },
-        {
-          "from": "level",
-          "level": 1,
-          "name": "item_paint_index",
-          "path": [
-            "item",
-            "paint_index"
-          ]
-        },
-        {
-          "from": "level",
-          "level": 1,
-          "name": "item_variant",
-          "path": [
-            "item",
-            "variant"
-          ]
-        },
-        {
-          "from": "level",
-          "level": 1,
-          "name": "template_id",
-          "path": [
-            "template_id"
-          ]
-        }
-      ],
-      "levels": [
-        {
-          "field": "sales",
-          "kind": "array"
-        }
-      ],
-      "root": "response",
       "variants": false
     }
   },
@@ -19054,168 +18907,6 @@
         "t3",
         "t4",
         "singleblue"
-      ]
-    },
-    "YoupinSale": {
-      "doc": "",
-      "fields": [
-        {
-          "doc": "",
-          "name": "sale_id",
-          "nullable": false,
-          "required": true,
-          "type": {
-            "kind": "string"
-          }
-        },
-        {
-          "doc": "",
-          "name": "time",
-          "nullable": false,
-          "required": true,
-          "type": {
-            "format": "date-time",
-            "kind": "string"
-          }
-        },
-        {
-          "doc": "In the response's currency; null when no FX rate converts it.",
-          "name": "price",
-          "nullable": true,
-          "required": true,
-          "type": {
-            "kind": "number"
-          }
-        },
-        {
-          "doc": "The exact stored native CNY amount, whatever the requested currency.",
-          "name": "cny_price",
-          "nullable": false,
-          "required": true,
-          "type": {
-            "kind": "number"
-          }
-        },
-        {
-          "doc": "",
-          "name": "item",
-          "nullable": false,
-          "required": true,
-          "type": {
-            "kind": "named",
-            "name": "SaleItem"
-          }
-        },
-        {
-          "doc": "",
-          "name": "template_id",
-          "nullable": false,
-          "required": true,
-          "type": {
-            "kind": "string"
-          }
-        }
-      ],
-      "kind": "object",
-      "name": "YoupinSale",
-      "roles": [
-        "response"
-      ],
-      "sources": [
-        "overlay"
-      ]
-    },
-    "YoupinSalesResponse": {
-      "doc": "",
-      "fields": [
-        {
-          "doc": "",
-          "name": "market",
-          "nullable": false,
-          "required": true,
-          "type": {
-            "kind": "string"
-          }
-        },
-        {
-          "doc": "",
-          "name": "market_hash_name",
-          "nullable": false,
-          "required": true,
-          "type": {
-            "kind": "string"
-          }
-        },
-        {
-          "doc": "",
-          "name": "currency",
-          "nullable": false,
-          "required": true,
-          "type": {
-            "kind": "string"
-          }
-        },
-        {
-          "doc": "",
-          "name": "start",
-          "nullable": false,
-          "required": true,
-          "type": {
-            "format": "date-time",
-            "kind": "string"
-          }
-        },
-        {
-          "doc": "",
-          "name": "end",
-          "nullable": false,
-          "required": true,
-          "type": {
-            "format": "date-time",
-            "kind": "string"
-          }
-        },
-        {
-          "doc": "",
-          "name": "sales",
-          "nullable": false,
-          "required": true,
-          "type": {
-            "items": {
-              "kind": "named",
-              "name": "YoupinSale"
-            },
-            "kind": "array"
-          }
-        },
-        {
-          "doc": "",
-          "name": "page",
-          "nullable": false,
-          "required": true,
-          "type": {
-            "kind": "named",
-            "name": "Page"
-          }
-        },
-        {
-          "doc": "",
-          "name": "response_time",
-          "nullable": false,
-          "required": true,
-          "type": {
-            "format": "date-time",
-            "kind": "string"
-          }
-        }
-      ],
-      "kind": "object",
-      "name": "YoupinSalesResponse",
-      "roles": [
-        "response"
-      ],
-      "sources": [
-        "overlay"
       ]
     },
     "YoupinSourcePrice": {

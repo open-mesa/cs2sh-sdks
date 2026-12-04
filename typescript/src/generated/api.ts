@@ -1054,25 +1054,12 @@ export class SalesNamespace {
    */
   readonly csfloat: PagedRows<T.SalesParams, T.CSFloatSalesResponse, T.CSFloatSale>;
 
-  /**
-   * One page (up to 100) of recent Youpin sales for one item, newest first.
-   *
-   * `POST /v1/sales/youpin`.
-   * This route is not yet in the public API docs.
-   * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
-   * Plans: scale, enterprise.
-   */
-  readonly youpin: PagedRows<T.SalesParams, T.YoupinSalesResponse, T.YoupinSale>;
-
   protected readonly rt: Runtime;
 
   constructor(rt: Runtime) {
     this.rt = rt;
     this.csfloat = rt.pagedRows<T.SalesParams, T.CSFloatSalesResponse, T.CSFloatSale>(
       OPERATIONS["sales.csfloat"],
-    );
-    this.youpin = rt.pagedRows<T.SalesParams, T.YoupinSalesResponse, T.YoupinSale>(
-      OPERATIONS["sales.youpin"],
     );
   }
 }

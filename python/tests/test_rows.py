@@ -25,7 +25,6 @@ from cs2sh import (
     HistoryResponse,
     LatestPricesResponse,
     UsageError,
-    YoupinSalesResponse,
     _spec,
     rows_to_csv,
     to_csv,
@@ -63,7 +62,6 @@ def test_generated_table_matches_the_ir() -> None:
         ("latest-prices.json", LatestPricesResponse),
         ("history-1d.json", HistoryResponse),
         ("sales-csfloat.json", CSFloatSalesResponse),
-        ("sales-youpin.json", YoupinSalesResponse),
     ],
 )
 def test_every_row_has_every_column_in_order(fixture: str, model: Any) -> None:

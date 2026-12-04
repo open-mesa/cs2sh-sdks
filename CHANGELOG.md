@@ -5,7 +5,7 @@ npm package `@cs2sh/client` share one version and one changelog. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.1.0 - 2026-12-04
 
 First release of all three SDKs, as 0.1.0.
 
@@ -19,7 +19,7 @@ First release of all three SDKs, as 0.1.0.
   - `market.buff`, `market.steam`, `market.csfloat`: latest and history.
   - `archive`: history, csfloat, steam, buff, youpin.
   - `liquidity.items`, `schema`, `fx`, `health`, `account`.
-  - `sales.csfloat`, `sales.youpin`.
+  - `sales.csfloat`.
   - `live.capabilities`, and for each live market and operation (csfloat:
     listings, listing_detail, store, buy_orders; steam: listings, search,
     buy_orders; youpin: listings, listing_detail, store, buy_orders, search,

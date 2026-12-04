@@ -522,24 +522,4 @@ var rowTables = map[reflect.Type]*rowTable{
 			{name: "depth_bid_levels", from: rowFromLevel, path: []string{"depth", "bid_levels"}},
 		},
 	},
-	reflect.TypeFor[YoupinSalesResponse](): {
-		root: rowRootResponse,
-		levels: []rowLevel{
-			{kind: rowLevelArray, field: "sales"},
-		},
-		columns: []rowColumn{
-			{name: "market_hash_name", from: rowFromResponse, path: []string{"market_hash_name"}},
-			{name: "currency", from: rowFromResponse, path: []string{"currency"}},
-			{name: "sale_id", from: rowFromLevel, level: 1, path: []string{"sale_id"}},
-			{name: "time", from: rowFromLevel, level: 1, path: []string{"time"}},
-			{name: "price", from: rowFromLevel, level: 1, path: []string{"price"}},
-			{name: "cny_price", from: rowFromLevel, level: 1, path: []string{"cny_price"}},
-			{name: "item_asset_id", from: rowFromLevel, level: 1, path: []string{"item", "asset_id"}},
-			{name: "item_float", from: rowFromLevel, level: 1, path: []string{"item", "float"}},
-			{name: "item_paint_seed", from: rowFromLevel, level: 1, path: []string{"item", "paint_seed"}},
-			{name: "item_paint_index", from: rowFromLevel, level: 1, path: []string{"item", "paint_index"}},
-			{name: "item_variant", from: rowFromLevel, level: 1, path: []string{"item", "variant"}},
-			{name: "template_id", from: rowFromLevel, level: 1, path: []string{"template_id"}},
-		},
-	},
 }

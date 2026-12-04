@@ -43,7 +43,6 @@ from .models import (
     SchemaResponse,
     SteamOrderbookHistoryResponse,
     SteamOrderbookLatestResponse,
-    YoupinSalesResponse,
 )
 
 # -- runtime defaults (IR runtime) -------------------------------------------
@@ -1200,26 +1199,6 @@ SALES_CSFLOAT: Operation[CSFloatSalesResponse] = Operation(
     status="unreleased",
 )
 
-SALES_YOUPIN: Operation[YoupinSalesResponse] = Operation(
-    id="sales.youpin",
-    method="POST",
-    path="/v1/sales/youpin",
-    response=YoupinSalesResponse,
-    auth=True,
-    params_in="body",
-    list_params=frozenset(),
-    csv_params=frozenset(),
-    body_constants={},
-    chunking=None,
-    pagination=Pagination(
-        cursor_field="cursor",
-        next_cursor_path=("page", "next_cursor"),
-        rows_path=("sales",),
-        continuation="cursor_only",
-    ),
-    status="unreleased",
-)
-
 SCHEMA: Operation[SchemaResponse] = Operation(
     id="schema",
     method="GET",
@@ -1296,7 +1275,6 @@ OPERATIONS: Mapping[str, Operation[Any]] = {
     "prices.latest": PRICES_LATEST,
     "prices.latest_all": PRICES_LATEST_ALL,
     "sales.csfloat": SALES_CSFLOAT,
-    "sales.youpin": SALES_YOUPIN,
     "schema": SCHEMA,
 }
 
@@ -2222,27 +2200,6 @@ ROWS: Mapping[type[_Response], RowTable] = {
             RowColumn(
                 name="depth_bid_levels", source="level", level=0, path=("depth", "bid_levels")
             ),
-        ),
-    ),
-    YoupinSalesResponse: RowTable(
-        root="response",
-        variants=False,
-        levels=(RowLevel(kind="array", field="sales"),),
-        columns=(
-            RowColumn(name="market_hash_name", source="response", path=("market_hash_name",)),
-            RowColumn(name="currency", source="response", path=("currency",)),
-            RowColumn(name="sale_id", source="level", level=1, path=("sale_id",)),
-            RowColumn(name="time", source="level", level=1, path=("time",)),
-            RowColumn(name="price", source="level", level=1, path=("price",)),
-            RowColumn(name="cny_price", source="level", level=1, path=("cny_price",)),
-            RowColumn(name="item_asset_id", source="level", level=1, path=("item", "asset_id")),
-            RowColumn(name="item_float", source="level", level=1, path=("item", "float")),
-            RowColumn(name="item_paint_seed", source="level", level=1, path=("item", "paint_seed")),
-            RowColumn(
-                name="item_paint_index", source="level", level=1, path=("item", "paint_index")
-            ),
-            RowColumn(name="item_variant", source="level", level=1, path=("item", "variant")),
-            RowColumn(name="template_id", source="level", level=1, path=("template_id",)),
         ),
     ),
 }

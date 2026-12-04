@@ -71,7 +71,6 @@ and the clock fixed at 2026-11-30T12:00:00Z.
 | File | Request | Rows |
 | --- | --- | --- |
 | `sales-csfloat.json` | `POST /v1/sales/csfloat {"market_hash_name":"AK-47 \| Aphrodite (Field-Tested)","start":"2026-10-04","end":"2026-10-07"}` | the 4 real stored observations of that item |
-| `sales-youpin.json` | `POST /v1/sales/youpin {"market_hash_name":"AWP \| Redline (Field-Tested)","start":"2026-09-23","end":"2026-09-25","currency":"CNY"}` | the 2 real stored observations of that item |
 | `sales-csfloat-chain-page1.json` | `POST /v1/sales/csfloat {"market_hash_name":"A","start":"2026-10-01","end":"2026-11-02"}` | 150 synthetic rows (below) |
 | `sales-csfloat-chain-page2.json` | `{"cursor":<next_cursor of page 1>}` | the same rows |
 

@@ -347,7 +347,7 @@ types:
       available: {type: boolean, required: true}
       plan: {type: string, doc: "The lowest paid plan that could call it; only when unavailable."}
 
-  # -- POST /v1/sales/{csfloat,youpin} -------------------------------------------
+  # -- POST /v1/sales/csfloat ---------------------------------------------------
 
   SalesParams:
     doc: "First page: market_hash_name with optional start, end, currency. Later pages: cursor alone."
@@ -367,16 +367,6 @@ types:
       sales: {type: array<CSFloatSale>, required: true}
       page: {type: Page, required: true}
       response_time: {type: "string:date-time", required: true}
-  YoupinSalesResponse:
-    fields:
-      market: {type: string, required: true}
-      market_hash_name: {type: string, required: true}
-      currency: {type: string, required: true}
-      start: {type: "string:date-time", required: true}
-      end: {type: "string:date-time", required: true}
-      sales: {type: array<YoupinSale>, required: true}
-      page: {type: Page, required: true}
-      response_time: {type: "string:date-time", required: true}
   CSFloatSale:
     fields:
       sale_id: {type: string, required: true}
@@ -385,14 +375,6 @@ types:
       item: {type: SaleItem, required: true}
       listing_type: {type: string, required: true, nullable: true}
       listed_at: {type: "string:date-time", required: true, nullable: true}
-  YoupinSale:
-    fields:
-      sale_id: {type: string, required: true}
-      time: {type: "string:date-time", required: true}
-      price: {type: number, required: true, nullable: true, doc: "In the response's currency; null when no FX rate converts it."}
-      cny_price: {type: number, required: true, doc: "The exact stored native CNY amount, whatever the requested currency."}
-      item: {type: SaleItem, required: true}
-      template_id: {type: string, required: true}
   SaleItem:
     fields:
       asset_id: {type: string, required: true, nullable: true}
@@ -720,15 +702,6 @@ operations:
     plans: [scale, enterprise]
     pagination: {cursor_field: cursor, next_cursor_path: [page, next_cursor], rows_path: [sales], continuation: cursor_only}
     doc: One page (up to 100) of recent CSFloat sales for one item, newest first.
-  sales.youpin:
-    status: unreleased
-    method: POST
-    path: /v1/sales/youpin
-    params: SalesParams
-    response: YoupinSalesResponse
-    plans: [scale, enterprise]
-    pagination: {cursor_field: cursor, next_cursor_path: [page, next_cursor], rows_path: [sales], continuation: cursor_only}
-    doc: One page (up to 100) of recent Youpin sales for one item, newest first.
   live.capabilities:
     status: unreleased
     method: GET
@@ -777,7 +750,6 @@ fixtures:
   sales-csfloat-chain-page1.json: sales.csfloat
   sales-csfloat-chain-page2.json: sales.csfloat
   sales-csfloat.json: sales.csfloat
-  sales-youpin.json: sales.youpin
   schema.json: schema
   steam-history-1d.json: market.steam.history
   steam-latest.json: market.steam.latest
@@ -861,4 +833,3 @@ rows:
   ItemLiquidityResponse: {root: items, series: []}
   SchemaResponse: {root: items, series: []}
   CSFloatSalesResponse: {root: response, series: [sales], response_columns: [market_hash_name, currency]}
-  YoupinSalesResponse: {root: response, series: [sales], response_columns: [market_hash_name, currency]}

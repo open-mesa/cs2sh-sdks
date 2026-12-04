@@ -37,12 +37,12 @@ async function main(): Promise<void> {
   // iter() yields sale rows one at a time across pages.
   let cheapest: number | null = null;
   let seen = 0;
-  for await (const sale of client.sales.youpin.iter({ ...params, currency: "USD" })) {
+  for await (const sale of client.sales.csfloat.iter({ ...params, currency: "USD" })) {
     seen += 1;
     if (sale.price != null && (cheapest === null || sale.price < cheapest)) cheapest = sale.price;
     if (seen >= 200) break;
   }
-  console.log(`youpin: cheapest of the last ${seen} sales ${cheapest ?? "-"} USD`);
+  console.log(`csfloat: cheapest of the last ${seen} sales ${cheapest ?? "-"} USD`);
 
   const out = outputPath("sales.csv");
   writeFileSync(out, csv.join(""));

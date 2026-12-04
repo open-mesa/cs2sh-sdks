@@ -51,7 +51,6 @@
     "build": "tsup",
     "typecheck": "tsc --noEmit",
     "examples:check": "tsc -p examples/tsconfig.json --noEmit",
-    "e2e:check": "tsc -p e2e/tsconfig.json --noEmit",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "test": "vitest run",

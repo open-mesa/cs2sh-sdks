@@ -1,7 +1,7 @@
 {
   "id": "rows-empty-page",
   "description": "A page with no sales gives no rows; the CSV is the header line alone.",
-  "operation": "sales.youpin",
+  "operation": "sales.csfloat",
   "mode": "rows",
   "depends_on_unreleased": true,
   "params": {
@@ -13,7 +13,7 @@
     {
       "status": 200,
       "body": {
-        "market": "youpin",
+        "market": "csfloat",
         "market_hash_name": "AWP | Asiimov (Field-Tested)",
         "currency": "USD",
         "start": "2026-11-01T00:00:00Z",
@@ -33,7 +33,7 @@
     "requests": [
       {
         "method": "POST",
-        "path": "/v1/sales/youpin",
+        "path": "/v1/sales/csfloat",
         "json": {
           "market_hash_name": "AWP | Asiimov (Field-Tested)",
           "start": "2026-11-01",
@@ -44,7 +44,7 @@
     "rows": {
       "count": 0,
       "lines": {
-        "0": "market_hash_name,currency,sale_id,time,price,cny_price,item_asset_id,item_float,item_paint_seed,item_paint_index,item_variant,template_id"
+        "0": "market_hash_name,currency,sale_id,time,price,item_asset_id,item_float,item_paint_seed,item_paint_index,item_variant,listing_type,listed_at"
       }
     },
     "sleeps": []

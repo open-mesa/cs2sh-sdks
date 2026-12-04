@@ -973,30 +973,6 @@ var conformanceOps = map[string]conformanceOp{
 			return toAnySeq(c.Sales.CSFloatIter(ctx, p)), nil
 		},
 	},
-	"sales.youpin": {
-		response: func() any { return new(YoupinSalesResponse) },
-		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
-			var p SalesParams
-			if err := decodeParams(raw, &p); err != nil {
-				return nil, err
-			}
-			return c.Sales.Youpin(ctx, p)
-		},
-		pages: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
-			var p SalesParams
-			if err := decodeParams(raw, &p); err != nil {
-				return nil, err
-			}
-			return toAnySeq(c.Sales.YoupinPages(ctx, p)), nil
-		},
-		iter: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
-			var p SalesParams
-			if err := decodeParams(raw, &p); err != nil {
-				return nil, err
-			}
-			return toAnySeq(c.Sales.YoupinIter(ctx, p)), nil
-		},
-	},
 	"schema": {
 		response: func() any { return new(SchemaResponse) },
 		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {

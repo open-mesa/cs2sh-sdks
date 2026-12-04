@@ -297,6 +297,6 @@ python3 shared/sync_fixtures.py                               # copy fixtures in
 6. Add conformance cases for any new behavior (a new merge mode, a new
    pagination shape). Plain new operations need one request-shape case.
 7. Run `generate.py`, then `generate.py --check`, `sync_fixtures.py`, and each
-   SDK's suite ([testing and release](testing-and-release.md)). A new
+   SDK's suite. A new
    endpoint needs no hand-written SDK code unless it brings new runtime
    behavior; then all three runtimes change together, with their cases.

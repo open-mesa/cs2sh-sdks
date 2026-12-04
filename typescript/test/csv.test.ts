@@ -86,9 +86,9 @@ describe("toCsv", () => {
 
   it("writes the header alone for a response with no rows", () => {
     const empty = { market_hash_name: "A", currency: "USD", sales: [], page: {} };
-    const header = ROWS.YoupinSalesResponse.columns.map((c) => c.name).join(",");
+    const header = ROWS.CSFloatSalesResponse.columns.map((c) => c.name).join(",");
 
-    expect(toRows(empty, "YoupinSalesResponse")).toEqual([]);
-    expect(toCsv(empty, "YoupinSalesResponse")).toBe(`${header}\r\n`);
+    expect(toRows(empty, "CSFloatSalesResponse")).toEqual([]);
+    expect(toCsv(empty, "CSFloatSalesResponse")).toBe(`${header}\r\n`);
   });
 });

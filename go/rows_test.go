@@ -219,7 +219,7 @@ func TestRowsSalesPage(t *testing.T) {
 			t.Fatalf("market_hash_name cell %#v, want the page's %q", v, resp.MarketHashName)
 		}
 	}
-	empty := &YoupinSalesResponse{Currency: "USD"}
+	empty := &CSFloatSalesResponse{Currency: "USD"}
 	table = mustRows(t, empty)
 	if len(table.Rows) != 0 || len(table.Columns) == 0 {
 		t.Fatalf("an empty page gives %d rows and %d columns", len(table.Rows), len(table.Columns))

@@ -38,8 +38,6 @@ jobs:
         run: uv run --locked --project codegen python codegen/generate.py --check
       - name: version.py --check
         run: python3 tools/version.py --check
-      - name: live e2e runner unit tests
-        run: node --test e2e/run-live-e2e.test.mjs
 
   go:
     name: go ${{ matrix.go }}
@@ -137,4 +135,3 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm run examples:check
-      - run: npm run e2e:check

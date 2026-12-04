@@ -48,7 +48,7 @@
 //	c.Archive.History / Archive.CSFloat / Archive.Steam / Archive.Buff / Archive.Youpin
 //	c.Liquidity.Items
 //	c.Schema / c.FX / c.Health / c.Account
-//	c.Sales.CSFloat / Sales.Youpin, each with Pages and Iter
+//	c.Sales.CSFloat, with Pages and Iter
 //	c.Live.Capabilities
 //	c.Live.<Market>.<Operation>, with Raw, Options, Pages, and Iter forms
 //	c.Live.Follow
