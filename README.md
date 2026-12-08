@@ -1,6 +1,7 @@
-# cs2.sh SDKs
+# cs2.sh SDKs: CS2 price API for Python, TypeScript and Go
 
-Go, Python and TypeScript clients for the cs2.sh API at `https://api.cs2.sh`.
+Clients for the cs2.sh CS2 skin price API (`https://api.cs2.sh`), with prices
+from CSFloat, Buff163, Youpin, Steam, Skinport and C5Game.
 
 | Language | Install | Package |
 | --- | --- | --- |
@@ -61,6 +62,7 @@ directory.
 - Documentation: https://cs2.sh/docs
 - Full docs as text: https://cs2.sh/llms-full.txt
 - OpenAPI spec: https://cs2.sh/openapi.yaml
+- Docs MCP server: https://cs2.sh/mcp [![mcptry](https://mcptry.com/badge/sh.cs2/docs)](https://mcptry.com/servers/sh.cs2/docs)
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 
 The live, sales and account routes are not yet in the public API docs.
