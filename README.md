@@ -1,6 +1,7 @@
-# cs2.sh SDKs
+# cs2.sh SDKs: CS2 price API for Python, TypeScript and Go
 
-Go, Python and TypeScript clients for the cs2.sh API at `https://api.cs2.sh`.
+Clients for the cs2.sh CS2 skin price API (`https://api.cs2.sh`), with prices
+from CSFloat, Buff163, Youpin, Steam, Skinport and C5Game.
 
 | Language | Install | Package |
 | --- | --- | --- |
