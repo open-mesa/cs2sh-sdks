@@ -5,6 +5,19 @@ npm package `@cs2sh/client` share one version and one changelog. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.1.1 - 2026-12-07
+
+No SDK code changes.
+
+### Changed
+
+- npm: `@cs2sh/client` 0.1.0 was published to npm by hand on 2026-12-07,
+  because the release workflow skipped npm while the package did not exist.
+  From this version on, the release workflow publishes it through trusted
+  publishing.
+- The release workflow's npm job fails when it cannot publish, instead of
+  passing with a warning.
+
 ## 0.1.0 - 2026-12-04
 
 First release of all three SDKs, as 0.1.0.

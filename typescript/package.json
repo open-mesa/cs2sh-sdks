@@ -1,6 +1,6 @@
 {
   "name": "@cs2sh/client",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Official TypeScript/JavaScript/Node SDK for the cs2.sh CS2 skin-pricing data API. Runs on Node 18+, browsers, edge runtimes, Bun, and Deno with zero runtime dependencies.",
   "license": "MIT",
   "author": "cs2.sh",
