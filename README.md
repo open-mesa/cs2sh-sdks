@@ -61,6 +61,7 @@ directory.
 - Documentation: https://cs2.sh/docs
 - Full docs as text: https://cs2.sh/llms-full.txt
 - OpenAPI spec: https://cs2.sh/openapi.yaml
+- Docs MCP server: https://cs2.sh/mcp [![mcptry](https://mcptry.com/badge/sh.cs2/docs)](https://mcptry.com/servers/sh.cs2/docs)
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 
 The live, sales and account routes are not yet in the public API docs.
