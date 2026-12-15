@@ -1,7 +1,7 @@
 {
   "name": "@cs2sh/client",
   "version": "0.1.1",
-  "description": "Official TypeScript/JavaScript/Node SDK for the cs2.sh CS2 skin-pricing data API. Runs on Node 18+, browsers, edge runtimes, Bun, and Deno with zero runtime dependencies.",
+  "description": "Official TypeScript/JavaScript client for the cs2.sh CS2 skin price API: CSFloat, Buff163, Youpin, Steam, Skinport and C5Game prices. Runs on Node 18+, browsers, edge runtimes, Bun, and Deno with zero runtime dependencies.",
   "license": "MIT",
   "author": "cs2.sh",
   "homepage": "https://cs2.sh",
@@ -23,7 +23,17 @@
     "skinport",
     "c5game",
     "market-data",
-    "api-client"
+    "api-client",
+    "typescript",
+    "cs2-api",
+    "cs2-price-api",
+    "cs2-skins",
+    "csgo",
+    "skin-prices",
+    "price-history",
+    "buff163",
+    "steam-market",
+    "sdk"
   ],
   "type": "module",
   "main": "./dist/index.cjs",
