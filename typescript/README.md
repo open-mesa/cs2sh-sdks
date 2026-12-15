@@ -1,6 +1,7 @@
-# @cs2sh/client
+# @cs2sh/client: TypeScript client for the cs2.sh CS2 price API
 
-npm package `@cs2sh/client`, a client for the cs2.sh API at `https://api.cs2.sh`.
+npm package `@cs2sh/client`, a client for the cs2.sh CS2 skin price API at
+`https://api.cs2.sh`, with prices from CSFloat, Buff163, Youpin, Steam, Skinport and C5Game.
 
 ## Install
 
@@ -28,14 +29,30 @@ if (!item) {
 }
 ```
 
+## Examples
+
+- [quickstart.ts](https://github.com/open-mesa/cs2sh-sdks/blob/main/typescript/examples/quickstart.ts): the latest ask for one item on CSFloat, Youpin and BUFF
+- [price_watch.ts](https://github.com/open-mesa/cs2sh-sdks/blob/main/typescript/examples/price_watch.ts): poll the latest prices of a watchlist and print each change
+- [price_history_export.ts](https://github.com/open-mesa/cs2sh-sdks/blob/main/typescript/examples/price_history_export.ts): OHLC price history and BUFF float and fade history to CSV
+- [archive_sales.ts](https://github.com/open-mesa/cs2sh-sdks/blob/main/typescript/examples/archive_sales.ts): CSFloat and Steam sale history beside archive prices, to CSV
+- [sales_pages.ts](https://github.com/open-mesa/cs2sh-sdks/blob/main/typescript/examples/sales_pages.ts): page through recent CSFloat sales of one item, to CSV
+- [live_follow.ts](https://github.com/open-mesa/cs2sh-sdks/blob/main/typescript/examples/live_follow.ts): a live CSFloat listings call, then its follow-up queries
+- [orderbook_depth.ts](https://github.com/open-mesa/cs2sh-sdks/blob/main/typescript/examples/orderbook_depth.ts): Steam orderbook snapshots and the latest depth, to CSV
+- [doppler_phases.ts](https://github.com/open-mesa/cs2sh-sdks/blob/main/typescript/examples/doppler_phases.ts): the latest price of each Doppler phase of one item, to CSV
+- [liquidity.ts](https://github.com/open-mesa/cs2sh-sdks/blob/main/typescript/examples/liquidity.ts): every item's liquidity, to CSV
+- [schema_export.ts](https://github.com/open-mesa/cs2sh-sdks/blob/main/typescript/examples/schema_export.ts): the item schema's counts, and its knives to CSV
+- [account.ts](https://github.com/open-mesa/cs2sh-sdks/blob/main/typescript/examples/account.ts): the calling key's plan, limits and live allowance
+
 ## Links
 
 - Documentation: https://cs2.sh/docs
+- Docs on GitHub: https://github.com/open-mesa/cs2-price-api
 - Full docs as text: https://cs2.sh/llms-full.txt
 - OpenAPI spec: https://cs2.sh/openapi.yaml
+- Pricing: https://cs2.sh/pricing
 - Changelog: https://github.com/open-mesa/cs2sh-sdks/blob/main/CHANGELOG.md
 
-The live, sales and account routes are not yet in the public API docs.
+Try the API: sign up at https://cs2.sh and press Get demo key on your dashboard for a free 24-hour Developer key.
 
 ## License
 

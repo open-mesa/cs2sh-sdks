@@ -1,5 +1,5 @@
-// Package cs2sh is the official Go client for the cs2.sh public CS2
-// item-pricing data API (https://api.cs2.sh).
+// Package cs2sh is the official Go client for the cs2.sh CS2 skin price API
+// (https://api.cs2.sh).
 //
 // cs2.sh serves current and historical prices for Counter-Strike 2 items,
 // normalized by Steam market_hash_name and sourced from six marketplaces
