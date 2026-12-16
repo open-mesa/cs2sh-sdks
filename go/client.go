@@ -19,7 +19,7 @@ import (
 	"time"
 )
 
-const userAgentDefault = "cs2sh-go/0.1.1"
+const userAgentDefault = "cs2sh-go/0.1.2"
 
 // Client is safe for concurrent use. Construct with [New].
 type Client struct {

@@ -1,6 +1,6 @@
 {
   "name": "@cs2sh/client",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Official TypeScript/JavaScript client for the cs2.sh CS2 skin price API: CSFloat, Buff163, Youpin, Steam, Skinport and C5Game prices. Runs on Node 18+, browsers, edge runtimes, Bun, and Deno with zero runtime dependencies.",
   "license": "MIT",
   "author": "cs2.sh",
