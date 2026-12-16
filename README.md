@@ -104,7 +104,6 @@ their own casing.
 - OpenAPI spec: https://cs2.sh/openapi.yaml
 - Docs MCP server: https://cs2.sh/mcp [![mcptry](https://mcptry.com/badge/sh.cs2/docs)](https://mcptry.com/servers/sh.cs2/docs)
 - Pricing: https://cs2.sh/pricing
-- Changelog: [CHANGELOG.md](CHANGELOG.md)
 
 Try the API: sign up at https://cs2.sh and press Get demo key on your dashboard for a free 24-hour Developer key.
 

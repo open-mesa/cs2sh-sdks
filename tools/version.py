@@ -6,7 +6,6 @@ below must carry exactly that version.
 
     python3 tools/version.py --check        exit 1, naming each site that differs from VERSION
     python3 tools/version.py set X.Y.Z      write X.Y.Z to VERSION and to every site
-    python3 tools/version.py notes X.Y.Z    print the CHANGELOG.md section for X.Y.Z (exit 1 when absent)
 
 Standard library only, so it runs before any toolchain is installed.
 """
@@ -21,7 +20,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION_FILE = ROOT / "VERSION"
-CHANGELOG = ROOT / "CHANGELOG.md"
 SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 
 
@@ -101,36 +99,15 @@ def set_version(version: str) -> int:
     return check()
 
 
-def notes(version: str) -> int:
-    """Print the body of the `## X.Y.Z` (or `## [X.Y.Z]`) section of CHANGELOG.md."""
-    heading = re.compile(rf"^## \[?{re.escape(version)}\]?(?:\s|$)")
-    lines = CHANGELOG.read_text(encoding="utf-8").splitlines()
-    start = next((i for i, line in enumerate(lines) if heading.match(line)), None)
-    if start is None:
-        print(f"version: CHANGELOG.md has no '## {version}' section", file=sys.stderr)
-        return 1
-    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
-    body = "\n".join(lines[start + 1 : end]).strip()
-    if not body:
-        print(f"version: CHANGELOG.md section {version} is empty", file=sys.stderr)
-        return 1
-    print(body)
-    return 0
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="exit 1 when any site differs from VERSION")
     commands = parser.add_subparsers(dest="command")
     setter = commands.add_parser("set", help="write a new version to VERSION and every site")
     setter.add_argument("version")
-    reader = commands.add_parser("notes", help="print the CHANGELOG.md section for a version")
-    reader.add_argument("version")
     args = parser.parse_args(argv)
     if args.command == "set":
         return set_version(args.version)
-    if args.command == "notes":
-        return notes(args.version)
     if args.check:
         return check()
     parser.print_help()

@@ -54,7 +54,6 @@ Homepage = "https://cs2.sh"
 Documentation = "https://cs2.sh/docs"
 Repository = "https://github.com/open-mesa/cs2sh-sdks"
 Issues = "https://github.com/open-mesa/cs2sh-sdks/issues"
-Changelog = "https://github.com/open-mesa/cs2sh-sdks/blob/main/CHANGELOG.md"
 API = "https://api.cs2.sh"
 
 [project.optional-dependencies]

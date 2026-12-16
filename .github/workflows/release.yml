@@ -29,7 +29,7 @@ jobs:
         with:
           persist-credentials: false
       - id: version
-        name: check the tag, the stamped versions and the changelog section
+        name: check the tag and the stamped versions
         run: |
           version="$(cat VERSION)"
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
@@ -37,7 +37,6 @@ jobs:
             exit 1
           fi
           python3 tools/version.py --check
-          python3 tools/version.py notes "$version" > /dev/null
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
   ci:
@@ -155,16 +154,13 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    env:
-      VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: create the release from the CHANGELOG section
+      - name: create the release with GitHub's generated notes
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 tools/version.py notes "$VERSION" > "$RUNNER_TEMP/notes.md"
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+            --title "$GITHUB_REF_NAME" --generate-notes
