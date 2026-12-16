@@ -50,7 +50,6 @@ with Client() as client:  # api_key is read from CS2SH_API_KEY when omitted
 - Full docs as text: https://cs2.sh/llms-full.txt
 - OpenAPI spec: https://cs2.sh/openapi.yaml
 - Pricing: https://cs2.sh/pricing
-- Changelog: https://github.com/open-mesa/cs2sh-sdks/blob/main/CHANGELOG.md
 
 Try the API: sign up at https://cs2.sh and press Get demo key on your dashboard for a free 24-hour Developer key.
 
