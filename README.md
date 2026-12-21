@@ -105,7 +105,7 @@ their own casing.
 - Docs MCP server: https://cs2.sh/mcp [![mcptry](https://mcptry.com/badge/sh.cs2/docs)](https://mcptry.com/servers/sh.cs2/docs)
 - Pricing: https://cs2.sh/pricing
 
-Try the API: sign up at https://cs2.sh and press Get demo key on your dashboard for a free 24-hour Developer key.
+Try the API: sign up at https://cs2.sh, open a demo key ticket in the [cs2.sh Discord](https://discord.gg/5AJemzwBtq) and enter the account ID from your dashboard for a free 24-hour demo key that can call every endpoint.
 
 ## License
 
