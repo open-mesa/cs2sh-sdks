@@ -1,0 +1,43 @@
+{
+  "id": "fx-steam",
+  "description": "Steam rates include the base currency, freshness and rates.",
+  "operation": "steam_fx",
+  "depends_on_unreleased": false,
+  "params": {},
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "fx-steam.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/fx/steam"
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "base"
+        ],
+        "equals": "USD"
+      },
+      {
+        "path": [
+          "fresh"
+        ],
+        "equals": true
+      },
+      {
+        "path": [
+          "rates",
+          "EUR"
+        ],
+        "equals": 0.9374002606122709
+      }
+    ],
+    "sleeps": []
+  }
+}

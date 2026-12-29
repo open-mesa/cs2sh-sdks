@@ -1,0 +1,71 @@
+{
+  "id": "latest-all-csmoney",
+  "description": "Request CS.MONEY cash and trade prices in a single sources query parameter.",
+  "operation": "prices.latest_all",
+  "depends_on_unreleased": false,
+  "params": {
+    "sources": [
+      "csmoney",
+      "csmoney_trade"
+    ]
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "latest-csmoney.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/prices/latest",
+        "query": [
+          [
+            "sources",
+            "csmoney,csmoney_trade"
+          ]
+        ]
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "AK-47 | Redline (Field-Tested)",
+          "csmoney",
+          "ask"
+        ],
+        "equals": 24.43
+      },
+      {
+        "path": [
+          "items",
+          "AK-47 | Redline (Field-Tested)",
+          "csmoney",
+          "bid"
+        ],
+        "equals": 21.41
+      },
+      {
+        "path": [
+          "items",
+          "AK-47 | Redline (Field-Tested)",
+          "csmoney_trade",
+          "ask"
+        ],
+        "equals": 26.74
+      },
+      {
+        "path": [
+          "items",
+          "AK-47 | Redline (Field-Tested)",
+          "csmoney_trade",
+          "bid"
+        ],
+        "equals": 24.16
+      }
+    ],
+    "sleeps": []
+  }
+}

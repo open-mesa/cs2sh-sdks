@@ -29,6 +29,7 @@ export function expectedBest(rawSet: unknown, field: "ask" | "bid"): PriceEntry 
     field === "ask" ? SOURCES : SOURCES.filter((source) => !ASK_ONLY_SOURCES.includes(source));
   let best: PriceEntry | null = null;
   for (const source of candidates) {
+    if (source === "csmoney_trade") continue;
     const slot = jsonPath(rawSet, source);
     if (typeof slot !== "object" || slot === null) {
       continue;

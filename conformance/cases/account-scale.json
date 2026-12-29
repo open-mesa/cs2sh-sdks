@@ -2,7 +2,7 @@
   "id": "account-scale",
   "description": "GET /v1/account takes no query and returns the key's access.",
   "operation": "account",
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {},
   "responses": [
     {

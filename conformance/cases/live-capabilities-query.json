@@ -2,7 +2,7 @@
   "id": "live-capabilities-query",
   "description": "GET /v1/live/capabilities sends market and operation as single keys.",
   "operation": "live.capabilities",
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {
     "market": "csfloat",
     "operation": "listings"

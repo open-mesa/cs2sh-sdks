@@ -78,11 +78,11 @@ func rawBestOf(t *testing.T, root any, field string, srcs []Source, better func(
 	return best
 }
 
-// rawBestAsk is the fixture's own lowest ask over srcs (all six by default).
+// rawBestAsk is the fixture's own lowest ask over srcs (excluding trade balance by default).
 func rawBestAsk(t *testing.T, root any, srcs ...Source) *PriceEntry {
 	t.Helper()
 	if len(srcs) == 0 {
-		srcs = SourceValues()
+		srcs = askSources
 	}
 	return rawBestOf(t, root, "ask", srcs, func(cand, cur float64) bool { return cand < cur })
 }
@@ -123,12 +123,38 @@ func wantEntry(t *testing.T, label string, got, want *PriceEntry) {
 	}
 }
 
+func TestMarketAndTradeQuotes(t *testing.T) {
+	const name = "AK-47 | Redline (Field-Tested)"
+	const knife = "★ Bayonet | Doppler (Factory New)"
+	var cs, lis LatestPricesResponse
+	if err := json.Unmarshal(loadFixture(t, "latest-csmoney.json"), &cs); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(loadFixture(t, "latest-lisskins.json"), &lis); err != nil {
+		t.Fatal(err)
+	}
+	item := cs.Items[name]
+	raw := jsonPath(fixtureJSON(t, "latest-csmoney.json"), "items."+name)
+	wantFloatAt(t, BestBid(item), raw, "csmoney.bid")
+	wantFloatAt(t, BestAsk(item), raw, "csmoney.ask")
+	wantFloatAt(t, BestBid(item, SourceCSMoneyTrade), raw, "csmoney_trade.bid")
+	wantFloatAt(t, BestAsk(item, SourceCSMoneyTrade), raw, "csmoney_trade.ask")
+	item.CSMoney = nil
+	wantNilFloatPtr(t, BestAsk(item))
+	wantNilFloatPtr(t, BestBid(item))
+	rawLis := fixtureJSON(t, "latest-lisskins.json")
+	wantFloatAt(t, BestAsk(lis.Items[name]), rawLis, "items."+name+".lisskins.ask")
+	wantNilFloatPtr(t, BestBid(lis.Items[name], SourceLISSkins))
+	phase := lis.Items[knife].Variants["Phase 2"]
+	wantFloatAt(t, BestAsk(phase), rawLis, "items."+knife+".variants.Phase 2.lisskins.ask")
+}
+
 func TestBestAsk(t *testing.T) {
 	resp := decodeLatest(t)
 	awp := resp.Items[mhnAWP]
 	raw := rawLatestItem(t, mhnAWP)
 
-	// The lowest ask across all six sources, whichever source is cheapest in
+	// The lowest ask across the default sources, whichever source is cheapest in
 	// this capture.
 	wantFloatPtr(t, BestAsk(awp), mustRawBest(t, "ask", rawBestAsk(t, raw)).Price)
 	// Restricted to a single source, the answer is that source's own ask.
@@ -142,10 +168,7 @@ func TestBestAsk(t *testing.T) {
 	wantNilFloatPtr(t, BestAsk(Item{}))
 }
 
-// TestBestBidSkinportIsTheOnlyAskOnlySource: skinport is the sole ask-only
-// source. csfloat carries a buy-order bid and belongs to the bid-bearing
-// vocabulary, so it must not be excluded by name.
-func TestBestBidSkinportIsTheOnlyAskOnlySource(t *testing.T) {
+func TestBestBidSkipsSkinport(t *testing.T) {
 	resp := decodeLatest(t)
 	awp := resp.Items[mhnAWP]
 	raw := rawLatestItem(t, mhnAWP)
@@ -194,6 +217,7 @@ func TestCSFloatBidIsSelectable(t *testing.T) {
 			CSFloat: &CSFloatSourcePrice{Bid: ptrOf(1.0)},
 			Steam:   &SteamSourcePrice{Bid: ptrOf(1.0)},
 			C5game:  &C5gameSourcePrice{Bid: ptrOf(1.0)},
+			CSMoney: &CSMoneySourcePrice{Bid: ptrOf(1.0)},
 		}
 		if BestBid(probe, s) == nil {
 			t.Fatalf("bid-bearing source %s is not projected by sourceSet.view", s)
@@ -334,7 +358,7 @@ func checkEntryAgreement(t *testing.T, label string, e *PriceEntry, p *float64) 
 }
 
 // TestBestBidEntrySkinportIsAskOnly (B1): the bid entry never comes from
-// skinport, the one ask-only source, and restricting to it yields nil.
+// skinport, an ask-only source, and restricting to it yields nil.
 func TestBestBidEntrySkinportIsAskOnly(t *testing.T) {
 	resp := decodeLatest(t)
 	awp := resp.Items[mhnAWP]

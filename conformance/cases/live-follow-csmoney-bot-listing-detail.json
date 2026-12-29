@@ -1,0 +1,62 @@
+{
+  "id": "live-follow-csmoney-bot-listing-detail",
+  "description": "Follow the CS.MONEY bot_listing_detail query in structured mode.",
+  "operation": "live.follow",
+  "depends_on_unreleased": false,
+  "params": {
+    "path": "/v1/live/csmoney/bot_listing_detail",
+    "body": {
+      "listing": {
+        "listing_id": "54892901412"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-csmoney-bot-listing-detail.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/csmoney/bot_listing_detail",
+        "json": {
+          "listing": {
+            "listing_id": "54892901412"
+          },
+          "raw_response": false
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "data",
+          "listing",
+          "id"
+        ],
+        "equals": "54892901412"
+      },
+      {
+        "path": [
+          "data",
+          "listing",
+          "listing_type"
+        ],
+        "equals": "trade"
+      },
+      {
+        "path": [
+          "data",
+          "listing",
+          "trade",
+          "markup"
+        ],
+        "equals": 1626.24
+      }
+    ]
+  },
+  "mode": "follow"
+}

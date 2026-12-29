@@ -57,6 +57,12 @@ in place of the marketplaces.
 | `live-steam-buy-orders.json` | same body, `"raw_response":false` |
 | `live-youpin-listings-raw.json` | `POST /v1/live/youpin/listings {"item_id":"1537","raw_response":true}` |
 | `live-youpin-listings.json` | same body, `"raw_response":false` |
+| `live-youpin-inspect-links.json` | `POST /v1/live/youpin/inspect_links {"listing_ids":["2124180122","2186606046","2197794374"]}` |
+| `live-csmoney-listings.json` (2026-12-20) | `POST /v1/live/csmoney/listings {"search":"Redline","raw_response":false}` |
+| `live-csmoney-listing-detail.json` (2026-12-20) | `POST /v1/live/csmoney/listing_detail {"listing":{"listing_id":"91267885"},"raw_response":false}` |
+| `live-csmoney-bot-listings.json` (2026-12-20) | `POST /v1/live/csmoney/bot_listings {"filters":{"trade_locked":true,"trade_lock_days":[7,8]},"sort":{"field":"price"},"raw_response":false}` |
+| `live-csmoney-bot-listing-detail.json` (2026-12-20) | `POST /v1/live/csmoney/bot_listing_detail {"listing":{"listing_id":"54892901412"},"raw_response":false}` |
+| `live-csmoney-bot-overstock.json` (2026-12-20) | `POST /v1/live/csmoney/bot_overstock {"market_hash_name":"Sticker \| biguzera \| Budapest 2025","raw_response":false}` |
 | `live-capabilities-csfloat-listings.json` | `GET /v1/live/capabilities?market=csfloat&operation=listings` |
 
 Cursors in these files are signed with an offline key and expired 15 minutes
@@ -92,3 +98,17 @@ limits, and the live launch policy.
 | `account-demo.json` | a `DEMO` trial key expiring 2026-12-03T08:00:00Z |
 
 `live[*].resets_at` is the capture's wall clock, rounded up to a second.
+
+## Marketplace prices and Steam rates (2026-12-29 UTC)
+
+- `latest-csmoney.json` and `history-csmoney.json` are responses from
+  `api.cs2.sh` for `AK-47 | Redline (Field-Tested)` with `sources` set to
+  `["csmoney", "csmoney_trade"]`. History uses `1d` from 2026-12-26 to 2026-12-27.
+- `fx-steam.json` and `fx-steam-history.json` are the responses from
+  `GET /v1/fx/steam` and `POST /v1/fx/steam/history`. History requests
+  2026-12-26 through 2026-12-28.
+- `latest-lisskins.json` and `history-lisskins.json` are local API handler
+  responses for the same Redline and `★ Bayonet | Doppler (Factory New)`.
+  The LIS-SKINS price list supplies the base item and Phase 2 listing counts
+  and asks. The observation is fixed at 2026-12-28 12:00 UTC. History covers
+  the next five minutes in one `5m` bucket.

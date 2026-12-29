@@ -255,7 +255,7 @@ def test_latest_c5game_has_no_bid_volume() -> None:
 def test_latest_csfloat_carries_a_bid_without_bid_volume() -> None:
     """csfloat is NOT ask-only: buy orders give it a bid, but never a volume."""
     assert "csfloat" in BID_SOURCES
-    assert set(ALL_SOURCES) - set(BID_SOURCES) == {"skinport"}
+    assert set(ALL_SOURCES) - set(BID_SOURCES) == {"skinport", "lisskins"}
 
     resp = LatestPricesResponse.model_validate(load("latest-prices.json"))
     raw = _raw_item(AWP)

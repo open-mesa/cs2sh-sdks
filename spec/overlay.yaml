@@ -6,7 +6,7 @@
 # What lives here, and only here:
 #   - the SDK type name of every spec component (one table for Go, Python and TypeScript);
 #   - wire-only fields the public spec lacks;
-#   - routes the public spec does not describe yet (account, sales, live) and their types;
+#   - types for source-specific prices, live capabilities and structured responses;
 #   - SDK metadata per operation: namespace and method, chunking, pagination,
 #     GET query encoding, plan gating, release status;
 #   - the fixture manifest (which operation each shared fixture answers);
@@ -34,6 +34,8 @@ naming:
     c5game: C5game
     capabilities: Capabilities
     csfloat: CSFloat
+    csmoney: CSMoney
+    lisskins: LISSkins
     fx: FX
     health: Health
     id: ID
@@ -62,6 +64,9 @@ names:
     SkinportSourceData: SkinportSourcePrice
     SteamSourceData: SteamSourcePrice
     C5GameSourceData: C5gameSourcePrice
+    CsmoneySourceData: CSMoneySourcePrice
+    CsmoneyTradeSourceData: CSMoneyTradeSourcePrice
+    LisskinsSourceData: LISSkinsSourcePrice
     SkinportPriceWindow: SkinportPriceWindow
     LatestPricesGetResponse: LatestPricesResponse
     LatestPricesPostResponse: LatestPricesResponse
@@ -74,6 +79,9 @@ names:
     SkinportOHLCSourceData: SourceOHLC
     SteamOHLCSourceData: SourceOHLC
     C5GameOHLCSourceData: SourceOHLC
+    CsmoneyOHLCSourceData: SourceOHLC
+    CsmoneyTradeOHLCSourceData: SourceOHLC
+    LisskinsOHLCSourceData: SourceOHLC
     HistoryBucket: HistoryBucket
     HistoryItem: HistoryItem
     HistoryVariant: HistoryVariant
@@ -152,6 +160,20 @@ names:
     SchemaItem: SchemaItem
     SchemaResponse: SchemaResponse
     FXResponse: FXResponse
+    SteamFXResponse: SteamFXResponse
+    SteamFXRates: SteamFXRates
+    SteamFXHistoryRequest: SteamFXHistoryParams
+    SteamFXHistoryResponse: SteamFXHistoryResponse
+    AccountResponse: AccountResponse
+    SalesCSFloatRequest: SalesParams
+    SalesResponse: CSFloatSalesResponse
+    Sale: CSFloatSale
+    SaleItem: SaleItem
+    SaleSticker: SaleSticker
+    LiveCapabilitiesResponse: LiveCapabilitiesResponse
+    LivePage: Page
+    LiveCharm: SaleCharm
+    LivePatch: SalePatch
     HealthEntry: SourceHealth
     HealthStats: HealthStats
     HealthResponse: HealthResponse
@@ -159,6 +181,12 @@ names:
   # Inline objects in the spec, by site (Component.property). Sites that hold
   # the same shape share a name.
   inline:
+    AccountResponse.key: AccountKey
+    AccountResponse.limits: AccountLimits
+    AccountResponse.live{}: AccountLiveAllowance
+    AccountResponse.demo: AccountDemo
+    AccountResponse.live_demo: AccountLiveDemo
+    AccountResponse.endpoints[]: AccountEndpoint
     SchemaItem.rarity: SchemaItemRarity
     SchemaItem.ids: SchemaItemIDs
     SchemaItem.float_range: SchemaFloatRange
@@ -176,7 +204,15 @@ names:
 enums:
   Source:
     doc: A normalized price source.
-    values: [buff, youpin, csfloat, skinport, steam, c5game]
+    values: [buff, youpin, csfloat, skinport, steam, c5game, csmoney, csmoney_trade, lisskins]
+  LiveMarket:
+    values: [youpin, csfloat, steam, csmoney]
+  LiveOperation:
+    values: [listings, search, buy_orders, float_rank, listing_detail, inspect_links, store, bot_listings, bot_listing_detail, bot_overstock]
+  AccountPlan:
+    values: [DEMO, developer, scale, enterprise, custom]
+  AccountKeyType:
+    values: [demo, paid]
   ArchiveSource:
     doc: A platform of POST /v1/archive/history.
     values: [aggregate, buff, youpin, c5game]
@@ -235,21 +271,14 @@ enums:
     values: [generic, paint_index, float, sticker, keychain_pattern, paint_seeds, keychain, mixed]
 
 # ---------------------------------------------------------------------------
-# Types: patches to spec types, and SDK-owned types for routes the public spec
-# does not describe yet. A patch takes add_fields, set_fields or optional_fields;
+# Types: patches to spec types and SDK-owned types.
+# Patches add or correct fields, mark optional or required fields, and pin
+# field_order where existing CSV exports depend on it.
 # a new type takes fields (or values for an enum).
 # ---------------------------------------------------------------------------
 
 types:
   # -- wire-only fields and spec corrections ---------------------------------
-
-  ArchiveSteamBucket:
-    add_fields:
-      raw_price:
-        type: number
-        nullable: true
-        doc: Steam's own price at its native precision; price is this rounded to cents.
-
 
   SteamOrderbookLatestResponse:
     add_fields:
@@ -277,11 +306,12 @@ types:
     optional_fields: all
   C5gameSourcePrice:
     optional_fields: all
-    add_fields:
-      bid_volume:
-        type: integer
-        nullable: true
-        doc: Units requested across C5game buy orders.
+  CSMoneySourcePrice:
+    optional_fields: all
+  CSMoneyTradeSourcePrice:
+    optional_fields: all
+  LISSkinsSourcePrice:
+    optional_fields: all
   SkinportPriceWindow:
     set_fields:
       price: {type: number, nullable: true}
@@ -298,115 +328,38 @@ types:
         large_integer: true
         doc: C5game item id. Live values exceed 2^53; decode without float rounding.
 
-  # -- shared page object (sales and live) -----------------------------------
-
+  # Preserve the published response types and CSV order. The public sales
+  # schemas omit required lists even for keys the server always writes.
   Page:
-    doc: Continuation state of a paginated response. Send next_cursor alone as {cursor} to the same path.
-    fields:
-      page_size: {type: integer, required: true, nullable: true, doc: "Rows per page; fixed by the server."}
-      has_next: {type: boolean, required: true}
-      next_cursor: {type: string, required: true, nullable: true, doc: "Opaque continuation; null on the last page."}
-      cursor_expires_at: {type: "string:date-time", required: true, nullable: true, doc: "Fixed expiry of the whole cursor chain; null on the last page."}
-      total_count: {type: integer, required: true, nullable: true}
-      total_exact: {type: boolean, required: true, nullable: true}
-
-  # -- GET /v1/account ---------------------------------------------------------
-
-  AccountResponse:
-    doc: What the calling key can do.
-    fields:
-      plan: {type: string, required: true, doc: "The key's plan id (developer, scale, enterprise, DEMO)."}
-      key: {type: AccountKey, required: true}
-      limits: {type: AccountLimits, required: true}
-      live: {type: map<AccountLiveAllowance>, doc: "Live allowance per market/operation (options paths share market/options)."}
-      live_demo: {type: AccountLiveDemo, doc: "The demo key's lifetime live allowance."}
-      endpoints: {type: array<AccountEndpoint>, required: true}
-  AccountKey:
-    fields:
-      type: {type: AccountKeyType, required: true}
-      expires_at: {type: "string:date-time", required: true, nullable: true}
-  AccountKeyType:
-    values: [paid, demo]
-  AccountLimits:
-    fields:
-      requests_per_second: {type: number, doc: "Ordinary request rate; absent when unlimited."}
-      live_requests_per_minute: {type: map<number>}
-  AccountLiveAllowance:
-    fields:
-      remaining: {type: integer, required: true}
-      resets_at: {type: "string:date-time", required: true}
-  AccountLiveDemo:
-    fields:
-      limit: {type: integer, required: true}
-      remaining: {type: integer, required: true}
-      requests_per_minute: {type: number, required: true}
-  AccountEndpoint:
-    fields:
-      method: {type: string, required: true}
-      path: {type: string, required: true}
-      available: {type: boolean, required: true}
-      plan: {type: string, doc: "The lowest paid plan that could call it; only when unavailable."}
-
-  # -- POST /v1/sales/csfloat ---------------------------------------------------
-
-  SalesParams:
-    doc: "First page: market_hash_name with optional start, end, currency. Later pages: cursor alone."
-    fields:
-      market_hash_name: {type: string, doc: "Required on a first request."}
-      start: {type: string, doc: "UTC date or RFC 3339 timestamp; inclusive."}
-      end: {type: string, doc: "UTC date or RFC 3339 timestamp; exclusive."}
-      currency: {type: Currency}
-      cursor: {type: string, doc: "A previous page's next_cursor; send alone."}
+    required_fields: all
+    set_fields:
+      total_exact: {nullable: true}
   CSFloatSalesResponse:
-    fields:
-      market: {type: string, required: true}
-      market_hash_name: {type: string, required: true}
-      currency: {type: string, required: true}
-      start: {type: "string:date-time", required: true}
-      end: {type: "string:date-time", required: true}
-      sales: {type: array<CSFloatSale>, required: true}
-      page: {type: Page, required: true}
-      response_time: {type: "string:date-time", required: true}
+    required_fields: all
   CSFloatSale:
-    fields:
-      sale_id: {type: string, required: true}
-      time: {type: "string:date-time", required: true}
-      price: {type: number, required: true, nullable: true, doc: "In the response's currency; null when no FX rate converts it."}
-      item: {type: SaleItem, required: true}
-      listing_type: {type: string, required: true, nullable: true}
-      listed_at: {type: "string:date-time", required: true, nullable: true}
+    required_fields: all
+    field_order: [sale_id, time, price, item, listing_type, listed_at]
   SaleItem:
-    fields:
-      asset_id: {type: string, required: true, nullable: true}
-      float: {type: number, required: true, nullable: true}
-      paint_seed: {type: integer, required: true, nullable: true}
-      paint_index: {type: integer, required: true, nullable: true}
-      variant: {type: string, required: true, nullable: true}
-      stickers: {type: array<SaleSticker>, required: true, nullable: true, doc: "null when not reported; [] when none."}
-      charms: {type: array<SaleCharm>, required: true, nullable: true, doc: "null when not reported; [] when none."}
-      patches: {type: array<SalePatch>, required: true, nullable: true, doc: "null when not reported; [] when none."}
+    required_fields: all
   SaleSticker:
-    fields:
-      name: {type: string, required: true, nullable: true}
-      slot: {type: integer, required: true, nullable: true}
-      wear: {type: number, required: true, nullable: true}
-      offset_x: {type: number}
-      offset_y: {type: number}
-      rotation: {type: number}
+    required_fields: [name, slot, wear]
   SaleCharm:
-    fields:
-      name: {type: string, required: true, nullable: true}
-      slot: {type: integer, required: true, nullable: true}
-      pattern: {type: integer, required: true, nullable: true}
+    required_fields: all
   SalePatch:
-    fields:
-      name: {type: string, required: true, nullable: true}
-      slot: {type: integer, required: true, nullable: true}
+    required_fields: all
+  ArchiveSteamBucket:
+    field_order: [bucket, price, volume, raw_price]
+  AccountResponse:
+    set_fields:
+      plan: {type: string}
+  SalesParams:
+    set_fields:
+      currency: {type: Currency}
 
   # -- live: envelope, options, capabilities, request helpers ------------------
 
   LiveRawResponse:
-    doc: A live data response. data is the marketplace payload, unmodified.
+    doc: A live data response. data contains the marketplace payload.
     fields:
       market: {type: string, required: true}
       operation: {type: string, required: true}
@@ -458,20 +411,11 @@ types:
   LiveSortDirection:
     values: [asc, desc]
   LiveListingType:
-    doc: A native listing mode. Each operation accepts its own subset (listing_modes).
-    values: [buy_now, auction, pre_sale, rental]
+    doc: "A listing's mode. A request's listing_type takes only its operation's listing_modes; trade appears only on rows (CS.MONEY trade-bot items), never in a request."
+    values: [buy_now, auction, pre_sale, rental, trade]
   LiveListingRef:
     fields:
       listing_id: {type: string, required: true}
-  LiveMarket:
-    values: [csfloat, steam, youpin]
-  LiveOperation:
-    values: [listings, search, buy_orders, float_rank, listing_detail, store]
-  LiveCapabilitiesParams:
-    doc: Optional filters; each takes one value.
-    fields:
-      market: {type: LiveMarket}
-      operation: {type: LiveOperation}
   LiveCapabilitiesResponse:
     fields:
       contract_version: {type: integer, required: true}
@@ -514,11 +458,11 @@ types:
 
 live:
   contract_version: 1
-  status: unreleased
+  status: public
   plans: [demo, developer, scale, enterprise]
   envelope: LiveRawResponse
   options_response: LiveOptionsResponse
-  type_words: {csfloat: CSFloat, steam: Steam, youpin: Youpin}
+  type_words: {csfloat: CSFloat, steam: Steam, youpin: Youpin, csmoney: CSMoney}
   # Structured data type and envelope type per pair. Pairs that share a data
   # name must publish the same response_schema (the builder checks).
   pairs:
@@ -535,6 +479,12 @@ live:
     steam/search: {data: LiveSearchData, response: LiveSearchResponse}
     youpin/search: {data: LiveYoupinSearchData, response: LiveYoupinSearchResponse}
     youpin/float_rank: {data: LiveFloatRankData, response: LiveFloatRankResponse}
+    youpin/inspect_links: {data: LiveInspectLinksData, response: LiveInspectLinksResponse}
+    csmoney/listings: {data: LiveListingsData, response: LiveListingsResponse}
+    csmoney/bot_listings: {data: LiveListingsData, response: LiveListingsResponse}
+    csmoney/listing_detail: {data: LiveListingDetailData, response: LiveListingDetailResponse}
+    csmoney/bot_listing_detail: {data: LiveListingDetailData, response: LiveListingDetailResponse}
+    csmoney/bot_overstock: {data: LiveOverstockData, response: LiveOverstockResponse}
   # The row array iter() yields on a structured page; absent means pages() only.
   rows:
     csfloat/listings: [data, listings]
@@ -545,6 +495,8 @@ live:
     youpin/buy_orders: [data, buy_orders]
     steam/search: [data, items]
     youpin/float_rank: [data, rankings]
+    csmoney/listings: [data, listings]
+    csmoney/bot_listings: [data, listings]
   # $defs names whose default Live<Name> spelling is unclear.
   def_names:
     conditions: LiveBuyOrderConditions
@@ -559,6 +511,9 @@ live:
     LiveWarningCode:
       doc: Why a structured value or row could not be mapped.
       values: [unparsed_value, unknown_currency, unknown_variant, unmapped_condition, unmapped_row]
+    LiveOverstockStatus:
+      doc: Whether the marketplace's trade bots take an item now.
+      values: [unavailable, overstock, untradable, tradable, high_demand, gone, inaccessible, reserved]
   # Top-level body fields. Every field a request_schema or options_schema names
   # must be here or in excluded_request_fields.
   excluded_request_fields: [raw_response]
@@ -573,6 +528,7 @@ live:
     listing_type: {type: LiveListingType}
     sort: {type: LiveSort}
     listing: {type: LiveListingRef}
+    listing_ids: {type: array<string>, doc: "1 to 100 Youpin listing IDs, each a listings row's id."}
     filters: {type: map<any>, doc: "Readable predicates; see the operation's request_schema."}
     market_parameters: {type: map<any>, doc: "Advanced native controls; see the operation's request_schema."}
     cursor: {type: string, doc: "A previous page's next_cursor. Sent alone; any other field is then omitted."}
@@ -686,31 +642,29 @@ operations:
     plans: [public]
     auth: none
 
-  account:
-    status: unreleased
-    method: GET
-    path: /v1/account
-    response: AccountResponse
+  steam_fx:
+    openapi: getSteamFX
+    status: public
     plans: [demo, developer, scale, enterprise]
-    doc: What the calling key can do. Charges nothing; takes no query and no body.
+  steam_fx_history:
+    openapi: getSteamFXHistory
+    status: public
+    plans: [demo, developer, scale, enterprise]
+  account:
+    openapi: getAccount
+    status: public
+    plans: [demo, developer, scale, enterprise]
   sales.csfloat:
-    status: unreleased
-    method: POST
-    path: /v1/sales/csfloat
-    params: SalesParams
-    response: CSFloatSalesResponse
+    openapi: getSalesCSFloat
+    status: public
     plans: [scale, enterprise]
     pagination: {cursor_field: cursor, next_cursor_path: [page, next_cursor], rows_path: [sales], continuation: cursor_only}
-    doc: One page (up to 100) of recent CSFloat sales for one item, newest first.
   live.capabilities:
-    status: unreleased
-    method: GET
-    path: /v1/live/capabilities
+    openapi: getLiveCapabilities
+    status: public
     params: LiveCapabilitiesParams
-    params_in: query
     response: LiveCapabilitiesResponse
     plans: [demo, developer, scale, enterprise]
-    doc: Generated schemas and examples for every live market and operation.
 
 # ---------------------------------------------------------------------------
 # Fixture manifest: shared/fixtures file -> the operation whose response it is.
@@ -727,6 +681,12 @@ fixtures:
   archive-steam-1h.json: archive.steam
   archive-youpin.json: archive.youpin
   fx.json: fx
+  fx-steam.json: steam_fx
+  fx-steam-history.json: steam_fx_history
+  history-csmoney.json: prices.history
+  history-lisskins.json: prices.history
+  latest-csmoney.json: prices.latest
+  latest-lisskins.json: prices.latest
   health.json: health
   history-1d.json: prices.history
   latest-prices-eur.json: prices.latest
@@ -739,10 +699,16 @@ fixtures:
   live-csfloat-listings-page2.json: live.csfloat.listings
   live-csfloat-listings-raw.json: live.csfloat.listings_raw
   live-csfloat-listings.json: live.csfloat.listings
+  live-csmoney-bot-listing-detail.json: live.csmoney.bot_listing_detail
+  live-csmoney-bot-listings.json: live.csmoney.bot_listings
+  live-csmoney-bot-overstock.json: live.csmoney.bot_overstock
+  live-csmoney-listing-detail.json: live.csmoney.listing_detail
+  live-csmoney-listings.json: live.csmoney.listings
   live-steam-buy-orders-raw.json: live.steam.buy_orders_raw
   live-steam-buy-orders.json: live.steam.buy_orders
   live-youpin-listings-raw.json: live.youpin.listings_raw
   live-youpin-listings.json: live.youpin.listings
+  live-youpin-inspect-links.json: live.youpin.inspect_links
   market-buff-history-1d.json: market.buff.history
   market-buff-latest.json: market.buff.latest
   market-csfloat-history-1d.json: market.csfloat.history

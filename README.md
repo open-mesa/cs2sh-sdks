@@ -6,7 +6,7 @@
 [![ci](https://github.com/open-mesa/cs2sh-sdks/actions/workflows/ci.yml/badge.svg)](https://github.com/open-mesa/cs2sh-sdks/actions/workflows/ci.yml)
 
 Clients for the cs2.sh CS2 skin price API (`https://api.cs2.sh`), with prices
-from CSFloat, Buff163, Youpin, Steam, Skinport and C5Game.
+from Youpin, BUFF, CSFloat, Steam, Skinport, C5Game, CS.MONEY, and LIS-SKINS.
 
 | Language | Install | Package |
 | --- | --- | --- |
@@ -66,25 +66,40 @@ their own casing.
 
 | Data | SDK call | Docs |
 | --- | --- | --- |
-| Latest bid and ask prices on all six marketplaces | `prices.latest` | [prices-latest](https://cs2.sh/docs/prices-latest) |
+| Ask and bid prices on all supported marketplaces | `prices.latest` | [prices-latest](https://cs2.sh/docs/prices-latest) |
 | OHLC price history at 5m, 30m, 1h and 1d intervals | `prices.history` | [prices-history](https://cs2.sh/docs/prices-history) |
 | Long-term prices, volumes and item supply | `archive.history` | [archive-history](https://cs2.sh/docs/archive-history) |
-| Sale history on Youpin, BUFF, CSFloat and Steam | `archive.youpin`, `archive.buff`, `archive.csfloat`, `archive.steam` | [sale-history](https://cs2.sh/docs/sale-history) |
+| Item sale history on Youpin, BUFF, CSFloat and Steam | `archive.youpin`, `archive.buff`, `archive.csfloat`, `archive.steam` | [sale-history](https://cs2.sh/docs/sale-history) |
 | Individual CSFloat sales with float, paint seed and stickers | `sales.csfloat` | [individual-sales](https://cs2.sh/docs/individual-sales) |
 | Live listings, buy orders, search and stores on Youpin, CSFloat and Steam | `live.youpin`, `live.csfloat`, `live.steam` | [live-overview](https://cs2.sh/docs/live-overview) |
+| CS.MONEY Market listings, trade bot inventory, listing details, and trade-in status | `live.csmoney` | [live-csmoney](https://cs2.sh/docs/live-csmoney) |
 | BUFF prices by float and fade range | `market.buff.latest`, `market.buff.history` | [buff-float-latest](https://cs2.sh/docs/buff-float-latest) |
 | CSFloat buy-order books | `market.csfloat.latest`, `market.csfloat.history` | [csfloat-orderbook-latest](https://cs2.sh/docs/csfloat-orderbook-latest) |
 | Full-depth Steam orderbooks | `market.steam.latest`, `market.steam.history` | [steam-orderbook-latest](https://cs2.sh/docs/steam-orderbook-latest) |
 | Every CS2 item with wears, variants and marketplace ids | `schema` | [schema](https://cs2.sh/docs/schema) |
 | Item liquidity and estimated sale times | `liquidity.items` | [liquidity-items](https://cs2.sh/docs/liquidity-items) |
 | Exchange rates used for currency conversion | `fx` | [fx](https://cs2.sh/docs/fx) |
+| Current and historical Steam exchange rates | `steam_fx`, `steam_fx_history` | [fx-steam](https://cs2.sh/docs/fx-steam) |
 | Your key's plan and limits | `account` | [account](https://cs2.sh/docs/account) |
+
+## Marketplace prices
+
+`prices.latest` and `prices.history` accept these source IDs for items and variants.
+
+| Source | Ask | Bid |
+| --- | --- | --- |
+| `csmoney` | Lowest Market listing | Instant Sell price |
+| `csmoney_trade` | Lowest trade bot listing | Trade-in value |
+| `lisskins` | Lowest listing | None |
+
+`ask_volume` is the listing count. CS.MONEY Trade prices use trade balance.
+The best ask and bid helpers exclude `csmoney_trade` unless you select it explicitly.
 
 ## Examples
 
 | Example | What it does | | | |
 | --- | --- | --- | --- | --- |
-| `quickstart` | The latest ask for one item on CSFloat, Youpin and BUFF | [Python](python/examples/quickstart.py) | [TypeScript](typescript/examples/quickstart.ts) | [Go](go/examples/quickstart/main.go) |
+| `quickstart` | The latest ask for one item on CSFloat, Youpin, BUFF, CS.MONEY, and LIS-SKINS | [Python](python/examples/quickstart.py) | [TypeScript](typescript/examples/quickstart.ts) | [Go](go/examples/quickstart/main.go) |
 | `price_watch` | Poll the latest prices of a watchlist and print each change | [Python](python/examples/price_watch.py) | [TypeScript](typescript/examples/price_watch.ts) | [Go](go/examples/price_watch/main.go) |
 | `price_history_export` | OHLC price history and BUFF float and fade history to CSV | [Python](python/examples/price_history_export.py) | [TypeScript](typescript/examples/price_history_export.ts) | [Go](go/examples/price_history_export/main.go) |
 | `archive_sales` | CSFloat and Steam sale history beside archive prices, to CSV | [Python](python/examples/archive_sales.py) | [TypeScript](typescript/examples/archive_sales.ts) | [Go](go/examples/archive_sales/main.go) |

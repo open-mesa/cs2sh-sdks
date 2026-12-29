@@ -1,0 +1,9 @@
+{
+  "id": "live-youpin-search",
+  "description": "live.youpin.search sends the structured request and propagates plan restrictions.",
+  "operation": "live.youpin.search",
+  "depends_on_unreleased": false,
+  "params": {"search": "AK-47"},
+  "responses": [{"status": 403, "headers": {"X-Request-ID": "f-1"}, "body": {"error": "forbidden", "message": "Your plan does not include this endpoint.", "request_id": "f-1"}}],
+  "expect": {"requests": [{"method": "POST", "path": "/v1/live/youpin/search", "json": {"search": "AK-47", "raw_response": false}}], "error": {"class": "forbidden", "status": 403, "code": "forbidden"}, "sleeps": []}
+}

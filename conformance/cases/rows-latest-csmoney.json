@@ -1,0 +1,46 @@
+{
+  "id": "rows-latest-csmoney",
+  "description": "Export CS.MONEY cash and trade prices in separate columns.",
+  "operation": "prices.latest",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "AK-47 | Redline (Field-Tested)"
+    ],
+    "sources": [
+      "csmoney",
+      "csmoney_trade"
+    ]
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "latest-csmoney.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            "AK-47 | Redline (Field-Tested)"
+          ],
+          "sources": [
+            "csmoney",
+            "csmoney_trade"
+          ]
+        }
+      }
+    ],
+    "sleeps": [],
+    "rows": {
+      "count": 1,
+      "lines": {
+        "1": "AK-47 | Redline (Field-Tested),,,,,USD,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,2026-12-29T03:07:54.106Z,2026-12-29T03:07:56.091Z,24.43,1397,21.41,2026-12-29T03:07:55.566Z,2026-12-29T03:07:56.585Z,26.74,674,24.16,,,,"
+      }
+    }
+  },
+  "mode": "rows"
+}

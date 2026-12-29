@@ -1,0 +1,9 @@
+{
+  "id": "live-steam-search",
+  "description": "live.steam.search sends the structured request and propagates plan restrictions.",
+  "operation": "live.steam.search",
+  "depends_on_unreleased": false,
+  "params": {"search": "Redline"},
+  "responses": [{"status": 403, "headers": {"X-Request-ID": "f-1"}, "body": {"error": "forbidden", "message": "Your plan does not include this endpoint.", "request_id": "f-1"}}],
+  "expect": {"requests": [{"method": "POST", "path": "/v1/live/steam/search", "json": {"search": "Redline", "raw_response": false}}], "error": {"class": "forbidden", "status": 403, "code": "forbidden"}, "sleeps": []}
+}

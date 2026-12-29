@@ -4,7 +4,7 @@
   "operation": "live.youpin.listings",
   "mode": "iter",
   "take": 5,
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {
     "item_id": "1537"
   },

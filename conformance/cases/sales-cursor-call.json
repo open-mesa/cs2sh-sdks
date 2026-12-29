@@ -2,7 +2,7 @@
   "id": "sales-cursor-call",
   "description": "A call with cursor in its params sends {cursor} alone.",
   "operation": "sales.csfloat",
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {
     "market_hash_name": "A",
     "start": "2026-10-01",

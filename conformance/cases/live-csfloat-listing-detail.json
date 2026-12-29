@@ -1,0 +1,42 @@
+{
+  "id": "live-csfloat-listing-detail",
+  "description": "Fetch a structured listing by its CSFloat ID.",
+  "operation": "live.csfloat.listing_detail",
+  "depends_on_unreleased": false,
+  "params": {
+    "listing": {
+      "listing_id": "941505274034916350"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-csfloat-listing-detail.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/csfloat/listing_detail",
+        "json": {
+          "listing": {
+            "listing_id": "941505274034916350"
+          },
+          "raw_response": false
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "data",
+          "listing",
+          "id"
+        ],
+        "equals": "941505274034916350"
+      }
+    ],
+    "sleeps": []
+  }
+}

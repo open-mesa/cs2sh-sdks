@@ -8,13 +8,13 @@ type AccountKeyType string
 
 // AccountKeyType values.
 const (
-	AccountKeyTypePaid AccountKeyType = "paid"
 	AccountKeyTypeDemo AccountKeyType = "demo"
+	AccountKeyTypePaid AccountKeyType = "paid"
 )
 
 // AccountKeyTypeValues returns every AccountKeyType value the spec lists, in spec order.
 func AccountKeyTypeValues() []AccountKeyType {
-	return []AccountKeyType{AccountKeyTypePaid, AccountKeyTypeDemo}
+	return []AccountKeyType{AccountKeyTypeDemo, AccountKeyTypePaid}
 }
 
 // ArchiveInterval is a request vocabulary. Pass one of its constants; the
@@ -241,8 +241,9 @@ func LiquidityBucketValues() []LiquidityBucket {
 
 // LiveListingType is a request vocabulary. Pass one of its constants; the
 // server validates the value.
-// A native listing mode. Each operation accepts its own subset
-// (listing_modes).
+// A listing's mode. A request's listing_type takes only its operation's
+// listing_modes; trade appears only on rows (CS.MONEY trade-bot items), never
+// in a request.
 type LiveListingType string
 
 // LiveListingType values.
@@ -251,11 +252,12 @@ const (
 	LiveListingTypeAuction LiveListingType = "auction"
 	LiveListingTypePreSale LiveListingType = "pre_sale"
 	LiveListingTypeRental  LiveListingType = "rental"
+	LiveListingTypeTrade   LiveListingType = "trade"
 )
 
 // LiveListingTypeValues returns every LiveListingType value the spec lists, in spec order.
 func LiveListingTypeValues() []LiveListingType {
-	return []LiveListingType{LiveListingTypeBuyNow, LiveListingTypeAuction, LiveListingTypePreSale, LiveListingTypeRental}
+	return []LiveListingType{LiveListingTypeBuyNow, LiveListingTypeAuction, LiveListingTypePreSale, LiveListingTypeRental, LiveListingTypeTrade}
 }
 
 // LiveMarket is a request vocabulary. Pass one of its constants; the server
@@ -264,14 +266,15 @@ type LiveMarket string
 
 // LiveMarket values.
 const (
+	LiveMarketYoupin  LiveMarket = "youpin"
 	LiveMarketCSFloat LiveMarket = "csfloat"
 	LiveMarketSteam   LiveMarket = "steam"
-	LiveMarketYoupin  LiveMarket = "youpin"
+	LiveMarketCSMoney LiveMarket = "csmoney"
 )
 
 // LiveMarketValues returns every LiveMarket value the spec lists, in spec order.
 func LiveMarketValues() []LiveMarket {
-	return []LiveMarket{LiveMarketCSFloat, LiveMarketSteam, LiveMarketYoupin}
+	return []LiveMarket{LiveMarketYoupin, LiveMarketCSFloat, LiveMarketSteam, LiveMarketCSMoney}
 }
 
 // LiveOperation is a request vocabulary. Pass one of its constants; the server
@@ -280,17 +283,21 @@ type LiveOperation string
 
 // LiveOperation values.
 const (
-	LiveOperationListings      LiveOperation = "listings"
-	LiveOperationSearch        LiveOperation = "search"
-	LiveOperationBuyOrders     LiveOperation = "buy_orders"
-	LiveOperationFloatRank     LiveOperation = "float_rank"
-	LiveOperationListingDetail LiveOperation = "listing_detail"
-	LiveOperationStore         LiveOperation = "store"
+	LiveOperationListings         LiveOperation = "listings"
+	LiveOperationSearch           LiveOperation = "search"
+	LiveOperationBuyOrders        LiveOperation = "buy_orders"
+	LiveOperationFloatRank        LiveOperation = "float_rank"
+	LiveOperationListingDetail    LiveOperation = "listing_detail"
+	LiveOperationInspectLinks     LiveOperation = "inspect_links"
+	LiveOperationStore            LiveOperation = "store"
+	LiveOperationBotListings      LiveOperation = "bot_listings"
+	LiveOperationBotListingDetail LiveOperation = "bot_listing_detail"
+	LiveOperationBotOverstock     LiveOperation = "bot_overstock"
 )
 
 // LiveOperationValues returns every LiveOperation value the spec lists, in spec order.
 func LiveOperationValues() []LiveOperation {
-	return []LiveOperation{LiveOperationListings, LiveOperationSearch, LiveOperationBuyOrders, LiveOperationFloatRank, LiveOperationListingDetail, LiveOperationStore}
+	return []LiveOperation{LiveOperationListings, LiveOperationSearch, LiveOperationBuyOrders, LiveOperationFloatRank, LiveOperationListingDetail, LiveOperationInspectLinks, LiveOperationStore, LiveOperationBotListings, LiveOperationBotListingDetail, LiveOperationBotOverstock}
 }
 
 // LiveOptionsCompleteness is a response vocabulary. A value not listed here
@@ -306,6 +313,28 @@ const (
 // LiveOptionsCompletenessValues returns every LiveOptionsCompleteness value the spec lists, in spec order.
 func LiveOptionsCompletenessValues() []LiveOptionsCompleteness {
 	return []LiveOptionsCompleteness{LiveOptionsCompletenessComplete, LiveOptionsCompletenessPartial}
+}
+
+// LiveOverstockStatus is a response vocabulary. A value not listed here still
+// decodes, as sent.
+// Whether the marketplace's trade bots take an item now.
+type LiveOverstockStatus string
+
+// LiveOverstockStatus values.
+const (
+	LiveOverstockStatusUnavailable  LiveOverstockStatus = "unavailable"
+	LiveOverstockStatusOverstock    LiveOverstockStatus = "overstock"
+	LiveOverstockStatusUntradable   LiveOverstockStatus = "untradable"
+	LiveOverstockStatusTradable     LiveOverstockStatus = "tradable"
+	LiveOverstockStatusHighDemand   LiveOverstockStatus = "high_demand"
+	LiveOverstockStatusGone         LiveOverstockStatus = "gone"
+	LiveOverstockStatusInaccessible LiveOverstockStatus = "inaccessible"
+	LiveOverstockStatusReserved     LiveOverstockStatus = "reserved"
+)
+
+// LiveOverstockStatusValues returns every LiveOverstockStatus value the spec lists, in spec order.
+func LiveOverstockStatusValues() []LiveOverstockStatus {
+	return []LiveOverstockStatus{LiveOverstockStatusUnavailable, LiveOverstockStatusOverstock, LiveOverstockStatusUntradable, LiveOverstockStatusTradable, LiveOverstockStatusHighDemand, LiveOverstockStatusGone, LiveOverstockStatusInaccessible, LiveOverstockStatusReserved}
 }
 
 // LiveSortDirection is a request vocabulary. Pass one of its constants; the
@@ -415,17 +444,20 @@ type Source string
 
 // Source values.
 const (
-	SourceBuff     Source = "buff"
-	SourceYoupin   Source = "youpin"
-	SourceCSFloat  Source = "csfloat"
-	SourceSkinport Source = "skinport"
-	SourceSteam    Source = "steam"
-	SourceC5game   Source = "c5game"
+	SourceBuff         Source = "buff"
+	SourceYoupin       Source = "youpin"
+	SourceCSFloat      Source = "csfloat"
+	SourceSkinport     Source = "skinport"
+	SourceSteam        Source = "steam"
+	SourceC5game       Source = "c5game"
+	SourceCSMoney      Source = "csmoney"
+	SourceCSMoneyTrade Source = "csmoney_trade"
+	SourceLISSkins     Source = "lisskins"
 )
 
 // SourceValues returns every Source value the spec lists, in spec order.
 func SourceValues() []Source {
-	return []Source{SourceBuff, SourceYoupin, SourceCSFloat, SourceSkinport, SourceSteam, SourceC5game}
+	return []Source{SourceBuff, SourceYoupin, SourceCSFloat, SourceSkinport, SourceSteam, SourceC5game, SourceCSMoney, SourceCSMoneyTrade, SourceLISSkins}
 }
 
 // SteamInterval is a request vocabulary. Pass one of its constants; the server

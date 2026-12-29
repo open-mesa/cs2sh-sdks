@@ -4,7 +4,7 @@
  */
 import type { Item, Source, Variant, VersionCode } from "./generated/types.js";
 
-/** The six price sources in their fixed emission order; best-of ties go to the earlier one. */
+/** The price sources in their fixed emission order; best-of ties go to the earlier one. */
 export const SOURCES: readonly Source[] = [
   "buff",
   "youpin",
@@ -12,18 +12,17 @@ export const SOURCES: readonly Source[] = [
   "skinport",
   "steam",
   "c5game",
+  "csmoney",
+  "csmoney_trade",
+  "lisskins",
 ];
 
-/**
- * Sources that carry bid data. Only `skinport` is ask-only. `csfloat` bids
- * come from its buy orders and carry no `bid_volume`, as with `c5game`.
- */
-export const BID_SOURCES: readonly Source[] = ["buff", "youpin", "csfloat", "steam", "c5game"];
+/** Sources with no buy orders or trade-in quotes. */
+export const ASK_ONLY_SOURCES: readonly Source[] = ["skinport", "lisskins"];
+/** Sources with bids, including CS.MONEY Instant Sell and trade-in credit. */
+export const BID_SOURCES: readonly Source[] = SOURCES.filter((s) => !ASK_ONLY_SOURCES.includes(s));
 
-/** Sources that never carry a bid; the bid helpers ignore them. */
-export const ASK_ONLY_SOURCES: readonly Source[] = ["skinport"];
-
-/** Anything with the six per-source price objects: a latest-prices {@link Item} or {@link Variant}. */
+/** Anything with the per-source price objects: a latest-prices {@link Item} or {@link Variant}. */
 export type SourcePriceSet = Pick<Item, Source>;
 
 /** The fields the helpers read from a per-source price object. */
@@ -62,7 +61,7 @@ function entryOf(source: Source, slot: PriceSlot, price: number): PriceEntry {
 
 /**
  * Lowest-ask entry. With `source`, that source's ask entry (or `null`).
- * Without it, scans all six sources; ties go to the earlier source in
+ * Without it, excludes trade balance; ties go to the earlier source in
  * {@link SOURCES}. `null` when no source has an ask.
  */
 export function bestAskEntry(item: SourcePriceSet, source?: Source): PriceEntry | null {
@@ -73,6 +72,7 @@ export function bestAskEntry(item: SourcePriceSet, source?: Source): PriceEntry 
   }
   let best: PriceEntry | null = null;
   for (const src of SOURCES) {
+    if (src === "csmoney_trade") continue;
     const slot = slotOf(item, src);
     const ask = slot?.ask;
     if (slot && ask != null && (best === null || ask < best.price)) {
@@ -83,9 +83,8 @@ export function bestAskEntry(item: SourcePriceSet, source?: Source): PriceEntry 
 }
 
 /**
- * Highest-bid entry across {@link BID_SOURCES}. `skinport` is ask-only and
- * never considered; asking for it explicitly returns `null`. Ties go to the
- * earlier source. `null` when no source has a bid.
+ * Highest bid, including CS.MONEY Instant Sell. Pass `csmoney_trade` explicitly
+ * for trade-in credit. Skinport and LIS-SKINS have no bids.
  */
 export function bestBidEntry(item: SourcePriceSet, source?: Source): PriceEntry | null {
   if (source) {
@@ -98,6 +97,7 @@ export function bestBidEntry(item: SourcePriceSet, source?: Source): PriceEntry 
   }
   let best: PriceEntry | null = null;
   for (const src of BID_SOURCES) {
+    if (src === "csmoney_trade") continue;
     const slot = slotOf(item, src);
     const bid = slot?.bid;
     if (slot && bid != null && (best === null || bid > best.price)) {
@@ -107,12 +107,12 @@ export function bestBidEntry(item: SourcePriceSet, source?: Source): PriceEntry 
   return best;
 }
 
-/** Lowest non-null ask, of `source` or across all six sources; `null` if none. */
+/** Lowest non-null ask, of `source` or excluding trade balance by default; `null` if none. */
 export function bestAsk(item: SourcePriceSet, source?: Source): number | null {
   return bestAskEntry(item, source)?.price ?? null;
 }
 
-/** Highest non-null bid, of `source` or across {@link BID_SOURCES}; `null` if none. */
+/** Highest non-null bid, of `source` or excluding trade balance by default; `null` if none. */
 export function bestBid(item: SourcePriceSet, source?: Source): number | null {
   return bestBidEntry(item, source)?.price ?? null;
 }

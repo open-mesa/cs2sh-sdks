@@ -34,9 +34,11 @@ import respx
 
 from cs2sh import AsyncClient, Client, Source
 
-#: The six sources in spec order, and the five that carry a bid (not Skinport).
+#: Sources in spec order and the subset with a bid.
 ALL_SOURCES: tuple[str, ...] = get_args(Source)
-BID_SOURCES: tuple[str, ...] = tuple(name for name in ALL_SOURCES if name != "skinport")
+BID_SOURCES: tuple[str, ...] = tuple(
+    name for name in ALL_SOURCES if name not in ("skinport", "lisskins")
+)
 
 # --------------------------------------------------------------------------- #
 # Constants                                                                    #
@@ -173,13 +175,13 @@ def raw_sources(carrier: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
 def raw_best_ask(carrier: Mapping[str, Any]) -> tuple[str, Mapping[str, Any]] | None:
     """Recompute the lowest-``ask`` winner from raw JSON: ``(source, source_obj)``.
 
-    Scans the six sources in canonical order; ties keep the first, matching
+    Scans the sources in canonical order; ties keep the first, matching
     :func:`cs2sh.best_ask_entry`. ``None`` when no source carries an ask.
     """
     best: tuple[str, Mapping[str, Any]] | None = None
     for name, src in raw_sources(carrier).items():
         ask = src.get("ask")
-        if ask is None:
+        if name == "csmoney_trade" or ask is None:
             continue
         if best is None or ask < best[1]["ask"]:
             best = (name, src)
@@ -196,7 +198,7 @@ def raw_best_bid(carrier: Mapping[str, Any]) -> tuple[str, Mapping[str, Any]] | 
     best: tuple[str, Mapping[str, Any]] | None = None
     for name in BID_SOURCES:
         src = carrier.get(name)
-        if not isinstance(src, Mapping) or src.get("bid") is None:
+        if name == "csmoney_trade" or not isinstance(src, Mapping) or src.get("bid") is None:
             continue
         if best is None or src["bid"] > best[1]["bid"]:
             best = (name, src)

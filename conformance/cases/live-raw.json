@@ -2,7 +2,7 @@
   "id": "live-raw",
   "description": "The _raw variant omits raw_response and returns the marketplace payload untyped.",
   "operation": "live.csfloat.listings_raw",
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {
     "filters": {
       "weapon": [

@@ -50,12 +50,13 @@ COMPONENT = "#/components/schemas/"
 # `currency`), so the "(USD)" labels the public spec puts on price fields are
 # dropped from SDK docs. Statements that are true in every currency stay.
 USD_LABELS = (
+    (re.compile(r" \(USD, trade balance\)"), " in trade balance"),
     (re.compile(r" \(USD\)"), ""),
     (re.compile(r" in USD(?=[.,])"), ""),
     (re.compile(r"; all prices are USD"), ""),
     (re.compile(r"\bDecimal USD prices\b"), "Decimal prices"),
 )
-USD_KEPT = re.compile(r"defaults to `USD`|always `USD`|per 1 USD")
+USD_KEPT = re.compile(r"defaults to `USD`|[Aa]lways `USD`|per 1 USD")
 
 
 def drop_usd_labels(node: object) -> None:
@@ -291,11 +292,20 @@ class Builder:
 
     def convert_components(self) -> None:
         components = self.spec["components"]["schemas"]
-        unnamed = sorted(set(components) - set(self.names))
+        # The capabilities manifest supplies the per-operation live schemas.
+        # Shared components (e.g. LivePage on sales) still use OpenAPI.
+        unnamed = sorted(
+            name for name in components if name not in self.names
+            and not name.startswith("Live") and name != "SteamBuyOrderBook"
+        )
         extra = sorted(set(self.names) - set(components))
         if unnamed or extra:
             raise BuildError(f"overlay names.components: unnamed {unnamed}, unknown {extra}")
-        for component in sorted(components):
+        for component in sorted(self.names):
+            # The public capabilities component is an open object. Its typed
+            # envelope comes from the same manifest as the live operations.
+            if component == "LiveCapabilitiesResponse":
+                continue
             self.add_type(
                 self.spec_object(
                     self.names[component], components[component], component, f"openapi:{COMPONENT}{component}"
@@ -349,7 +359,7 @@ class Builder:
             target = self.types.get(name)
             if target is None or target["kind"] != "object":
                 raise BuildError(f"overlay types.{name} patches a type that does not exist")
-            known = {"add_fields", "set_fields", "optional_fields", "doc"}
+            known = {"add_fields", "set_fields", "optional_fields", "required_fields", "field_order", "doc"}
             unknown = set(entry) - known
             if unknown:
                 raise BuildError(f"overlay types.{name}: unknown keys {sorted(unknown)}")
@@ -371,11 +381,21 @@ class Builder:
                     field["type"] = parse_ref(spec["type"])
                 if "doc" in spec:
                     field["doc"] = spec["doc"]
-            if "optional_fields" in entry:
-                chosen = entry["optional_fields"]
+            for key in ("optional_fields", "required_fields"):
+                if key not in entry:
+                    continue
+                chosen = entry[key]
+                if chosen != "all" and not set(chosen) <= present.keys():
+                    raise BuildError(f"overlay types.{name}.{key} names an unknown field")
                 for field in target["fields"]:
                     if chosen == "all" or field["name"] in chosen:
-                        field["required"] = False
+                        field["required"] = key == "required_fields"
+            if "field_order" in entry:
+                order = entry["field_order"]
+                fields = {f["name"]: f for f in target["fields"]}
+                if len(order) != len(fields) or set(order) != fields.keys():
+                    raise BuildError(f"overlay types.{name}.field_order must list every field exactly once")
+                target["fields"] = [fields[field] for field in order]
             target["sources"] = sorted(set(target["sources"]) | {"overlay"})
 
     # -- live -------------------------------------------------------------
@@ -652,7 +672,8 @@ class Builder:
                 else:
                     data_types[data_name] = key
                     entry = self.live_object(data_name, response_schema, response_schema, ctx["site"], ctx)
-                    entry["doc"] = entry["doc"] or f"Structured data (raw_response:false) for {', '.join(sorted(p for p, n in live['pairs'].items() if n['data'] == data_name))}."
+                    form = "Structured data (raw_response:false)" if self.live_has_raw(op) else "Structured data"
+                    entry["doc"] = entry["doc"] or f"{form} for {', '.join(sorted(p for p, n in live['pairs'].items() if n['data'] == data_name))}."
                     self.add_live_type(entry, key)
                 response_name = names["response"]
                 if response_name not in self.types:
@@ -674,8 +695,15 @@ class Builder:
         for entry in self.types.values():
             entry.pop("_live_key", None)
 
+    def live_has_raw(self, op: dict) -> bool:
+        """False for an operation with one response format: its request takes no raw_response."""
+        fields: dict[str, list] = {}
+        self.live_request_fields(op["request_schema"], op["request_schema"], fields)
+        return "raw_response" in fields
+
     def add_live_operations(self, market, operation, op, market_doc, response_name, params, options_params) -> None:
         live = self.overlay["live"]
+        has_raw = self.live_has_raw(op)
         base_id = f"live.{market}.{operation}"
         paginated = op.get("page_size") is not None or any(
             (mode or {}).get("page_size") is not None for mode in (op.get("listing_modes") or {}).values()
@@ -692,7 +720,7 @@ class Builder:
             "required_any_of": op.get("required_any_of") or [],
             "sort_fields": op.get("sort_fields") or [],
             "structured_op": base_id,
-            "raw_op": base_id + "_raw",
+            "raw_op": base_id + "_raw" if has_raw else None,
             "options_op": base_id + "_options",
             "data_path": op["path"],
             "options_path": op["options_path"],
@@ -705,7 +733,6 @@ class Builder:
             "status": live["status"],
             "plans": list(live["plans"]),
             "chunking": None,
-            "openapi_operation_id": None,
         }
 
         def pagination(rows_path):
@@ -727,27 +754,28 @@ class Builder:
                 "path": op["path"],
                 "params": params,
                 "response": response_name,
-                "body_constants": {"raw_response": False},
+                "body_constants": {"raw_response": False} if has_raw else {},
                 "pagination": pagination(rows),
                 "live": {**info, "variant": "structured"},
-                "doc": f"Live {market} {operation}, structured rows (raw_response:false).",
+                "doc": f"Live {market} {operation}, structured rows{' (raw_response:false)' if has_raw else ''}.",
             }
         )
-        self.add_operation(
-            {
-                **common,
-                "id": base_id + "_raw",
-                "namespace": ["live", market],
-                "name": operation + "_raw",
-                "path": op["path"],
-                "params": params,
-                "response": live["envelope"],
-                "body_constants": {},
-                "pagination": pagination(None),
-                "live": {**info, "variant": "raw"},
-                "doc": f"Live {market} {operation}, the marketplace payload unmodified in data (raw_response omitted, server default true).",
-            }
-        )
+        if has_raw:
+            self.add_operation(
+                {
+                    **common,
+                    "id": base_id + "_raw",
+                    "namespace": ["live", market],
+                    "name": operation + "_raw",
+                    "path": op["path"],
+                    "params": params,
+                    "response": live["envelope"],
+                    "body_constants": {},
+                    "pagination": pagination(None),
+                    "live": {**info, "variant": "raw"},
+                    "doc": f"Live {market} {operation}, marketplace data in the raw response envelope (raw_response omitted, server default true).",
+                }
+            )
         self.add_operation(
             {
                 **common,
@@ -774,6 +802,12 @@ class Builder:
     def add_operation(self, op: dict) -> None:
         if op["id"] in self.operations:
             raise BuildError(f"operation {op['id']} defined twice")
+        if op.get("live"):
+            # Raw and structured calls share a path. Options have a separate one.
+            route = self.spec["paths"].get(op["path"], {}).get("post")
+            if not route:
+                raise BuildError(f"live path {op['path']} missing from public spec")
+            op["openapi_operation_id"] = route["operationId"]
         self.operations[op["id"]] = op
 
     def spec_operation(self, operation_id: str) -> tuple[str, str, dict]:
@@ -786,6 +820,7 @@ class Builder:
     def convert_operations(self) -> None:
         overlay_ops = self.overlay["operations"]
         mapped = {spec.get("openapi") for spec in overlay_ops.values() if spec.get("openapi")}
+        mapped.update(op["openapi_operation_id"] for op in self.operations.values() if op.get("live"))
         all_ids = {
             op["operationId"]
             for item in self.spec["paths"].values()
@@ -1126,8 +1161,8 @@ class Builder:
     def build(self) -> dict:
         self.convert_components()
         self.apply_overlay_types()
-        self.convert_operations()
         self.convert_live()
+        self.convert_operations()
         self.add_live_capabilities_operation()
         self.resolve_roles()
         self.check_overlay_usage()

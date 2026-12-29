@@ -2,7 +2,7 @@
   "id": "live-structure-unavailable-retried",
   "description": "A live 502 is retried like any 502.",
   "operation": "live.youpin.listings",
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {
     "item_id": "1537"
   },

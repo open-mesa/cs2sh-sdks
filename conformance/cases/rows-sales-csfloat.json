@@ -3,7 +3,7 @@
   "description": "Sales (root response): response market_hash_name and currency, then each sale with item fields flattened.",
   "operation": "sales.csfloat",
   "mode": "rows",
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {
     "market_hash_name": "AK-47 | Aphrodite (Field-Tested)",
     "start": "2026-10-04",

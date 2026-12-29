@@ -1,0 +1,54 @@
+{
+  "id": "fx-steam-history",
+  "description": "Steam rate history returns timestamped rate snapshots.",
+  "operation": "steam_fx_history",
+  "depends_on_unreleased": false,
+  "params": {
+    "start": "2026-12-26",
+    "end": "2026-12-28"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "fx-steam-history.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/fx/steam/history",
+        "json": {
+          "start": "2026-12-26",
+          "end": "2026-12-28"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "count"
+        ],
+        "equals": 1
+      },
+      {
+        "path": [
+          "data",
+          0,
+          "updated_at"
+        ],
+        "equals": "2026-12-24T22:00:20.87Z"
+      },
+      {
+        "path": [
+          "data",
+          0,
+          "rates",
+          "EUR"
+        ],
+        "equals": 0.9343357086140296
+      }
+    ],
+    "sleeps": []
+  }
+}

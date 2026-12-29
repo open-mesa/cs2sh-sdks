@@ -323,6 +323,268 @@ var conformanceOps = map[string]conformanceOp{
 			return toAnySeq(c.Live.CSFloat.StoreRawPages(ctx, p)), nil
 		},
 	},
+	"live.csmoney.bot_listing_detail": {
+		response: func() any { return new(LiveListingDetailResponse) },
+		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
+			var p LiveCSMoneyBotListingDetailParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return c.Live.CSMoney.BotListingDetail(ctx, p)
+		},
+	},
+	"live.csmoney.bot_listing_detail_options": {
+		response: func() any { return new(LiveOptionsResponse) },
+		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
+			var p LiveCSMoneyBotListingDetailOptionsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return c.Live.CSMoney.BotListingDetailOptions(ctx, p)
+		},
+		pages: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
+			var p LiveCSMoneyBotListingDetailOptionsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return toAnySeq(c.Live.CSMoney.BotListingDetailOptionsPages(ctx, p)), nil
+		},
+		iter: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
+			var p LiveCSMoneyBotListingDetailOptionsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return toAnySeq(c.Live.CSMoney.BotListingDetailOptionsIter(ctx, p)), nil
+		},
+	},
+	"live.csmoney.bot_listing_detail_raw": {
+		response: func() any { return new(LiveRawResponse) },
+		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
+			var p LiveCSMoneyBotListingDetailParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return c.Live.CSMoney.BotListingDetailRaw(ctx, p)
+		},
+	},
+	"live.csmoney.bot_listings": {
+		response: func() any { return new(LiveListingsResponse) },
+		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
+			var p LiveCSMoneyBotListingsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return c.Live.CSMoney.BotListings(ctx, p)
+		},
+		pages: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
+			var p LiveCSMoneyBotListingsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return toAnySeq(c.Live.CSMoney.BotListingsPages(ctx, p)), nil
+		},
+		iter: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
+			var p LiveCSMoneyBotListingsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return toAnySeq(c.Live.CSMoney.BotListingsIter(ctx, p)), nil
+		},
+	},
+	"live.csmoney.bot_listings_options": {
+		response: func() any { return new(LiveOptionsResponse) },
+		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
+			var p LiveCSMoneyBotListingsOptionsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return c.Live.CSMoney.BotListingsOptions(ctx, p)
+		},
+		pages: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
+			var p LiveCSMoneyBotListingsOptionsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return toAnySeq(c.Live.CSMoney.BotListingsOptionsPages(ctx, p)), nil
+		},
+		iter: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
+			var p LiveCSMoneyBotListingsOptionsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return toAnySeq(c.Live.CSMoney.BotListingsOptionsIter(ctx, p)), nil
+		},
+	},
+	"live.csmoney.bot_listings_raw": {
+		response: func() any { return new(LiveRawResponse) },
+		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
+			var p LiveCSMoneyBotListingsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return c.Live.CSMoney.BotListingsRaw(ctx, p)
+		},
+		pages: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
+			var p LiveCSMoneyBotListingsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return toAnySeq(c.Live.CSMoney.BotListingsRawPages(ctx, p)), nil
+		},
+	},
+	"live.csmoney.bot_overstock": {
+		response: func() any { return new(LiveOverstockResponse) },
+		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
+			var p LiveCSMoneyBotOverstockParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return c.Live.CSMoney.BotOverstock(ctx, p)
+		},
+	},
+	"live.csmoney.bot_overstock_options": {
+		response: func() any { return new(LiveOptionsResponse) },
+		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
+			var p LiveCSMoneyBotOverstockOptionsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return c.Live.CSMoney.BotOverstockOptions(ctx, p)
+		},
+		pages: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
+			var p LiveCSMoneyBotOverstockOptionsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return toAnySeq(c.Live.CSMoney.BotOverstockOptionsPages(ctx, p)), nil
+		},
+		iter: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
+			var p LiveCSMoneyBotOverstockOptionsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return toAnySeq(c.Live.CSMoney.BotOverstockOptionsIter(ctx, p)), nil
+		},
+	},
+	"live.csmoney.bot_overstock_raw": {
+		response: func() any { return new(LiveRawResponse) },
+		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
+			var p LiveCSMoneyBotOverstockParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return c.Live.CSMoney.BotOverstockRaw(ctx, p)
+		},
+	},
+	"live.csmoney.listing_detail": {
+		response: func() any { return new(LiveListingDetailResponse) },
+		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
+			var p LiveCSMoneyListingDetailParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return c.Live.CSMoney.ListingDetail(ctx, p)
+		},
+	},
+	"live.csmoney.listing_detail_options": {
+		response: func() any { return new(LiveOptionsResponse) },
+		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
+			var p LiveCSMoneyListingDetailOptionsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return c.Live.CSMoney.ListingDetailOptions(ctx, p)
+		},
+		pages: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
+			var p LiveCSMoneyListingDetailOptionsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return toAnySeq(c.Live.CSMoney.ListingDetailOptionsPages(ctx, p)), nil
+		},
+		iter: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
+			var p LiveCSMoneyListingDetailOptionsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return toAnySeq(c.Live.CSMoney.ListingDetailOptionsIter(ctx, p)), nil
+		},
+	},
+	"live.csmoney.listing_detail_raw": {
+		response: func() any { return new(LiveRawResponse) },
+		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
+			var p LiveCSMoneyListingDetailParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return c.Live.CSMoney.ListingDetailRaw(ctx, p)
+		},
+	},
+	"live.csmoney.listings": {
+		response: func() any { return new(LiveListingsResponse) },
+		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
+			var p LiveCSMoneyListingsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return c.Live.CSMoney.Listings(ctx, p)
+		},
+		pages: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
+			var p LiveCSMoneyListingsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return toAnySeq(c.Live.CSMoney.ListingsPages(ctx, p)), nil
+		},
+		iter: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
+			var p LiveCSMoneyListingsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return toAnySeq(c.Live.CSMoney.ListingsIter(ctx, p)), nil
+		},
+	},
+	"live.csmoney.listings_options": {
+		response: func() any { return new(LiveOptionsResponse) },
+		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
+			var p LiveCSMoneyListingsOptionsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return c.Live.CSMoney.ListingsOptions(ctx, p)
+		},
+		pages: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
+			var p LiveCSMoneyListingsOptionsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return toAnySeq(c.Live.CSMoney.ListingsOptionsPages(ctx, p)), nil
+		},
+		iter: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
+			var p LiveCSMoneyListingsOptionsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return toAnySeq(c.Live.CSMoney.ListingsOptionsIter(ctx, p)), nil
+		},
+	},
+	"live.csmoney.listings_raw": {
+		response: func() any { return new(LiveRawResponse) },
+		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
+			var p LiveCSMoneyListingsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return c.Live.CSMoney.ListingsRaw(ctx, p)
+		},
+		pages: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
+			var p LiveCSMoneyListingsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return toAnySeq(c.Live.CSMoney.ListingsRawPages(ctx, p)), nil
+		},
+	},
 	"live.steam.buy_orders": {
 		response: func() any { return new(LiveSteamBuyOrdersResponse) },
 		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
@@ -625,6 +887,40 @@ var conformanceOps = map[string]conformanceOp{
 				return nil, err
 			}
 			return toAnySeq(c.Live.Youpin.FloatRankRawPages(ctx, p)), nil
+		},
+	},
+	"live.youpin.inspect_links": {
+		response: func() any { return new(LiveInspectLinksResponse) },
+		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
+			var p LiveYoupinInspectLinksParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return c.Live.Youpin.InspectLinks(ctx, p)
+		},
+	},
+	"live.youpin.inspect_links_options": {
+		response: func() any { return new(LiveOptionsResponse) },
+		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
+			var p LiveYoupinInspectLinksOptionsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return c.Live.Youpin.InspectLinksOptions(ctx, p)
+		},
+		pages: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
+			var p LiveYoupinInspectLinksOptionsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return toAnySeq(c.Live.Youpin.InspectLinksOptionsPages(ctx, p)), nil
+		},
+		iter: func(ctx context.Context, c *Client, raw json.RawMessage) (anySeq, error) {
+			var p LiveYoupinInspectLinksOptionsParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return toAnySeq(c.Live.Youpin.InspectLinksOptionsIter(ctx, p)), nil
 		},
 	},
 	"live.youpin.listing_detail": {
@@ -980,6 +1276,25 @@ var conformanceOps = map[string]conformanceOp{
 				return nil, err
 			}
 			return c.Schema(ctx)
+		},
+	},
+	"steam_fx": {
+		response: func() any { return new(SteamFXResponse) },
+		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
+			if err := decodeParams(raw, nil); err != nil {
+				return nil, err
+			}
+			return c.SteamFX(ctx)
+		},
+	},
+	"steam_fx_history": {
+		response: func() any { return new(SteamFXHistoryResponse) },
+		call: func(ctx context.Context, c *Client, raw json.RawMessage) (any, error) {
+			var p SteamFXHistoryParams
+			if err := decodeParams(raw, &p); err != nil {
+				return nil, err
+			}
+			return c.SteamFXHistory(ctx, p)
 		},
 	},
 }

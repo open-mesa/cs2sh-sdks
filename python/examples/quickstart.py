@@ -7,7 +7,7 @@ from typing import Union
 from cs2sh import Client, Item, Source, Variant, best_ask, best_bid
 
 ITEM = "AK-47 | Redline (Field-Tested)"
-COMPARE_SOURCES: tuple[Source, ...] = ("csfloat", "youpin", "buff")
+COMPARE_SOURCES: tuple[Source, ...] = ("csfloat", "youpin", "buff", "csmoney", "lisskins")
 PriceCarrier = Union[Item, Variant]  # runtime alias: `|` needs Python 3.10
 
 

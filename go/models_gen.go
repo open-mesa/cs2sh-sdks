@@ -8,12 +8,52 @@ import (
 	"strings"
 )
 
+// AccountDemo is a response object.
+// A demo key's requests and limits on every endpoint except live. Present only
+// on a demo key.
+type AccountDemo struct {
+	// Requests a demo key gets in total, on every endpoint except live.
+	Limit int64 `json:"limit"`
+	// Requests the demo key has left. Absent when cs2.sh can't read it.
+	Remaining *int64 `json:"remaining,omitempty"`
+	// The most items a demo key can send in one `items` list.
+	MaxItemsPerRequest int64 `json:"max_items_per_request"`
+	// How many days back a demo key can read history.
+	HistoryDays int64 `json:"history_days"`
+	// The earliest `start` a demo key can send today, as `YYYY-MM-DD`.
+	EarliestStart string `json:"earliest_start"`
+
+	// Extra holds the fields of this object the SDK does not model, as sent.
+	Extra map[string]json.RawMessage `json:"-"`
+}
+
+// MarshalJSON writes v with its Extra fields.
+func (v AccountDemo) MarshalJSON() ([]byte, error) {
+	type plain AccountDemo
+	return marshalWithExtra(plain(v), v.Extra)
+}
+
+func (v *AccountDemo) walkExtra(s *extraScanner) (bool, error) {
+	return s.object(func(key []byte) (bool, error) {
+		switch string(key) {
+		case "limit", "remaining", "max_items_per_request", "history_days", "earliest_start":
+			return false, s.skip()
+		}
+		return s.capture(&v.Extra, key)
+	})
+}
+
 // AccountEndpoint is a response object.
 type AccountEndpoint struct {
-	Method    string `json:"method"`
-	Path      string `json:"path"`
-	Available bool   `json:"available"`
-	// The lowest paid plan that could call it; only when unavailable.
+	// The HTTP method.
+	Method string `json:"method"`
+	// The endpoint path.
+	Path string `json:"path"`
+	// Whether the key's plan includes the endpoint. A demo key shows every
+	// endpoint as available, even with no requests or live requests left.
+	Available bool `json:"available"`
+	// The lowest plan that includes the endpoint. Present only when `available` is
+	// `false`.
 	Plan *string `json:"plan,omitempty"`
 
 	// Extra holds the fields of this object the SDK does not model, as sent.
@@ -37,9 +77,12 @@ func (v *AccountEndpoint) walkExtra(s *extraScanner) (bool, error) {
 }
 
 // AccountKey is a response object.
+// The API key that made the request.
 type AccountKey struct {
-	Type      AccountKeyType `json:"type"`
-	ExpiresAt *string        `json:"expires_at"`
+	// `demo` for a free 24-hour demo key, otherwise `paid`.
+	Type AccountKeyType `json:"type"`
+	// When a demo key expires. `null` for a paid key.
+	ExpiresAt *string `json:"expires_at"`
 
 	// Extra holds the fields of this object the SDK does not model, as sent.
 	Extra map[string]json.RawMessage `json:"-"`
@@ -62,9 +105,14 @@ func (v *AccountKey) walkExtra(s *extraScanner) (bool, error) {
 }
 
 // AccountLimits is a response object.
+// Your account's request limits.
 type AccountLimits struct {
-	// Ordinary request rate; absent when unlimited.
-	RequestsPerSecond     *float64           `json:"requests_per_second,omitempty"`
+	// Requests per second, shared by every key on your account. Live requests
+	// don't count toward it.
+	RequestsPerSecond *float64 `json:"requests_per_second,omitempty"`
+	// Each live operation's per-minute limit, keyed by `<market>/<operation>`,
+	// such as `csfloat/listings`. `<market>/options` is the one limit that
+	// marketplace's `/options` paths share. Absent on a demo key.
 	LiveRequestsPerMinute map[string]float64 `json:"live_requests_per_minute,omitempty"`
 
 	// Extra holds the fields of this object the SDK does not model, as sent.
@@ -89,8 +137,10 @@ func (v *AccountLimits) walkExtra(s *extraScanner) (bool, error) {
 
 // AccountLiveAllowance is a response object.
 type AccountLiveAllowance struct {
-	Remaining int64  `json:"remaining"`
-	ResetsAt  string `json:"resets_at"`
+	// Requests you can send now.
+	Remaining int64 `json:"remaining"`
+	// When the limit is full again. Limits refill continuously.
+	ResetsAt string `json:"resets_at"`
 
 	// Extra holds the fields of this object the SDK does not model, as sent.
 	Extra map[string]json.RawMessage `json:"-"`
@@ -113,9 +163,13 @@ func (v *AccountLiveAllowance) walkExtra(s *extraScanner) (bool, error) {
 }
 
 // AccountLiveDemo is a response object.
+// A demo key's live requests. Present only on a demo key.
 type AccountLiveDemo struct {
-	Limit             int64   `json:"limit"`
-	Remaining         int64   `json:"remaining"`
+	// Live requests a demo key gets in total.
+	Limit int64 `json:"limit"`
+	// Live requests the demo key has left.
+	Remaining int64 `json:"remaining"`
+	// Live requests a demo key can send per minute.
 	RequestsPerMinute float64 `json:"requests_per_minute"`
 
 	// Extra holds the fields of this object the SDK does not model, as sent.
@@ -139,21 +193,28 @@ func (v *AccountLiveDemo) walkExtra(s *extraScanner) (bool, error) {
 }
 
 // AccountResponse is a response object.
-// What the calling key can do.
+// The calling API key's plan, limits, and endpoint access.
 //
 // Fields the SDK does not know are kept in Extra and written back by
 // MarshalJSON. Meta returns the HTTP response metadata.
 type AccountResponse struct {
 	respMeta
 
-	// The key's plan id (developer, scale, enterprise, DEMO).
-	Plan   string        `json:"plan"`
-	Key    AccountKey    `json:"key"`
+	// The key's plan. A demo key's plan is `DEMO`.
+	Plan string `json:"plan"`
+	// The API key that made the request.
+	Key AccountKey `json:"key"`
+	// Your account's request limits.
 	Limits AccountLimits `json:"limits"`
-	// Live allowance per market/operation (options paths share market/options).
+	// What's left of each live limit now, with the same keys as
+	// `limits.live_requests_per_minute`. Absent on a demo key.
 	Live map[string]AccountLiveAllowance `json:"live,omitempty"`
-	// The demo key's lifetime live allowance.
-	LiveDemo  *AccountLiveDemo  `json:"live_demo,omitempty"`
+	// A demo key's requests and limits on every endpoint except live. Present only
+	// on a demo key.
+	Demo *AccountDemo `json:"demo,omitempty"`
+	// A demo key's live requests. Present only on a demo key.
+	LiveDemo *AccountLiveDemo `json:"live_demo,omitempty"`
+	// Every `/v1` endpoint, with each live operation as its own path.
 	Endpoints []AccountEndpoint `json:"endpoints"`
 
 	// Extra holds the fields of this object the SDK does not model, as sent.
@@ -181,6 +242,11 @@ func (v *AccountResponse) walkExtra(s *extraScanner) (bool, error) {
 			return v.Limits.walkExtra(s)
 		case "live":
 			return walkMap(s, v.Live)
+		case "demo":
+			if v.Demo == nil {
+				return false, s.skip()
+			}
+			return v.Demo.walkExtra(s)
 		case "live_demo":
 			if v.LiveDemo == nil {
 				return false, s.skip()
@@ -639,7 +705,8 @@ func (v *ArchiveHistoryItem) walkExtra(s *extraScanner) (bool, error) {
 type ArchiveHistoryParams struct {
 	// List of `market_hash_name` values (max 100).
 	Items []string `json:"items,omitempty"`
-	// Start date/time as YYYY-MM-DD or RFC3339, inclusive.
+	// Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request
+	// covers 365 days back from `end` on `1h`, or all history on `1d`.
 	Start string `json:"start,omitempty"`
 	// End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now.
 	End string `json:"end,omitempty"`
@@ -801,7 +868,7 @@ type ArchiveSteamBucket struct {
 	Price *float64 `json:"price"`
 	// Steam purchase count.
 	Volume *int64 `json:"volume"`
-	// Steam's own price at its native precision; price is this rounded to cents.
+	// `price` before rounding to the cent, as Steam reports it.
 	RawPrice *float64 `json:"raw_price,omitempty"`
 
 	// Extra holds the fields of this object the SDK does not model, as sent.
@@ -863,7 +930,8 @@ type ArchiveSteamParams struct {
 	// List of regular `market_hash_name` values (max 100). Variants are not
 	// supported.
 	Items []string `json:"items,omitempty"`
-	// Start date/time as YYYY-MM-DD or RFC3339, inclusive.
+	// Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request
+	// covers 365 days back from `end` on `1h`, or all history on `1d`.
 	Start string `json:"start,omitempty"`
 	// End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now.
 	End string `json:"end,omitempty"`
@@ -1184,7 +1252,8 @@ func (v *ArchiveYoupinVariant) walkExtra(s *extraScanner) (bool, error) {
 type BuffHistoryParams struct {
 	// List of `market_hash_name` values (max 100).
 	Items []string `json:"items,omitempty"`
-	// Start date/time as YYYY-MM-DD or RFC3339, inclusive.
+	// Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request
+	// covers the interval's maximum range back from `end`, or all history on `1d`.
 	Start string `json:"start,omitempty"`
 	// End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now.
 	End string `json:"end,omitempty"`
@@ -1536,7 +1605,7 @@ func (v *BuffMarketLatestItem) walkExtra(s *extraScanner) (bool, error) {
 type BuffMarketLatestResponse struct {
 	respMeta
 
-	// When the response was generated.
+	// When cs2.sh built the snapshot the response comes from.
 	ResponseTime string `json:"response_time"`
 	// Currency code for every price in the response. Matches the requested
 	// `currency`; defaults to `USD`.
@@ -1689,7 +1758,7 @@ type C5gameSourcePrice struct {
 	AskVolume *int64 `json:"ask_volume,omitempty"`
 	// Highest buy-order price.
 	Bid *float64 `json:"bid,omitempty"`
-	// Units requested across C5game buy orders.
+	// Number of active buy orders.
 	BidVolume *int64 `json:"bid_volume,omitempty"`
 
 	// Extra holds the fields of this object the SDK does not model, as sent.
@@ -2017,7 +2086,7 @@ func (v *CSFloatBuyOrdersItem) walkExtra(s *extraScanner) (bool, error) {
 type CSFloatBuyOrdersLatestResponse struct {
 	respMeta
 
-	// When this snapshot response was generated.
+	// When cs2.sh built the snapshot the response comes from.
 	ResponseTime string `json:"response_time"`
 	// Currency code for every price in the response. Matches the requested
 	// `currency`; defaults to `USD`.
@@ -2140,14 +2209,22 @@ func (v *CSFloatKeychainCondition) walkExtra(s *extraScanner) (bool, error) {
 }
 
 // CSFloatSale is a response object.
+// One completed sale.
 type CSFloatSale struct {
+	// The marketplace's ID for the sale. On CSFloat it's the ID of the listing
+	// that sold.
 	SaleID string `json:"sale_id"`
-	Time   string `json:"time"`
-	// In the response's currency; null when no FX rate converts it.
-	Price       *float64 `json:"price"`
-	Item        SaleItem `json:"item"`
-	ListingType *string  `json:"listing_type"`
-	ListedAt    *string  `json:"listed_at"`
+	// When the item sold, in UTC.
+	Time string `json:"time"`
+	// The sale price in the response `currency`. `null` when cs2.sh has no
+	// exchange rate for the sale's day.
+	Price *float64 `json:"price"`
+	// The item that sold.
+	Item SaleItem `json:"item"`
+	// How the item was listed, `buy_now` or `auction`.
+	ListingType *string `json:"listing_type"`
+	// When the item was listed, in UTC.
+	ListedAt *string `json:"listed_at"`
 
 	// Extra holds the fields of this object the SDK does not model, as sent.
 	Extra map[string]json.RawMessage `json:"-"`
@@ -2172,20 +2249,31 @@ func (v *CSFloatSale) walkExtra(s *extraScanner) (bool, error) {
 }
 
 // CSFloatSalesResponse is a response object.
+// Individual sales for one item, newest first.
 //
 // Fields the SDK does not know are kept in Extra and written back by
 // MarshalJSON. Meta returns the HTTP response metadata.
 type CSFloatSalesResponse struct {
 	respMeta
 
-	Market         string        `json:"market"`
-	MarketHashName string        `json:"market_hash_name"`
-	Currency       string        `json:"currency"`
-	Start          string        `json:"start"`
-	End            string        `json:"end"`
-	Sales          []CSFloatSale `json:"sales"`
-	Page           Page          `json:"page"`
-	ResponseTime   string        `json:"response_time"`
+	// The marketplace: `csfloat`.
+	Market string `json:"market"`
+	// The item you requested.
+	MarketHashName string `json:"market_hash_name"`
+	// The currency of every `price`.
+	Currency string `json:"currency"`
+	// Start of the window searched, in UTC, as you sent it or as defaulted.
+	Start string `json:"start"`
+	// End of the window searched, in UTC, as you sent it or as defaulted.
+	End string `json:"end"`
+	// Up to 100 sales, newest first. `[]` means cs2.sh collected no sales in the
+	// window, not that nothing sold.
+	Sales []CSFloatSale `json:"sales"`
+	// Paging for the next request. `page_size` is always 100, `total_count` is
+	// always `null`, and `total_exact` is always `false`.
+	Page Page `json:"page"`
+	// When cs2.sh sent the response (UTC).
+	ResponseTime string `json:"response_time"`
 
 	// Extra holds the fields of this object the SDK does not model, as sent.
 	Extra map[string]json.RawMessage `json:"-"`
@@ -2274,6 +2362,77 @@ func (v *CSFloatStickerCondition) walkExtra(s *extraScanner) (bool, error) {
 	return s.object(func(key []byte) (bool, error) {
 		switch string(key) {
 		case "sId", "s":
+			return false, s.skip()
+		}
+		return s.capture(&v.Extra, key)
+	})
+}
+
+// CSMoneySourcePrice is a response object.
+// Price data from the CS.MONEY P2P Market. `bid` is the Instant Sell price,
+// not a buy order. A base Doppler or Gamma Doppler item has no `bid`. An item
+// with no Market listing can have a `bid` and no `ask`.
+type CSMoneySourcePrice struct {
+	// When cs2.sh read this price. CS.MONEY has no per-item update time.
+	UpdatedAt *string `json:"updated_at,omitempty"`
+	// When cs2.sh collected this price.
+	CollectedAt *string `json:"collected_at,omitempty"`
+	// Lowest Market listing price.
+	Ask *float64 `json:"ask,omitempty"`
+	// Number of Market listings.
+	AskVolume *int64 `json:"ask_volume,omitempty"`
+	// Instant Sell price, what CS.MONEY pays in cash.
+	Bid *float64 `json:"bid,omitempty"`
+
+	// Extra holds the fields of this object the SDK does not model, as sent.
+	Extra map[string]json.RawMessage `json:"-"`
+}
+
+// MarshalJSON writes v with its Extra fields.
+func (v CSMoneySourcePrice) MarshalJSON() ([]byte, error) {
+	type plain CSMoneySourcePrice
+	return marshalWithExtra(plain(v), v.Extra)
+}
+
+func (v *CSMoneySourcePrice) walkExtra(s *extraScanner) (bool, error) {
+	return s.object(func(key []byte) (bool, error) {
+		switch string(key) {
+		case "updated_at", "collected_at", "ask", "ask_volume", "bid":
+			return false, s.skip()
+		}
+		return s.capture(&v.Extra, key)
+	})
+}
+
+// CSMoneyTradeSourcePrice is a response object.
+// Price data from the CS.MONEY Trade store. Prices are CS.MONEY trade balance,
+// not cash, and run above Market prices.
+type CSMoneyTradeSourcePrice struct {
+	// When cs2.sh read this price. CS.MONEY has no per-item update time.
+	UpdatedAt *string `json:"updated_at,omitempty"`
+	// When cs2.sh collected this price.
+	CollectedAt *string `json:"collected_at,omitempty"`
+	// Trade store price in trade balance.
+	Ask *float64 `json:"ask,omitempty"`
+	// Number of items in stock in the Trade store.
+	AskVolume *int64 `json:"ask_volume,omitempty"`
+	// Trade-in value in trade balance. `null` when CS.MONEY offers none.
+	Bid *float64 `json:"bid,omitempty"`
+
+	// Extra holds the fields of this object the SDK does not model, as sent.
+	Extra map[string]json.RawMessage `json:"-"`
+}
+
+// MarshalJSON writes v with its Extra fields.
+func (v CSMoneyTradeSourcePrice) MarshalJSON() ([]byte, error) {
+	type plain CSMoneyTradeSourcePrice
+	return marshalWithExtra(plain(v), v.Extra)
+}
+
+func (v *CSMoneyTradeSourcePrice) walkExtra(s *extraScanner) (bool, error) {
+	return s.object(func(key []byte) (bool, error) {
+		switch string(key) {
+		case "updated_at", "collected_at", "ask", "ask_volume", "bid":
 			return false, s.skip()
 		}
 		return s.capture(&v.Extra, key)
@@ -2371,12 +2530,15 @@ type HealthResponse struct {
 	LastRefreshedAt string `json:"last_refreshed_at"`
 	// Whether the item schema is available.
 	SchemaReady bool `json:"schema_ready"`
-	// Marketplace health keyed by source.
+	// Marketplace health keyed by source, such as `buff` or `lisskins`.
 	Sources map[string]SourceHealth `json:"sources"`
 	// Variant-price health keyed by source collector.
 	Variants map[string]SourceHealth `json:"variants"`
 	// Dataset health keyed by endpoint name. `fx` reports the exchange rates used
-	// for currency conversion.
+	// for currency conversion, and `fx/steam` reports Steam's exchange rates.
+	// `live/youpin`, `live/csfloat`, `live/steam`, and `live/csmoney` report
+	// whether live requests to that marketplace are working, and don't affect the
+	// top-level `status`.
 	Endpoints map[string]SourceHealth `json:"endpoints"`
 	Stats     HealthStats             `json:"stats"`
 
@@ -2451,13 +2613,16 @@ func (v *HealthStats) walkExtra(s *extraScanner) (bool, error) {
 type HistoryBucket struct {
 	// Start of the time bucket. UTC-aligned to the interval boundary (e.g.
 	// `2026-01-08T19:00:00Z` for an `1h` bucket). Deterministic.
-	Bucket   string      `json:"bucket"`
-	Buff     *SourceOHLC `json:"buff,omitempty"`
-	Youpin   *SourceOHLC `json:"youpin,omitempty"`
-	CSFloat  *SourceOHLC `json:"csfloat,omitempty"`
-	Skinport *SourceOHLC `json:"skinport,omitempty"`
-	C5game   *SourceOHLC `json:"c5game,omitempty"`
-	Steam    *SourceOHLC `json:"steam,omitempty"`
+	Bucket       string      `json:"bucket"`
+	Buff         *SourceOHLC `json:"buff,omitempty"`
+	Youpin       *SourceOHLC `json:"youpin,omitempty"`
+	CSFloat      *SourceOHLC `json:"csfloat,omitempty"`
+	Skinport     *SourceOHLC `json:"skinport,omitempty"`
+	C5game       *SourceOHLC `json:"c5game,omitempty"`
+	Steam        *SourceOHLC `json:"steam,omitempty"`
+	CSMoney      *SourceOHLC `json:"csmoney,omitempty"`
+	CSMoneyTrade *SourceOHLC `json:"csmoney_trade,omitempty"`
+	LISSkins     *SourceOHLC `json:"lisskins,omitempty"`
 
 	// Extra holds the fields of this object the SDK does not model, as sent.
 	Extra map[string]json.RawMessage `json:"-"`
@@ -2502,6 +2667,21 @@ func (v *HistoryBucket) walkExtra(s *extraScanner) (bool, error) {
 				return false, s.skip()
 			}
 			return v.Steam.walkExtra(s)
+		case "csmoney":
+			if v.CSMoney == nil {
+				return false, s.skip()
+			}
+			return v.CSMoney.walkExtra(s)
+		case "csmoney_trade":
+			if v.CSMoneyTrade == nil {
+				return false, s.skip()
+			}
+			return v.CSMoneyTrade.walkExtra(s)
+		case "lisskins":
+			if v.LISSkins == nil {
+				return false, s.skip()
+			}
+			return v.LISSkins.walkExtra(s)
 		case "bucket":
 			return false, s.skip()
 		}
@@ -2647,13 +2827,16 @@ func (v *HistoryVariant) walkExtra(s *extraScanner) (bool, error) {
 // `sources` limits the response to the requested ones.
 type Item struct {
 	// Canonical Steam `market_hash_name`.
-	MarketHashName string               `json:"market_hash_name"`
-	Buff           *BuffSourcePrice     `json:"buff,omitempty"`
-	Youpin         *YoupinSourcePrice   `json:"youpin,omitempty"`
-	CSFloat        *CSFloatSourcePrice  `json:"csfloat,omitempty"`
-	Skinport       *SkinportSourcePrice `json:"skinport,omitempty"`
-	C5game         *C5gameSourcePrice   `json:"c5game,omitempty"`
-	Steam          *SteamSourcePrice    `json:"steam,omitempty"`
+	MarketHashName string                   `json:"market_hash_name"`
+	Buff           *BuffSourcePrice         `json:"buff,omitempty"`
+	Youpin         *YoupinSourcePrice       `json:"youpin,omitempty"`
+	CSFloat        *CSFloatSourcePrice      `json:"csfloat,omitempty"`
+	Skinport       *SkinportSourcePrice     `json:"skinport,omitempty"`
+	C5game         *C5gameSourcePrice       `json:"c5game,omitempty"`
+	Steam          *SteamSourcePrice        `json:"steam,omitempty"`
+	CSMoney        *CSMoneySourcePrice      `json:"csmoney,omitempty"`
+	CSMoneyTrade   *CSMoneyTradeSourcePrice `json:"csmoney_trade,omitempty"`
+	LISSkins       *LISSkinsSourcePrice     `json:"lisskins,omitempty"`
 	// Per-variant price data for items with Doppler and Gamma Doppler phases or
 	// Case Hardened tiers. Keyed by display name.
 	Variants map[string]Variant `json:"variants,omitempty"`
@@ -2701,6 +2884,21 @@ func (v *Item) walkExtra(s *extraScanner) (bool, error) {
 				return false, s.skip()
 			}
 			return v.Steam.walkExtra(s)
+		case "csmoney":
+			if v.CSMoney == nil {
+				return false, s.skip()
+			}
+			return v.CSMoney.walkExtra(s)
+		case "csmoney_trade":
+			if v.CSMoneyTrade == nil {
+				return false, s.skip()
+			}
+			return v.CSMoneyTrade.walkExtra(s)
+		case "lisskins":
+			if v.LISSkins == nil {
+				return false, s.skip()
+			}
+			return v.LISSkins.walkExtra(s)
 		case "variants":
 			return walkMap(s, v.Variants)
 		case "market_hash_name":
@@ -2855,6 +3053,40 @@ func (v *ItemLiquidityVariant) walkExtra(s *extraScanner) (bool, error) {
 	})
 }
 
+// LISSkinsSourcePrice is a response object.
+// The lowest LIS-SKINS listing price and the number of listings. LIS-SKINS has
+// no buy orders. For Doppler and Gamma Doppler items, read prices by phase
+// under `variants`. All fields on the base item are `null`.
+type LISSkinsSourcePrice struct {
+	// When cs2.sh read this price. LIS-SKINS has no per-item update time.
+	UpdatedAt *string `json:"updated_at,omitempty"`
+	// When cs2.sh collected this price.
+	CollectedAt *string `json:"collected_at,omitempty"`
+	// Lowest ask price.
+	Ask *float64 `json:"ask,omitempty"`
+	// Number of items listed for sale.
+	AskVolume *int64 `json:"ask_volume,omitempty"`
+
+	// Extra holds the fields of this object the SDK does not model, as sent.
+	Extra map[string]json.RawMessage `json:"-"`
+}
+
+// MarshalJSON writes v with its Extra fields.
+func (v LISSkinsSourcePrice) MarshalJSON() ([]byte, error) {
+	type plain LISSkinsSourcePrice
+	return marshalWithExtra(plain(v), v.Extra)
+}
+
+func (v *LISSkinsSourcePrice) walkExtra(s *extraScanner) (bool, error) {
+	return s.object(func(key []byte) (bool, error) {
+		switch string(key) {
+		case "updated_at", "collected_at", "ask", "ask_volume":
+			return false, s.skip()
+		}
+		return s.capture(&v.Extra, key)
+	})
+}
+
 // LatestAllParams holds request parameters. Unset fields are left out of the
 // request.
 // Query parameters for Get all latest prices.
@@ -2902,7 +3134,7 @@ type LatestPricesParams struct {
 type LatestPricesResponse struct {
 	respMeta
 
-	// When the response was generated.
+	// When cs2.sh built the snapshot the response comes from.
 	ResponseTime string `json:"response_time"`
 	// Currency code for every price in the response. Matches the requested
 	// `currency`; defaults to `USD`.
@@ -3285,11 +3517,199 @@ type LiveCSFloatStoreParams struct {
 	Sort     *LiveSort `json:"sort,omitempty"`
 }
 
+// LiveCSMoneyBotListingDetailOptionsParams holds request parameters. Unset
+// fields are left out of the request.
+// Body for POST /v1/live/csmoney/bot_listing_detail/options. Every field is
+// optional here because {cursor} alone is also a valid body; the server
+// enforces required_fields and required_any_of.
+type LiveCSMoneyBotListingDetailOptionsParams struct {
+	// Case-insensitive text narrowing the choice labels.
+	Contains string `json:"contains,omitempty"`
+	// A previous page's next_cursor. Sent alone; any other field is then omitted.
+	Cursor string `json:"cursor,omitempty"`
+	// Request field path whose choices to list, such as filters.weapon.
+	Field   string          `json:"field,omitempty"`
+	Listing *LiveListingRef `json:"listing,omitempty"`
+}
+
+// LiveCSMoneyBotListingDetailParams holds request parameters. Unset fields are
+// left out of the request.
+// Body for POST /v1/live/csmoney/bot_listing_detail. Every field is optional
+// here because {cursor} alone is also a valid body; the server enforces
+// required_fields and required_any_of.
+type LiveCSMoneyBotListingDetailParams struct {
+	// A previous page's next_cursor. Sent alone; any other field is then omitted.
+	Cursor  string          `json:"cursor,omitempty"`
+	Listing *LiveListingRef `json:"listing,omitempty"`
+}
+
+// LiveCSMoneyBotListingsOptionsParams holds request parameters. Unset fields
+// are left out of the request.
+// Body for POST /v1/live/csmoney/bot_listings/options. Every field is optional
+// here because {cursor} alone is also a valid body; the server enforces
+// required_fields and required_any_of.
+type LiveCSMoneyBotListingsOptionsParams struct {
+	// Case-insensitive text narrowing the choice labels.
+	Contains string `json:"contains,omitempty"`
+	// A previous page's next_cursor. Sent alone; any other field is then omitted.
+	Cursor string `json:"cursor,omitempty"`
+	// Request field path whose choices to list, such as filters.weapon.
+	Field string `json:"field,omitempty"`
+	// Readable predicates; see the operation's request_schema.
+	Filters map[string]any `json:"filters,omitempty"`
+	// Full readable item name. Where the operation accepts it (CSFloat listings),
+	// also a list of 1-50 readable selections.
+	MarketHashName string `json:"market_hash_name,omitempty"`
+	// Advanced native controls; see the operation's request_schema.
+	MarketParameters map[string]any `json:"market_parameters,omitempty"`
+	// CS.MONEY's own word search, sent as its name parameter: case-insensitive,
+	// each word matches as a prefix, StatTrak and Souvenir rows included. Never an
+	// exact-name fallback; exclusive with market_hash_name.
+	Search string `json:"search,omitempty"`
+	// Choose a ranking field; direction defaults to that field's documented
+	// direction. Item and listing-type restrictions apply.
+	Sort *LiveSort `json:"sort,omitempty"`
+}
+
+// LiveCSMoneyBotListingsParams holds request parameters. Unset fields are left
+// out of the request.
+// Body for POST /v1/live/csmoney/bot_listings. Every field is optional here
+// because {cursor} alone is also a valid body; the server enforces
+// required_fields and required_any_of.
+type LiveCSMoneyBotListingsParams struct {
+	// A previous page's next_cursor. Sent alone; any other field is then omitted.
+	Cursor string `json:"cursor,omitempty"`
+	// Readable predicates; see the operation's request_schema.
+	Filters map[string]any `json:"filters,omitempty"`
+	// Full readable item name. Where the operation accepts it (CSFloat listings),
+	// also a list of 1-50 readable selections.
+	MarketHashName string `json:"market_hash_name,omitempty"`
+	// Advanced native controls; see the operation's request_schema.
+	MarketParameters map[string]any `json:"market_parameters,omitempty"`
+	// CS.MONEY's own word search, sent as its name parameter: case-insensitive,
+	// each word matches as a prefix, StatTrak and Souvenir rows included. Never an
+	// exact-name fallback; exclusive with market_hash_name.
+	Search string `json:"search,omitempty"`
+	// Choose a ranking field; direction defaults to that field's documented
+	// direction. Item and listing-type restrictions apply.
+	Sort *LiveSort `json:"sort,omitempty"`
+}
+
+// LiveCSMoneyBotOverstockOptionsParams holds request parameters. Unset fields
+// are left out of the request.
+// Body for POST /v1/live/csmoney/bot_overstock/options. Every field is
+// optional here because {cursor} alone is also a valid body; the server
+// enforces required_fields and required_any_of.
+type LiveCSMoneyBotOverstockOptionsParams struct {
+	// Case-insensitive text narrowing the choice labels.
+	Contains string `json:"contains,omitempty"`
+	// A previous page's next_cursor. Sent alone; any other field is then omitted.
+	Cursor string `json:"cursor,omitempty"`
+	// Request field path whose choices to list, such as filters.weapon.
+	Field string `json:"field,omitempty"`
+	// Full readable item name. Where the operation accepts it (CSFloat listings),
+	// also a list of 1-50 readable selections.
+	MarketHashName string `json:"market_hash_name,omitempty"`
+}
+
+// LiveCSMoneyBotOverstockParams holds request parameters. Unset fields are
+// left out of the request.
+// Body for POST /v1/live/csmoney/bot_overstock. Every field is optional here
+// because {cursor} alone is also a valid body; the server enforces
+// required_fields and required_any_of.
+type LiveCSMoneyBotOverstockParams struct {
+	// A previous page's next_cursor. Sent alone; any other field is then omitted.
+	Cursor string `json:"cursor,omitempty"`
+	// Full readable item name. Where the operation accepts it (CSFloat listings),
+	// also a list of 1-50 readable selections.
+	MarketHashName string `json:"market_hash_name,omitempty"`
+}
+
+// LiveCSMoneyListingDetailOptionsParams holds request parameters. Unset fields
+// are left out of the request.
+// Body for POST /v1/live/csmoney/listing_detail/options. Every field is
+// optional here because {cursor} alone is also a valid body; the server
+// enforces required_fields and required_any_of.
+type LiveCSMoneyListingDetailOptionsParams struct {
+	// Case-insensitive text narrowing the choice labels.
+	Contains string `json:"contains,omitempty"`
+	// A previous page's next_cursor. Sent alone; any other field is then omitted.
+	Cursor string `json:"cursor,omitempty"`
+	// Request field path whose choices to list, such as filters.weapon.
+	Field   string          `json:"field,omitempty"`
+	Listing *LiveListingRef `json:"listing,omitempty"`
+}
+
+// LiveCSMoneyListingDetailParams holds request parameters. Unset fields are
+// left out of the request.
+// Body for POST /v1/live/csmoney/listing_detail. Every field is optional here
+// because {cursor} alone is also a valid body; the server enforces
+// required_fields and required_any_of.
+type LiveCSMoneyListingDetailParams struct {
+	// A previous page's next_cursor. Sent alone; any other field is then omitted.
+	Cursor  string          `json:"cursor,omitempty"`
+	Listing *LiveListingRef `json:"listing,omitempty"`
+}
+
+// LiveCSMoneyListingsOptionsParams holds request parameters. Unset fields are
+// left out of the request.
+// Body for POST /v1/live/csmoney/listings/options. Every field is optional
+// here because {cursor} alone is also a valid body; the server enforces
+// required_fields and required_any_of.
+type LiveCSMoneyListingsOptionsParams struct {
+	// Case-insensitive text narrowing the choice labels.
+	Contains string `json:"contains,omitempty"`
+	// A previous page's next_cursor. Sent alone; any other field is then omitted.
+	Cursor string `json:"cursor,omitempty"`
+	// Request field path whose choices to list, such as filters.weapon.
+	Field string `json:"field,omitempty"`
+	// Readable predicates; see the operation's request_schema.
+	Filters map[string]any `json:"filters,omitempty"`
+	// Full readable item name. Where the operation accepts it (CSFloat listings),
+	// also a list of 1-50 readable selections.
+	MarketHashName string `json:"market_hash_name,omitempty"`
+	// Advanced native controls; see the operation's request_schema.
+	MarketParameters map[string]any `json:"market_parameters,omitempty"`
+	// CS.MONEY's own word search, sent as its name parameter: case-insensitive,
+	// each word matches as a prefix, StatTrak and Souvenir rows included. Never an
+	// exact-name fallback; exclusive with market_hash_name.
+	Search string `json:"search,omitempty"`
+	// Choose a ranking field; direction defaults to that field's documented
+	// direction. Item and listing-type restrictions apply.
+	Sort *LiveSort `json:"sort,omitempty"`
+}
+
+// LiveCSMoneyListingsParams holds request parameters. Unset fields are left
+// out of the request.
+// Body for POST /v1/live/csmoney/listings. Every field is optional here
+// because {cursor} alone is also a valid body; the server enforces
+// required_fields and required_any_of.
+type LiveCSMoneyListingsParams struct {
+	// A previous page's next_cursor. Sent alone; any other field is then omitted.
+	Cursor string `json:"cursor,omitempty"`
+	// Readable predicates; see the operation's request_schema.
+	Filters map[string]any `json:"filters,omitempty"`
+	// Full readable item name. Where the operation accepts it (CSFloat listings),
+	// also a list of 1-50 readable selections.
+	MarketHashName string `json:"market_hash_name,omitempty"`
+	// Advanced native controls; see the operation's request_schema.
+	MarketParameters map[string]any `json:"market_parameters,omitempty"`
+	// CS.MONEY's own word search, sent as its name parameter: case-insensitive,
+	// each word matches as a prefix, StatTrak and Souvenir rows included. Never an
+	// exact-name fallback; exclusive with market_hash_name.
+	Search string `json:"search,omitempty"`
+	// Choose a ranking field; direction defaults to that field's documented
+	// direction. Item and listing-type restrictions apply.
+	Sort *LiveSort `json:"sort,omitempty"`
+}
+
 // LiveCapabilitiesParams holds request parameters. Unset fields are left out
 // of the request.
-// Optional filters; each takes one value.
+// Query parameters for Get the JSON schemas of every live operation.
 type LiveCapabilitiesParams struct {
-	Market    LiveMarket    `json:"market,omitempty"`
+	// Return one marketplace only: `youpin`, `csfloat`, `steam`, or `csmoney`.
+	Market LiveMarket `json:"market,omitempty"`
+	// Return one operation only, such as `listings`.
 	Operation LiveOperation `json:"operation,omitempty"`
 }
 
@@ -3480,6 +3900,164 @@ func (v *LiveFollowQuery) walkExtra(s *extraScanner) (bool, error) {
 	})
 }
 
+// LiveInspectLinksData is a response object.
+// Structured data for youpin/inspect_links.
+type LiveInspectLinksData struct {
+	Listings []LiveInspectedListing `json:"listings"`
+	Warnings []LiveWarning          `json:"warnings"`
+
+	// Extra holds the fields of this object the SDK does not model, as sent.
+	Extra map[string]json.RawMessage `json:"-"`
+}
+
+// MarshalJSON writes v with its Extra fields.
+func (v LiveInspectLinksData) MarshalJSON() ([]byte, error) {
+	type plain LiveInspectLinksData
+	return marshalWithExtra(plain(v), v.Extra)
+}
+
+func (v *LiveInspectLinksData) walkExtra(s *extraScanner) (bool, error) {
+	return s.object(func(key []byte) (bool, error) {
+		switch string(key) {
+		case "listings":
+			return walkSlice(s, v.Listings)
+		case "warnings":
+			return walkSlice(s, v.Warnings)
+		}
+		return s.capture(&v.Extra, key)
+	})
+}
+
+// LiveInspectLinksResponse is a response object.
+// Live data response with structured data (LiveInspectLinksData).
+//
+// Fields the SDK does not know are kept in Extra and written back by
+// MarshalJSON. Meta returns the HTTP response metadata.
+type LiveInspectLinksResponse struct {
+	respMeta
+
+	Market    string               `json:"market"`
+	Operation string               `json:"operation"`
+	Data      LiveInspectLinksData `json:"data"`
+	// null for operations that do not paginate.
+	Page         *Page  `json:"page"`
+	ResponseTime string `json:"response_time"`
+	// Notes about the request itself (for example unknown_item).
+	Warnings []LiveRequestWarning `json:"warnings,omitempty"`
+
+	// Extra holds the fields of this object the SDK does not model, as sent.
+	Extra map[string]json.RawMessage `json:"-"`
+}
+
+// MarshalJSON writes v with its Extra fields.
+func (v LiveInspectLinksResponse) MarshalJSON() ([]byte, error) {
+	type plain LiveInspectLinksResponse
+	return marshalWithExtra(plain(v), v.Extra)
+}
+
+// UnmarshalJSON decodes v and keeps unknown fields, at every depth, in Extra.
+func (v *LiveInspectLinksResponse) UnmarshalJSON(data []byte) error {
+	type plain LiveInspectLinksResponse
+	return unmarshalWithExtra(data, (*plain)(v), v)
+}
+
+func (v *LiveInspectLinksResponse) walkExtra(s *extraScanner) (bool, error) {
+	return s.object(func(key []byte) (bool, error) {
+		switch string(key) {
+		case "data":
+			return v.Data.walkExtra(s)
+		case "page":
+			if v.Page == nil {
+				return false, s.skip()
+			}
+			return v.Page.walkExtra(s)
+		case "warnings":
+			return walkSlice(s, v.Warnings)
+		case "market", "operation", "response_time":
+			return false, s.skip()
+		}
+		return s.capture(&v.Extra, key)
+	})
+}
+
+// LiveInspectedItem is a response object.
+type LiveInspectedItem struct {
+	AssetID *string `json:"asset_id"`
+	// null when not reported; [] when confirmed absent
+	Charms []LivePlacedCharm `json:"charms"`
+	Float  *float64          `json:"float"`
+	// Opens the item in CS2
+	InspectLink *string `json:"inspect_link"`
+	// English Steam name without a variant suffix
+	MarketHashName *string `json:"market_hash_name"`
+	NameTag        *string `json:"name_tag"`
+	PaintIndex     *int64  `json:"paint_index"`
+	PaintSeed      *int64  `json:"paint_seed"`
+	// null when not reported; [] when confirmed absent
+	Patches []LivePatch `json:"patches"`
+	// null when not reported; [] when confirmed absent
+	Stickers []LivePlacedSticker `json:"stickers"`
+	// Phase, gem or tier, such as Phase 2 or Ruby
+	Variant *string `json:"variant"`
+
+	// Extra holds the fields of this object the SDK does not model, as sent.
+	Extra map[string]json.RawMessage `json:"-"`
+}
+
+// MarshalJSON writes v with its Extra fields.
+func (v LiveInspectedItem) MarshalJSON() ([]byte, error) {
+	type plain LiveInspectedItem
+	return marshalWithExtra(plain(v), v.Extra)
+}
+
+func (v *LiveInspectedItem) walkExtra(s *extraScanner) (bool, error) {
+	return s.object(func(key []byte) (bool, error) {
+		switch string(key) {
+		case "charms":
+			return walkSlice(s, v.Charms)
+		case "patches":
+			return walkSlice(s, v.Patches)
+		case "stickers":
+			return walkSlice(s, v.Stickers)
+		case "asset_id", "float", "inspect_link", "market_hash_name", "name_tag", "paint_index", "paint_seed", "variant":
+			return false, s.skip()
+		}
+		return s.capture(&v.Extra, key)
+	})
+}
+
+// LiveInspectedListing is a response object.
+type LiveInspectedListing struct {
+	// The requested listing ID
+	ID string `json:"id"`
+	// null when the listing has ended or has no inspect data
+	Item *LiveInspectedItem `json:"item"`
+
+	// Extra holds the fields of this object the SDK does not model, as sent.
+	Extra map[string]json.RawMessage `json:"-"`
+}
+
+// MarshalJSON writes v with its Extra fields.
+func (v LiveInspectedListing) MarshalJSON() ([]byte, error) {
+	type plain LiveInspectedListing
+	return marshalWithExtra(plain(v), v.Extra)
+}
+
+func (v *LiveInspectedListing) walkExtra(s *extraScanner) (bool, error) {
+	return s.object(func(key []byte) (bool, error) {
+		switch string(key) {
+		case "item":
+			if v.Item == nil {
+				return false, s.skip()
+			}
+			return v.Item.walkExtra(s)
+		case "id":
+			return false, s.skip()
+		}
+		return s.capture(&v.Extra, key)
+	})
+}
+
 // LiveItem is a response object.
 type LiveItem struct {
 	AssetID *string `json:"asset_id"`
@@ -3545,6 +4123,7 @@ type LiveListing struct {
 	SellerID *string `json:"seller_id"`
 	// Ready-to-send store request: POST body to path; null when unavailable
 	StoreQuery *LiveFollowQuery `json:"store_query"`
+	Trade      *LiveTrade       `json:"trade,omitempty"`
 
 	// Extra holds the fields of this object the SDK does not model, as sent.
 	Extra map[string]json.RawMessage `json:"-"`
@@ -3586,6 +4165,11 @@ func (v *LiveListing) walkExtra(s *extraScanner) (bool, error) {
 				return false, s.skip()
 			}
 			return v.StoreQuery.walkExtra(s)
+		case "trade":
+			if v.Trade == nil {
+				return false, s.skip()
+			}
+			return v.Trade.walkExtra(s)
 		case "created_at", "currency", "id", "listing_type", "price", "seller_id":
 			return false, s.skip()
 		}
@@ -3595,7 +4179,7 @@ func (v *LiveListing) walkExtra(s *extraScanner) (bool, error) {
 
 // LiveListingDetailData is a response object.
 // Structured data (raw_response:false) for csfloat/listing_detail,
-// youpin/listing_detail.
+// csmoney/bot_listing_detail, csmoney/listing_detail, youpin/listing_detail.
 type LiveListingDetailData struct {
 	Listing  LiveListing   `json:"listing"`
 	Warnings []LiveWarning `json:"warnings"`
@@ -3707,7 +4291,8 @@ type LiveListingRef struct {
 
 // LiveListingsData is a response object.
 // Structured data (raw_response:false) for csfloat/listings, csfloat/store,
-// steam/listings, youpin/listings, youpin/store.
+// csmoney/bot_listings, csmoney/listings, steam/listings, youpin/listings,
+// youpin/store.
 type LiveListingsData struct {
 	Listings []LiveListing `json:"listings"`
 	Warnings []LiveWarning `json:"warnings"`
@@ -4036,6 +4621,121 @@ func (v *LiveOptionsResponse) walkExtra(s *extraScanner) (bool, error) {
 	})
 }
 
+// LiveOverstock is a response object.
+type LiveOverstock struct {
+	HighDemand *bool `json:"high_demand"`
+	// Whether the item is on the limited list
+	Limited *bool `json:"limited"`
+	// The requested item without a variant suffix
+	MarketHashName *string `json:"market_hash_name"`
+	// How many more the bots take; 0 or below means none
+	OverstockDifference *int64 `json:"overstock_difference"`
+	// Whether the marketplace's bots take the item in trade now; null when the
+	// code is unknown
+	Status *LiveOverstockStatus `json:"status"`
+	// The requested phase, such as Phase 2
+	Variant *string `json:"variant"`
+
+	// Extra holds the fields of this object the SDK does not model, as sent.
+	Extra map[string]json.RawMessage `json:"-"`
+}
+
+// MarshalJSON writes v with its Extra fields.
+func (v LiveOverstock) MarshalJSON() ([]byte, error) {
+	type plain LiveOverstock
+	return marshalWithExtra(plain(v), v.Extra)
+}
+
+func (v *LiveOverstock) walkExtra(s *extraScanner) (bool, error) {
+	return s.object(func(key []byte) (bool, error) {
+		switch string(key) {
+		case "high_demand", "limited", "market_hash_name", "overstock_difference", "status", "variant":
+			return false, s.skip()
+		}
+		return s.capture(&v.Extra, key)
+	})
+}
+
+// LiveOverstockData is a response object.
+// Structured data (raw_response:false) for csmoney/bot_overstock.
+type LiveOverstockData struct {
+	Overstock LiveOverstock `json:"overstock"`
+	Warnings  []LiveWarning `json:"warnings"`
+
+	// Extra holds the fields of this object the SDK does not model, as sent.
+	Extra map[string]json.RawMessage `json:"-"`
+}
+
+// MarshalJSON writes v with its Extra fields.
+func (v LiveOverstockData) MarshalJSON() ([]byte, error) {
+	type plain LiveOverstockData
+	return marshalWithExtra(plain(v), v.Extra)
+}
+
+func (v *LiveOverstockData) walkExtra(s *extraScanner) (bool, error) {
+	return s.object(func(key []byte) (bool, error) {
+		switch string(key) {
+		case "overstock":
+			return v.Overstock.walkExtra(s)
+		case "warnings":
+			return walkSlice(s, v.Warnings)
+		}
+		return s.capture(&v.Extra, key)
+	})
+}
+
+// LiveOverstockResponse is a response object.
+// Live data response with structured data (LiveOverstockData).
+//
+// Fields the SDK does not know are kept in Extra and written back by
+// MarshalJSON. Meta returns the HTTP response metadata.
+type LiveOverstockResponse struct {
+	respMeta
+
+	Market    string            `json:"market"`
+	Operation string            `json:"operation"`
+	Data      LiveOverstockData `json:"data"`
+	// null for operations that do not paginate.
+	Page         *Page  `json:"page"`
+	ResponseTime string `json:"response_time"`
+	// Notes about the request itself (for example unknown_item).
+	Warnings []LiveRequestWarning `json:"warnings,omitempty"`
+
+	// Extra holds the fields of this object the SDK does not model, as sent.
+	Extra map[string]json.RawMessage `json:"-"`
+}
+
+// MarshalJSON writes v with its Extra fields.
+func (v LiveOverstockResponse) MarshalJSON() ([]byte, error) {
+	type plain LiveOverstockResponse
+	return marshalWithExtra(plain(v), v.Extra)
+}
+
+// UnmarshalJSON decodes v and keeps unknown fields, at every depth, in Extra.
+func (v *LiveOverstockResponse) UnmarshalJSON(data []byte) error {
+	type plain LiveOverstockResponse
+	return unmarshalWithExtra(data, (*plain)(v), v)
+}
+
+func (v *LiveOverstockResponse) walkExtra(s *extraScanner) (bool, error) {
+	return s.object(func(key []byte) (bool, error) {
+		switch string(key) {
+		case "data":
+			return v.Data.walkExtra(s)
+		case "page":
+			if v.Page == nil {
+				return false, s.skip()
+			}
+			return v.Page.walkExtra(s)
+		case "warnings":
+			return walkSlice(s, v.Warnings)
+		case "market", "operation", "response_time":
+			return false, s.skip()
+		}
+		return s.capture(&v.Extra, key)
+	})
+}
+
 // LivePatch is a response object.
 type LivePatch struct {
 	// Readable name, as accepted by filters
@@ -4056,6 +4756,73 @@ func (v *LivePatch) walkExtra(s *extraScanner) (bool, error) {
 	return s.object(func(key []byte) (bool, error) {
 		switch string(key) {
 		case "name", "slot":
+			return false, s.skip()
+		}
+		return s.capture(&v.Extra, key)
+	})
+}
+
+// LivePlacedCharm is a response object.
+type LivePlacedCharm struct {
+	// Readable name, as accepted by filters
+	Name *string `json:"name"`
+	// Position on the weapon
+	OffsetX *float64 `json:"offset_x"`
+	// Position on the weapon
+	OffsetY *float64 `json:"offset_y"`
+	// Position on the weapon
+	OffsetZ *float64 `json:"offset_z"`
+	Pattern *int64   `json:"pattern"`
+	Slot    *int64   `json:"slot"`
+
+	// Extra holds the fields of this object the SDK does not model, as sent.
+	Extra map[string]json.RawMessage `json:"-"`
+}
+
+// MarshalJSON writes v with its Extra fields.
+func (v LivePlacedCharm) MarshalJSON() ([]byte, error) {
+	type plain LivePlacedCharm
+	return marshalWithExtra(plain(v), v.Extra)
+}
+
+func (v *LivePlacedCharm) walkExtra(s *extraScanner) (bool, error) {
+	return s.object(func(key []byte) (bool, error) {
+		switch string(key) {
+		case "name", "offset_x", "offset_y", "offset_z", "pattern", "slot":
+			return false, s.skip()
+		}
+		return s.capture(&v.Extra, key)
+	})
+}
+
+// LivePlacedSticker is a response object.
+type LivePlacedSticker struct {
+	// Readable name, as accepted by filters
+	Name *string `json:"name"`
+	// Horizontal offset from the slot's default position
+	OffsetX *float64 `json:"offset_x"`
+	// Vertical offset from the slot's default position
+	OffsetY *float64 `json:"offset_y"`
+	// Degrees
+	Rotation *float64 `json:"rotation"`
+	Slot     *int64   `json:"slot"`
+	// Scrape amount 0-1 where reported
+	Wear *float64 `json:"wear"`
+
+	// Extra holds the fields of this object the SDK does not model, as sent.
+	Extra map[string]json.RawMessage `json:"-"`
+}
+
+// MarshalJSON writes v with its Extra fields.
+func (v LivePlacedSticker) MarshalJSON() ([]byte, error) {
+	type plain LivePlacedSticker
+	return marshalWithExtra(plain(v), v.Extra)
+}
+
+func (v *LivePlacedSticker) walkExtra(s *extraScanner) (bool, error) {
+	return s.object(func(key []byte) (bool, error) {
+		switch string(key) {
+		case "name", "offset_x", "offset_y", "rotation", "slot", "wear":
 			return false, s.skip()
 		}
 		return s.capture(&v.Extra, key)
@@ -4182,7 +4949,7 @@ func (v *LiveRanking) walkExtra(s *extraScanner) (bool, error) {
 }
 
 // LiveRawResponse is a response object.
-// A live data response. data is the marketplace payload, unmodified.
+// A live data response. data contains the marketplace payload.
 //
 // Fields the SDK does not know are kept in Extra and written back by
 // MarshalJSON. Meta returns the HTTP response metadata.
@@ -4635,6 +5402,39 @@ func (v *LiveSticker) walkExtra(s *extraScanner) (bool, error) {
 	})
 }
 
+// LiveTrade is a response object.
+type LiveTrade struct {
+	// The bot's base trade price before its markup
+	BasePrice *float64 `json:"base_price"`
+	// SteamID64 of the bot holding the item
+	BotSteamID *string `json:"bot_steam_id"`
+	// When the trade lock ends; null when not locked
+	LockExpiresAt *string `json:"lock_expires_at"`
+	// The markup the marketplace adds to the base price
+	Markup *float64 `json:"markup"`
+	// Premiums for float, stickers, charms or pattern; null when none
+	Overpay *float64 `json:"overpay"`
+
+	// Extra holds the fields of this object the SDK does not model, as sent.
+	Extra map[string]json.RawMessage `json:"-"`
+}
+
+// MarshalJSON writes v with its Extra fields.
+func (v LiveTrade) MarshalJSON() ([]byte, error) {
+	type plain LiveTrade
+	return marshalWithExtra(plain(v), v.Extra)
+}
+
+func (v *LiveTrade) walkExtra(s *extraScanner) (bool, error) {
+	return s.object(func(key []byte) (bool, error) {
+		switch string(key) {
+		case "base_price", "bot_steam_id", "lock_expires_at", "markup", "overpay":
+			return false, s.skip()
+		}
+		return s.capture(&v.Extra, key)
+	})
+}
+
 // LiveWarning is a response object.
 type LiveWarning struct {
 	Code  LiveWarningCode `json:"code"`
@@ -4754,6 +5554,34 @@ type LiveYoupinFloatRankParams struct {
 	// Choose a ranking field; direction defaults to that field's documented
 	// direction. Item and listing-type restrictions apply.
 	Sort *LiveSort `json:"sort,omitempty"`
+}
+
+// LiveYoupinInspectLinksOptionsParams holds request parameters. Unset fields
+// are left out of the request.
+// Body for POST /v1/live/youpin/inspect_links/options. Every field is optional
+// here because {cursor} alone is also a valid body; the server enforces
+// required_fields and required_any_of.
+type LiveYoupinInspectLinksOptionsParams struct {
+	// Case-insensitive text narrowing the choice labels.
+	Contains string `json:"contains,omitempty"`
+	// A previous page's next_cursor. Sent alone; any other field is then omitted.
+	Cursor string `json:"cursor,omitempty"`
+	// Request field path whose choices to list, such as filters.weapon.
+	Field string `json:"field,omitempty"`
+	// 1 to 100 Youpin listing IDs, each a listings row's id.
+	ListingIDs []string `json:"listing_ids,omitempty"`
+}
+
+// LiveYoupinInspectLinksParams holds request parameters. Unset fields are left
+// out of the request.
+// Body for POST /v1/live/youpin/inspect_links. Every field is optional here
+// because {cursor} alone is also a valid body; the server enforces
+// required_fields and required_any_of.
+type LiveYoupinInspectLinksParams struct {
+	// A previous page's next_cursor. Sent alone; any other field is then omitted.
+	Cursor string `json:"cursor,omitempty"`
+	// 1 to 100 Youpin listing IDs, each a listings row's id.
+	ListingIDs []string `json:"listing_ids,omitempty"`
 }
 
 // LiveYoupinListingDetailOptionsParams holds request parameters. Unset fields
@@ -5058,18 +5886,23 @@ func (p MarketLatestParams) query() url.Values {
 }
 
 // Page is a response object.
-// Continuation state of a paginated response. Send next_cursor alone as
-// {cursor} to the same path.
+// Paging for live and individual-sales responses.
 type Page struct {
-	// Rows per page; fixed by the server.
+	// Rows in a full page, fixed for each operation. A page can hold fewer.
 	PageSize *int64 `json:"page_size"`
-	HasNext  bool   `json:"has_next"`
-	// Opaque continuation; null on the last page.
+	// `true` when another page exists.
+	HasNext bool `json:"has_next"`
+	// The cursor for the next page. Send it as `cursor`, alone, to the same path.
+	// `null` on the last page.
 	NextCursor *string `json:"next_cursor"`
-	// Fixed expiry of the whole cursor chain; null on the last page.
+	// When `next_cursor` stops working, the same on every page. After that, send
+	// the original request again.
 	CursorExpiresAt *string `json:"cursor_expires_at"`
-	TotalCount      *int64  `json:"total_count"`
-	TotalExact      *bool   `json:"total_exact"`
+	// The total number of results, when the marketplace reports one.
+	TotalCount *int64 `json:"total_count"`
+	// `true` when `total_count` is exact. When it's `false`, follow `has_next`
+	// instead of `total_count`.
+	TotalExact *bool `json:"total_exact"`
 
 	// Extra holds the fields of this object the SDK does not model, as sent.
 	Extra map[string]json.RawMessage `json:"-"`
@@ -5096,7 +5929,8 @@ func (v *Page) walkExtra(s *extraScanner) (bool, error) {
 type PricesHistoryParams struct {
 	// List of `market_hash_name` values (max 100).
 	Items []string `json:"items,omitempty"`
-	// Start date/time as YYYY-MM-DD or RFC3339, inclusive.
+	// Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request
+	// covers the interval's maximum range back from `end`, or all history on `1d`.
 	Start string `json:"start,omitempty"`
 	// End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now.
 	End string `json:"end,omitempty"`
@@ -5110,10 +5944,14 @@ type PricesHistoryParams struct {
 }
 
 // SaleCharm is a response object.
+// An attached charm.
 type SaleCharm struct {
-	Name    *string `json:"name"`
-	Slot    *int64  `json:"slot"`
-	Pattern *int64  `json:"pattern"`
+	// The charm's name.
+	Name *string `json:"name"`
+	// The slot it occupies. `null` when the marketplace doesn't report it.
+	Slot *int64 `json:"slot"`
+	// The charm's pattern.
+	Pattern *int64 `json:"pattern"`
 
 	// Extra holds the fields of this object the SDK does not model, as sent.
 	Extra map[string]json.RawMessage `json:"-"`
@@ -5136,17 +5974,25 @@ func (v *SaleCharm) walkExtra(s *extraScanner) (bool, error) {
 }
 
 // SaleItem is a response object.
+// The item in a sale. A value the marketplace didn't report is `null`.
 type SaleItem struct {
-	AssetID    *string  `json:"asset_id"`
-	Float      *float64 `json:"float"`
-	PaintSeed  *int64   `json:"paint_seed"`
-	PaintIndex *int64   `json:"paint_index"`
-	Variant    *string  `json:"variant"`
-	// null when not reported; [] when none.
+	// The item's Steam asset ID.
+	AssetID *string `json:"asset_id"`
+	// The item's float.
+	Float *float64 `json:"float"`
+	// The paint seed, which identifies the pattern.
+	PaintSeed *int64 `json:"paint_seed"`
+	// The paint index, which identifies the finish.
+	PaintIndex *int64 `json:"paint_index"`
+	// The variant that sold, such as `Phase 2`.
+	Variant *string `json:"variant"`
+	// Applied stickers, or `null` when the item has none.
 	Stickers []SaleSticker `json:"stickers"`
-	// null when not reported; [] when none.
+	// Attached charms. `[]` when the item has none, and `null` when the
+	// marketplace didn't say.
 	Charms []SaleCharm `json:"charms"`
-	// null when not reported; [] when none.
+	// Applied patches. `[]` when the item has none, and `null` when the
+	// marketplace didn't say.
 	Patches []SalePatch `json:"patches"`
 
 	// Extra holds the fields of this object the SDK does not model, as sent.
@@ -5176,9 +6022,12 @@ func (v *SaleItem) walkExtra(s *extraScanner) (bool, error) {
 }
 
 // SalePatch is a response object.
+// An applied patch.
 type SalePatch struct {
+	// The patch's name.
 	Name *string `json:"name"`
-	Slot *int64  `json:"slot"`
+	// The slot it occupies. `null` when the marketplace doesn't report it.
+	Slot *int64 `json:"slot"`
 
 	// Extra holds the fields of this object the SDK does not model, as sent.
 	Extra map[string]json.RawMessage `json:"-"`
@@ -5201,12 +6050,22 @@ func (v *SalePatch) walkExtra(s *extraScanner) (bool, error) {
 }
 
 // SaleSticker is a response object.
+// An applied sticker on a sold item.
 type SaleSticker struct {
-	Name     *string  `json:"name"`
-	Slot     *int64   `json:"slot"`
-	Wear     *float64 `json:"wear"`
-	OffsetX  *float64 `json:"offset_x,omitempty"`
-	OffsetY  *float64 `json:"offset_y,omitempty"`
+	// The sticker's name, as the marketplace labels it.
+	Name *string `json:"name"`
+	// The slot the sticker is applied to. Slots can repeat.
+	Slot *int64 `json:"slot"`
+	// The sticker's wear, from 0 to 1. CSFloat reports no wear for an unscraped
+	// sticker, so `wear` is `null` for it and never `0`.
+	Wear *float64 `json:"wear"`
+	// The sticker's horizontal placement. Present only when CSFloat reports a
+	// placement.
+	OffsetX *float64 `json:"offset_x,omitempty"`
+	// The sticker's vertical placement. Present only when CSFloat reports a
+	// placement.
+	OffsetY *float64 `json:"offset_y,omitempty"`
+	// The sticker's rotation. Present only when CSFloat reports a placement.
 	Rotation *float64 `json:"rotation,omitempty"`
 
 	// Extra holds the fields of this object the SDK does not model, as sent.
@@ -5231,17 +6090,20 @@ func (v *SaleSticker) walkExtra(s *extraScanner) (bool, error) {
 
 // SalesParams holds request parameters. Unset fields are left out of the
 // request.
-// First page: market_hash_name with optional start, end, currency. Later
-// pages: cursor alone.
+// Request body for `POST /v1/sales/csfloat`.
 type SalesParams struct {
-	// Required on a first request.
+	// One item's full `market_hash_name`, required on the first request. A variant
+	// name, such as one ending in ` | Phase 2`, returns only that variant's sales.
 	MarketHashName string `json:"market_hash_name,omitempty"`
-	// UTC date or RFC 3339 timestamp; inclusive.
+	// Start of the window, inclusive, as a UTC date such as `2026-11-01` or an RFC
+	// 3339 timestamp. Without it, the window starts 7 days before `end`.
 	Start string `json:"start,omitempty"`
-	// UTC date or RFC 3339 timestamp; exclusive.
-	End      string   `json:"end,omitempty"`
+	// End of the window, exclusive, in the same forms as `start`. It can't be in
+	// the future. Without it, the window ends now.
+	End string `json:"end,omitempty"`
+	// The currency for `price`. Without it, `price` is.
 	Currency Currency `json:"currency,omitempty"`
-	// A previous page's next_cursor; send alone.
+	// The `page.next_cursor` from the previous page, sent as the only field.
 	Cursor string `json:"cursor,omitempty"`
 }
 
@@ -5844,13 +6706,169 @@ func (v *SourceOHLC) walkExtra(s *extraScanner) (bool, error) {
 	})
 }
 
+// SteamFXHistoryParams holds request parameters. Unset fields are left out of
+// the request.
+type SteamFXHistoryParams struct {
+	// Start date/time as YYYY-MM-DD or RFC3339. The response begins with the rates
+	// in effect at that time. Without it, the request covers all history.
+	Start string `json:"start,omitempty"`
+	// End date/time as YYYY-MM-DD or RFC3339, inclusive. Defaults to now.
+	End string `json:"end,omitempty"`
+}
+
+// SteamFXHistoryResponse is a response object.
+// Response shape for `POST /v1/fx/steam/history`. `data` is empty when the
+// range ends before history starts.
+//
+// Fields the SDK does not know are kept in Extra and written back by
+// MarshalJSON. Meta returns the HTTP response metadata.
+type SteamFXHistoryResponse struct {
+	respMeta
+
+	// When the response was generated.
+	ResponseTime string `json:"response_time"`
+	// Base currency (always `USD`).
+	Base string `json:"base"`
+	// Start of the queried range.
+	Start string `json:"start"`
+	// End of the queried range.
+	End string `json:"end"`
+	// Number of sets of rates in `data`.
+	Count int64 `json:"count"`
+	// Each set of rates Steam used in the range, oldest first.
+	Data []SteamFXRates `json:"data"`
+
+	// Extra holds the fields of this object the SDK does not model, as sent.
+	Extra map[string]json.RawMessage `json:"-"`
+}
+
+// MarshalJSON writes v with its Extra fields.
+func (v SteamFXHistoryResponse) MarshalJSON() ([]byte, error) {
+	type plain SteamFXHistoryResponse
+	return marshalWithExtra(plain(v), v.Extra)
+}
+
+// UnmarshalJSON decodes v and keeps unknown fields, at every depth, in Extra.
+func (v *SteamFXHistoryResponse) UnmarshalJSON(data []byte) error {
+	type plain SteamFXHistoryResponse
+	return unmarshalWithExtra(data, (*plain)(v), v)
+}
+
+func (v *SteamFXHistoryResponse) walkExtra(s *extraScanner) (bool, error) {
+	return s.object(func(key []byte) (bool, error) {
+		switch string(key) {
+		case "data":
+			return walkSlice(s, v.Data)
+		case "response_time", "base", "start", "end", "count":
+			return false, s.skip()
+		}
+		return s.capture(&v.Extra, key)
+	})
+}
+
+// SteamFXRates is a response object.
+// One set of Steam exchange rates. Each set applies from its `updated_at`
+// until the next set's `updated_at`.
+type SteamFXRates struct {
+	// When cs2.sh first saw Steam use these rates.
+	UpdatedAt string `json:"updated_at"`
+	// When cs2.sh last confirmed that Steam still used them.
+	CollectedAt string `json:"collected_at"`
+	// Units of each currency per 1 USD, keyed by currency code.
+	Rates map[string]float64 `json:"rates"`
+	// The lowest rate Steam can be using for each currency, keyed by currency
+	// code.
+	RatesLow map[string]float64 `json:"rates_low"`
+	// The highest rate Steam can be using for each currency, keyed by currency
+	// code.
+	RatesHigh map[string]float64 `json:"rates_high"`
+	// The currencies whose `rates` value is Steam's exact rate. For any other
+	// currency, `rates` is an estimate between `rates_low` and `rates_high`.
+	Exact []string `json:"exact"`
+
+	// Extra holds the fields of this object the SDK does not model, as sent.
+	Extra map[string]json.RawMessage `json:"-"`
+}
+
+// MarshalJSON writes v with its Extra fields.
+func (v SteamFXRates) MarshalJSON() ([]byte, error) {
+	type plain SteamFXRates
+	return marshalWithExtra(plain(v), v.Extra)
+}
+
+func (v *SteamFXRates) walkExtra(s *extraScanner) (bool, error) {
+	return s.object(func(key []byte) (bool, error) {
+		switch string(key) {
+		case "updated_at", "collected_at", "rates", "rates_low", "rates_high", "exact":
+			return false, s.skip()
+		}
+		return s.capture(&v.Extra, key)
+	})
+}
+
+// SteamFXResponse is a response object.
+// Steam's current exchange rates. Returned by `GET /v1/fx/steam`.
+//
+// Fields the SDK does not know are kept in Extra and written back by
+// MarshalJSON. Meta returns the HTTP response metadata.
+type SteamFXResponse struct {
+	respMeta
+
+	// Base currency (always `USD`).
+	Base string `json:"base"`
+	// When cs2.sh first saw Steam use these rates.
+	UpdatedAt string `json:"updated_at"`
+	// When cs2.sh last confirmed that Steam still uses them.
+	CollectedAt string `json:"collected_at"`
+	// `false` when the rates were last confirmed more than 45 minutes ago. The
+	// endpoint keeps returning them for up to 24 hours.
+	Fresh bool `json:"fresh"`
+	// Units of each currency per 1 USD, keyed by currency code.
+	Rates map[string]float64 `json:"rates"`
+	// The lowest rate Steam can be using for each currency, keyed by currency
+	// code.
+	RatesLow map[string]float64 `json:"rates_low"`
+	// The highest rate Steam can be using for each currency, keyed by currency
+	// code.
+	RatesHigh map[string]float64 `json:"rates_high"`
+	// The currencies whose `rates` value is Steam's exact rate. For any other
+	// currency, `rates` is an estimate between `rates_low` and `rates_high`.
+	Exact []string `json:"exact"`
+
+	// Extra holds the fields of this object the SDK does not model, as sent.
+	Extra map[string]json.RawMessage `json:"-"`
+}
+
+// MarshalJSON writes v with its Extra fields.
+func (v SteamFXResponse) MarshalJSON() ([]byte, error) {
+	type plain SteamFXResponse
+	return marshalWithExtra(plain(v), v.Extra)
+}
+
+// UnmarshalJSON decodes v and keeps unknown fields, at every depth, in Extra.
+func (v *SteamFXResponse) UnmarshalJSON(data []byte) error {
+	type plain SteamFXResponse
+	return unmarshalWithExtra(data, (*plain)(v), v)
+}
+
+func (v *SteamFXResponse) walkExtra(s *extraScanner) (bool, error) {
+	return s.object(func(key []byte) (bool, error) {
+		switch string(key) {
+		case "base", "updated_at", "collected_at", "fresh", "rates", "rates_low", "rates_high", "exact":
+			return false, s.skip()
+		}
+		return s.capture(&v.Extra, key)
+	})
+}
+
 // SteamHistoryParams holds request parameters. Unset fields are left out of
 // the request.
 type SteamHistoryParams struct {
 	// List of regular `market_hash_name` values (max 100). Variants are not
 	// supported.
 	Items []string `json:"items,omitempty"`
-	// Start date/time as YYYY-MM-DD or RFC3339, inclusive.
+	// Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request
+	// covers the interval's maximum range back from `end`, or all history on `1d`.
 	Start string `json:"start,omitempty"`
 	// End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now.
 	End string `json:"end,omitempty"`
@@ -6095,7 +7113,7 @@ func (v *SteamOrderbookItem) walkExtra(s *extraScanner) (bool, error) {
 type SteamOrderbookLatestResponse struct {
 	respMeta
 
-	// When this snapshot response was generated.
+	// When cs2.sh built the snapshot the response comes from.
 	ResponseTime string `json:"response_time"`
 	// Currency code for every price in the response. Matches the requested
 	// `currency`; defaults to `USD`.
@@ -6205,7 +7223,8 @@ func (v *SteamSourcePrice) walkExtra(s *extraScanner) (bool, error) {
 // Variant is a response object.
 // A variant of an item (Doppler or Gamma Doppler phase or Case Hardened tier).
 // `youpin` includes `ask`, `bid`, and `bid_volume` on every Doppler and Gamma
-// Doppler phase, with `ask_volume` on most items.
+// Doppler phase, with `ask_volume` on most items. Case Hardened tiers have no
+// `steam`, `csmoney`, `csmoney_trade`, or `lisskins` price.
 type Variant struct {
 	// The base item's `market_hash_name`. The full variant name is `name`.
 	MarketHashName string `json:"market_hash_name"`
@@ -6215,13 +7234,16 @@ type Variant struct {
 	// Human-readable variant label (e.g. `Phase 1`, `Ruby`, `Tier 1`, `Blue Gem`).
 	DisplayName string `json:"display_name"`
 	// Stable variant code. Switch on this in client code.
-	Version  VersionCode          `json:"version"`
-	Buff     *BuffSourcePrice     `json:"buff,omitempty"`
-	Youpin   *YoupinSourcePrice   `json:"youpin,omitempty"`
-	CSFloat  *CSFloatSourcePrice  `json:"csfloat,omitempty"`
-	Skinport *SkinportSourcePrice `json:"skinport,omitempty"`
-	C5game   *C5gameSourcePrice   `json:"c5game,omitempty"`
-	Steam    *SteamSourcePrice    `json:"steam,omitempty"`
+	Version      VersionCode              `json:"version"`
+	Buff         *BuffSourcePrice         `json:"buff,omitempty"`
+	Youpin       *YoupinSourcePrice       `json:"youpin,omitempty"`
+	CSFloat      *CSFloatSourcePrice      `json:"csfloat,omitempty"`
+	Skinport     *SkinportSourcePrice     `json:"skinport,omitempty"`
+	C5game       *C5gameSourcePrice       `json:"c5game,omitempty"`
+	Steam        *SteamSourcePrice        `json:"steam,omitempty"`
+	CSMoney      *CSMoneySourcePrice      `json:"csmoney,omitempty"`
+	CSMoneyTrade *CSMoneyTradeSourcePrice `json:"csmoney_trade,omitempty"`
+	LISSkins     *LISSkinsSourcePrice     `json:"lisskins,omitempty"`
 
 	// Extra holds the fields of this object the SDK does not model, as sent.
 	Extra map[string]json.RawMessage `json:"-"`
@@ -6266,6 +7288,21 @@ func (v *Variant) walkExtra(s *extraScanner) (bool, error) {
 				return false, s.skip()
 			}
 			return v.Steam.walkExtra(s)
+		case "csmoney":
+			if v.CSMoney == nil {
+				return false, s.skip()
+			}
+			return v.CSMoney.walkExtra(s)
+		case "csmoney_trade":
+			if v.CSMoneyTrade == nil {
+				return false, s.skip()
+			}
+			return v.CSMoneyTrade.walkExtra(s)
+		case "lisskins":
+			if v.LISSkins == nil {
+				return false, s.skip()
+			}
+			return v.LISSkins.walkExtra(s)
 		case "market_hash_name", "name", "display_name", "version":
 			return false, s.skip()
 		}

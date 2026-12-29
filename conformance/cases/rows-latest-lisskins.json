@@ -1,0 +1,48 @@
+{
+  "id": "rows-latest-lisskins",
+  "description": "Export LIS-SKINS asks and volumes on items and Doppler phases.",
+  "operation": "prices.latest",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "AK-47 | Redline (Field-Tested)",
+      "★ Bayonet | Doppler (Factory New)"
+    ],
+    "sources": [
+      "lisskins"
+    ]
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "latest-lisskins.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            "AK-47 | Redline (Field-Tested)",
+            "★ Bayonet | Doppler (Factory New)"
+          ],
+          "sources": [
+            "lisskins"
+          ]
+        }
+      }
+    ],
+    "sleeps": [],
+    "rows": {
+      "count": 3,
+      "lines": {
+        "1": "AK-47 | Redline (Field-Tested),,,,,USD,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,2026-12-28T12:00:00Z,2026-12-28T12:00:00Z,25.8,2754",
+        "2": "★ Bayonet | Doppler (Factory New),,,,,USD,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        "3": "★ Bayonet | Doppler (Factory New),Phase 2,★ Bayonet | Doppler (Factory New) | Phase 2,Phase 2,p2,USD,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,2026-12-28T12:00:00Z,2026-12-28T12:00:00Z,399.9,32"
+      }
+    }
+  },
+  "mode": "rows"
+}

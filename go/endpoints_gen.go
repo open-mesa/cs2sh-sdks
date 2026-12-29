@@ -42,66 +42,85 @@ var retryStatuses = map[int]bool{408: true, 429: true, 500: true, 502: true, 503
 
 // The operation table: one entry per IR operation.
 var (
-	opAccount                         = &operation{id: "account", method: "GET", path: "/v1/account", auth: true}
-	opArchiveBuff                     = &operation{id: "archive.buff", method: "POST", path: "/v1/archive/buff", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_archive", invalidCode: "invalid_format"}}
-	opArchiveCSFloat                  = &operation{id: "archive.csfloat", method: "POST", path: "/v1/archive/csfloat", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_archive", invalidCode: "invalid_format"}}
-	opArchiveHistory                  = &operation{id: "archive.history", method: "POST", path: "/v1/archive/history", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_archive", invalidCode: "invalid_format"}}
-	opArchiveSteam                    = &operation{id: "archive.steam", method: "POST", path: "/v1/archive/steam", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_archive", invalidCode: "invalid_format"}}
-	opArchiveYoupin                   = &operation{id: "archive.youpin", method: "POST", path: "/v1/archive/youpin", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_archive", invalidCode: "invalid_format"}}
-	opFX                              = &operation{id: "fx", method: "GET", path: "/v1/fx", auth: true}
-	opHealth                          = &operation{id: "health", method: "GET", path: "/health", auth: false}
-	opLiquidityItems                  = &operation{id: "liquidity.items", method: "GET", path: "/v1/liquidity/items", auth: true}
-	opLiveCapabilities                = &operation{id: "live.capabilities", method: "GET", path: "/v1/live/capabilities", auth: true}
-	opLiveCSFloatBuyOrders            = &operation{id: "live.csfloat.buy_orders", method: "POST", path: "/v1/live/csfloat/buy_orders", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
-	opLiveCSFloatBuyOrdersOptions     = &operation{id: "live.csfloat.buy_orders_options", method: "POST", path: "/v1/live/csfloat/buy_orders/options", auth: true, cursorField: "cursor"}
-	opLiveCSFloatBuyOrdersRaw         = &operation{id: "live.csfloat.buy_orders_raw", method: "POST", path: "/v1/live/csfloat/buy_orders", auth: true, cursorField: "cursor"}
-	opLiveCSFloatListingDetail        = &operation{id: "live.csfloat.listing_detail", method: "POST", path: "/v1/live/csfloat/listing_detail", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
-	opLiveCSFloatListingDetailOptions = &operation{id: "live.csfloat.listing_detail_options", method: "POST", path: "/v1/live/csfloat/listing_detail/options", auth: true, cursorField: "cursor"}
-	opLiveCSFloatListingDetailRaw     = &operation{id: "live.csfloat.listing_detail_raw", method: "POST", path: "/v1/live/csfloat/listing_detail", auth: true, cursorField: "cursor"}
-	opLiveCSFloatListings             = &operation{id: "live.csfloat.listings", method: "POST", path: "/v1/live/csfloat/listings", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
-	opLiveCSFloatListingsOptions      = &operation{id: "live.csfloat.listings_options", method: "POST", path: "/v1/live/csfloat/listings/options", auth: true, cursorField: "cursor"}
-	opLiveCSFloatListingsRaw          = &operation{id: "live.csfloat.listings_raw", method: "POST", path: "/v1/live/csfloat/listings", auth: true, cursorField: "cursor"}
-	opLiveCSFloatStore                = &operation{id: "live.csfloat.store", method: "POST", path: "/v1/live/csfloat/store", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
-	opLiveCSFloatStoreOptions         = &operation{id: "live.csfloat.store_options", method: "POST", path: "/v1/live/csfloat/store/options", auth: true, cursorField: "cursor"}
-	opLiveCSFloatStoreRaw             = &operation{id: "live.csfloat.store_raw", method: "POST", path: "/v1/live/csfloat/store", auth: true, cursorField: "cursor"}
-	opLiveSteamBuyOrders              = &operation{id: "live.steam.buy_orders", method: "POST", path: "/v1/live/steam/buy_orders", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
-	opLiveSteamBuyOrdersOptions       = &operation{id: "live.steam.buy_orders_options", method: "POST", path: "/v1/live/steam/buy_orders/options", auth: true, cursorField: "cursor"}
-	opLiveSteamBuyOrdersRaw           = &operation{id: "live.steam.buy_orders_raw", method: "POST", path: "/v1/live/steam/buy_orders", auth: true, cursorField: "cursor"}
-	opLiveSteamListings               = &operation{id: "live.steam.listings", method: "POST", path: "/v1/live/steam/listings", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
-	opLiveSteamListingsOptions        = &operation{id: "live.steam.listings_options", method: "POST", path: "/v1/live/steam/listings/options", auth: true, cursorField: "cursor"}
-	opLiveSteamListingsRaw            = &operation{id: "live.steam.listings_raw", method: "POST", path: "/v1/live/steam/listings", auth: true, cursorField: "cursor"}
-	opLiveSteamSearch                 = &operation{id: "live.steam.search", method: "POST", path: "/v1/live/steam/search", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
-	opLiveSteamSearchOptions          = &operation{id: "live.steam.search_options", method: "POST", path: "/v1/live/steam/search/options", auth: true, cursorField: "cursor"}
-	opLiveSteamSearchRaw              = &operation{id: "live.steam.search_raw", method: "POST", path: "/v1/live/steam/search", auth: true, cursorField: "cursor"}
-	opLiveYoupinBuyOrders             = &operation{id: "live.youpin.buy_orders", method: "POST", path: "/v1/live/youpin/buy_orders", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
-	opLiveYoupinBuyOrdersOptions      = &operation{id: "live.youpin.buy_orders_options", method: "POST", path: "/v1/live/youpin/buy_orders/options", auth: true, cursorField: "cursor"}
-	opLiveYoupinBuyOrdersRaw          = &operation{id: "live.youpin.buy_orders_raw", method: "POST", path: "/v1/live/youpin/buy_orders", auth: true, cursorField: "cursor"}
-	opLiveYoupinFloatRank             = &operation{id: "live.youpin.float_rank", method: "POST", path: "/v1/live/youpin/float_rank", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
-	opLiveYoupinFloatRankOptions      = &operation{id: "live.youpin.float_rank_options", method: "POST", path: "/v1/live/youpin/float_rank/options", auth: true, cursorField: "cursor"}
-	opLiveYoupinFloatRankRaw          = &operation{id: "live.youpin.float_rank_raw", method: "POST", path: "/v1/live/youpin/float_rank", auth: true, cursorField: "cursor"}
-	opLiveYoupinListingDetail         = &operation{id: "live.youpin.listing_detail", method: "POST", path: "/v1/live/youpin/listing_detail", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
-	opLiveYoupinListingDetailOptions  = &operation{id: "live.youpin.listing_detail_options", method: "POST", path: "/v1/live/youpin/listing_detail/options", auth: true, cursorField: "cursor"}
-	opLiveYoupinListingDetailRaw      = &operation{id: "live.youpin.listing_detail_raw", method: "POST", path: "/v1/live/youpin/listing_detail", auth: true, cursorField: "cursor"}
-	opLiveYoupinListings              = &operation{id: "live.youpin.listings", method: "POST", path: "/v1/live/youpin/listings", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
-	opLiveYoupinListingsOptions       = &operation{id: "live.youpin.listings_options", method: "POST", path: "/v1/live/youpin/listings/options", auth: true, cursorField: "cursor"}
-	opLiveYoupinListingsRaw           = &operation{id: "live.youpin.listings_raw", method: "POST", path: "/v1/live/youpin/listings", auth: true, cursorField: "cursor"}
-	opLiveYoupinSearch                = &operation{id: "live.youpin.search", method: "POST", path: "/v1/live/youpin/search", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
-	opLiveYoupinSearchOptions         = &operation{id: "live.youpin.search_options", method: "POST", path: "/v1/live/youpin/search/options", auth: true, cursorField: "cursor"}
-	opLiveYoupinSearchRaw             = &operation{id: "live.youpin.search_raw", method: "POST", path: "/v1/live/youpin/search", auth: true, cursorField: "cursor"}
-	opLiveYoupinStore                 = &operation{id: "live.youpin.store", method: "POST", path: "/v1/live/youpin/store", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
-	opLiveYoupinStoreOptions          = &operation{id: "live.youpin.store_options", method: "POST", path: "/v1/live/youpin/store/options", auth: true, cursorField: "cursor"}
-	opLiveYoupinStoreRaw              = &operation{id: "live.youpin.store_raw", method: "POST", path: "/v1/live/youpin/store", auth: true, cursorField: "cursor"}
-	opMarketBuffHistory               = &operation{id: "market.buff.history", method: "POST", path: "/v1/market/buff/history", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_cache", invalidCode: "invalid_format"}}
-	opMarketBuffLatest                = &operation{id: "market.buff.latest", method: "GET", path: "/v1/market/buff/latest", auth: true}
-	opMarketCSFloatHistory            = &operation{id: "market.csfloat.history", method: "POST", path: "/v1/market/csfloat/history", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_cache", invalidCode: "invalid_format"}}
-	opMarketCSFloatLatest             = &operation{id: "market.csfloat.latest", method: "GET", path: "/v1/market/csfloat/latest", auth: true}
-	opMarketSteamHistory              = &operation{id: "market.steam.history", method: "POST", path: "/v1/market/steam/history", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_cache", invalidCode: "invalid_format"}}
-	opMarketSteamLatest               = &operation{id: "market.steam.latest", method: "GET", path: "/v1/market/steam/latest", auth: true}
-	opPricesHistory                   = &operation{id: "prices.history", method: "POST", path: "/v1/prices/history", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_cache", invalidCode: "invalid_format"}}
-	opPricesLatest                    = &operation{id: "prices.latest", method: "POST", path: "/v1/prices/latest", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_cache", invalidCode: "invalid_format"}}
-	opPricesLatestAll                 = &operation{id: "prices.latest_all", method: "GET", path: "/v1/prices/latest", auth: true}
-	opSalesCSFloat                    = &operation{id: "sales.csfloat", method: "POST", path: "/v1/sales/csfloat", auth: true, cursorField: "cursor"}
-	opSchema                          = &operation{id: "schema", method: "GET", path: "/v1/schema", auth: true}
+	opAccount                            = &operation{id: "account", method: "GET", path: "/v1/account", auth: true}
+	opArchiveBuff                        = &operation{id: "archive.buff", method: "POST", path: "/v1/archive/buff", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_archive", invalidCode: "invalid_format"}}
+	opArchiveCSFloat                     = &operation{id: "archive.csfloat", method: "POST", path: "/v1/archive/csfloat", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_archive", invalidCode: "invalid_format"}}
+	opArchiveHistory                     = &operation{id: "archive.history", method: "POST", path: "/v1/archive/history", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_archive", invalidCode: "invalid_format"}}
+	opArchiveSteam                       = &operation{id: "archive.steam", method: "POST", path: "/v1/archive/steam", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_archive", invalidCode: "invalid_format"}}
+	opArchiveYoupin                      = &operation{id: "archive.youpin", method: "POST", path: "/v1/archive/youpin", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_archive", invalidCode: "invalid_format"}}
+	opFX                                 = &operation{id: "fx", method: "GET", path: "/v1/fx", auth: true}
+	opHealth                             = &operation{id: "health", method: "GET", path: "/health", auth: false}
+	opLiquidityItems                     = &operation{id: "liquidity.items", method: "GET", path: "/v1/liquidity/items", auth: true}
+	opLiveCapabilities                   = &operation{id: "live.capabilities", method: "GET", path: "/v1/live/capabilities", auth: true}
+	opLiveCSFloatBuyOrders               = &operation{id: "live.csfloat.buy_orders", method: "POST", path: "/v1/live/csfloat/buy_orders", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
+	opLiveCSFloatBuyOrdersOptions        = &operation{id: "live.csfloat.buy_orders_options", method: "POST", path: "/v1/live/csfloat/buy_orders/options", auth: true, cursorField: "cursor"}
+	opLiveCSFloatBuyOrdersRaw            = &operation{id: "live.csfloat.buy_orders_raw", method: "POST", path: "/v1/live/csfloat/buy_orders", auth: true, cursorField: "cursor"}
+	opLiveCSFloatListingDetail           = &operation{id: "live.csfloat.listing_detail", method: "POST", path: "/v1/live/csfloat/listing_detail", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
+	opLiveCSFloatListingDetailOptions    = &operation{id: "live.csfloat.listing_detail_options", method: "POST", path: "/v1/live/csfloat/listing_detail/options", auth: true, cursorField: "cursor"}
+	opLiveCSFloatListingDetailRaw        = &operation{id: "live.csfloat.listing_detail_raw", method: "POST", path: "/v1/live/csfloat/listing_detail", auth: true, cursorField: "cursor"}
+	opLiveCSFloatListings                = &operation{id: "live.csfloat.listings", method: "POST", path: "/v1/live/csfloat/listings", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
+	opLiveCSFloatListingsOptions         = &operation{id: "live.csfloat.listings_options", method: "POST", path: "/v1/live/csfloat/listings/options", auth: true, cursorField: "cursor"}
+	opLiveCSFloatListingsRaw             = &operation{id: "live.csfloat.listings_raw", method: "POST", path: "/v1/live/csfloat/listings", auth: true, cursorField: "cursor"}
+	opLiveCSFloatStore                   = &operation{id: "live.csfloat.store", method: "POST", path: "/v1/live/csfloat/store", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
+	opLiveCSFloatStoreOptions            = &operation{id: "live.csfloat.store_options", method: "POST", path: "/v1/live/csfloat/store/options", auth: true, cursorField: "cursor"}
+	opLiveCSFloatStoreRaw                = &operation{id: "live.csfloat.store_raw", method: "POST", path: "/v1/live/csfloat/store", auth: true, cursorField: "cursor"}
+	opLiveCSMoneyBotListingDetail        = &operation{id: "live.csmoney.bot_listing_detail", method: "POST", path: "/v1/live/csmoney/bot_listing_detail", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
+	opLiveCSMoneyBotListingDetailOptions = &operation{id: "live.csmoney.bot_listing_detail_options", method: "POST", path: "/v1/live/csmoney/bot_listing_detail/options", auth: true, cursorField: "cursor"}
+	opLiveCSMoneyBotListingDetailRaw     = &operation{id: "live.csmoney.bot_listing_detail_raw", method: "POST", path: "/v1/live/csmoney/bot_listing_detail", auth: true, cursorField: "cursor"}
+	opLiveCSMoneyBotListings             = &operation{id: "live.csmoney.bot_listings", method: "POST", path: "/v1/live/csmoney/bot_listings", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
+	opLiveCSMoneyBotListingsOptions      = &operation{id: "live.csmoney.bot_listings_options", method: "POST", path: "/v1/live/csmoney/bot_listings/options", auth: true, cursorField: "cursor"}
+	opLiveCSMoneyBotListingsRaw          = &operation{id: "live.csmoney.bot_listings_raw", method: "POST", path: "/v1/live/csmoney/bot_listings", auth: true, cursorField: "cursor"}
+	opLiveCSMoneyBotOverstock            = &operation{id: "live.csmoney.bot_overstock", method: "POST", path: "/v1/live/csmoney/bot_overstock", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
+	opLiveCSMoneyBotOverstockOptions     = &operation{id: "live.csmoney.bot_overstock_options", method: "POST", path: "/v1/live/csmoney/bot_overstock/options", auth: true, cursorField: "cursor"}
+	opLiveCSMoneyBotOverstockRaw         = &operation{id: "live.csmoney.bot_overstock_raw", method: "POST", path: "/v1/live/csmoney/bot_overstock", auth: true, cursorField: "cursor"}
+	opLiveCSMoneyListingDetail           = &operation{id: "live.csmoney.listing_detail", method: "POST", path: "/v1/live/csmoney/listing_detail", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
+	opLiveCSMoneyListingDetailOptions    = &operation{id: "live.csmoney.listing_detail_options", method: "POST", path: "/v1/live/csmoney/listing_detail/options", auth: true, cursorField: "cursor"}
+	opLiveCSMoneyListingDetailRaw        = &operation{id: "live.csmoney.listing_detail_raw", method: "POST", path: "/v1/live/csmoney/listing_detail", auth: true, cursorField: "cursor"}
+	opLiveCSMoneyListings                = &operation{id: "live.csmoney.listings", method: "POST", path: "/v1/live/csmoney/listings", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
+	opLiveCSMoneyListingsOptions         = &operation{id: "live.csmoney.listings_options", method: "POST", path: "/v1/live/csmoney/listings/options", auth: true, cursorField: "cursor"}
+	opLiveCSMoneyListingsRaw             = &operation{id: "live.csmoney.listings_raw", method: "POST", path: "/v1/live/csmoney/listings", auth: true, cursorField: "cursor"}
+	opLiveSteamBuyOrders                 = &operation{id: "live.steam.buy_orders", method: "POST", path: "/v1/live/steam/buy_orders", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
+	opLiveSteamBuyOrdersOptions          = &operation{id: "live.steam.buy_orders_options", method: "POST", path: "/v1/live/steam/buy_orders/options", auth: true, cursorField: "cursor"}
+	opLiveSteamBuyOrdersRaw              = &operation{id: "live.steam.buy_orders_raw", method: "POST", path: "/v1/live/steam/buy_orders", auth: true, cursorField: "cursor"}
+	opLiveSteamListings                  = &operation{id: "live.steam.listings", method: "POST", path: "/v1/live/steam/listings", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
+	opLiveSteamListingsOptions           = &operation{id: "live.steam.listings_options", method: "POST", path: "/v1/live/steam/listings/options", auth: true, cursorField: "cursor"}
+	opLiveSteamListingsRaw               = &operation{id: "live.steam.listings_raw", method: "POST", path: "/v1/live/steam/listings", auth: true, cursorField: "cursor"}
+	opLiveSteamSearch                    = &operation{id: "live.steam.search", method: "POST", path: "/v1/live/steam/search", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
+	opLiveSteamSearchOptions             = &operation{id: "live.steam.search_options", method: "POST", path: "/v1/live/steam/search/options", auth: true, cursorField: "cursor"}
+	opLiveSteamSearchRaw                 = &operation{id: "live.steam.search_raw", method: "POST", path: "/v1/live/steam/search", auth: true, cursorField: "cursor"}
+	opLiveYoupinBuyOrders                = &operation{id: "live.youpin.buy_orders", method: "POST", path: "/v1/live/youpin/buy_orders", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
+	opLiveYoupinBuyOrdersOptions         = &operation{id: "live.youpin.buy_orders_options", method: "POST", path: "/v1/live/youpin/buy_orders/options", auth: true, cursorField: "cursor"}
+	opLiveYoupinBuyOrdersRaw             = &operation{id: "live.youpin.buy_orders_raw", method: "POST", path: "/v1/live/youpin/buy_orders", auth: true, cursorField: "cursor"}
+	opLiveYoupinFloatRank                = &operation{id: "live.youpin.float_rank", method: "POST", path: "/v1/live/youpin/float_rank", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
+	opLiveYoupinFloatRankOptions         = &operation{id: "live.youpin.float_rank_options", method: "POST", path: "/v1/live/youpin/float_rank/options", auth: true, cursorField: "cursor"}
+	opLiveYoupinFloatRankRaw             = &operation{id: "live.youpin.float_rank_raw", method: "POST", path: "/v1/live/youpin/float_rank", auth: true, cursorField: "cursor"}
+	opLiveYoupinInspectLinks             = &operation{id: "live.youpin.inspect_links", method: "POST", path: "/v1/live/youpin/inspect_links", auth: true, cursorField: "cursor"}
+	opLiveYoupinInspectLinksOptions      = &operation{id: "live.youpin.inspect_links_options", method: "POST", path: "/v1/live/youpin/inspect_links/options", auth: true, cursorField: "cursor"}
+	opLiveYoupinListingDetail            = &operation{id: "live.youpin.listing_detail", method: "POST", path: "/v1/live/youpin/listing_detail", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
+	opLiveYoupinListingDetailOptions     = &operation{id: "live.youpin.listing_detail_options", method: "POST", path: "/v1/live/youpin/listing_detail/options", auth: true, cursorField: "cursor"}
+	opLiveYoupinListingDetailRaw         = &operation{id: "live.youpin.listing_detail_raw", method: "POST", path: "/v1/live/youpin/listing_detail", auth: true, cursorField: "cursor"}
+	opLiveYoupinListings                 = &operation{id: "live.youpin.listings", method: "POST", path: "/v1/live/youpin/listings", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
+	opLiveYoupinListingsOptions          = &operation{id: "live.youpin.listings_options", method: "POST", path: "/v1/live/youpin/listings/options", auth: true, cursorField: "cursor"}
+	opLiveYoupinListingsRaw              = &operation{id: "live.youpin.listings_raw", method: "POST", path: "/v1/live/youpin/listings", auth: true, cursorField: "cursor"}
+	opLiveYoupinSearch                   = &operation{id: "live.youpin.search", method: "POST", path: "/v1/live/youpin/search", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
+	opLiveYoupinSearchOptions            = &operation{id: "live.youpin.search_options", method: "POST", path: "/v1/live/youpin/search/options", auth: true, cursorField: "cursor"}
+	opLiveYoupinSearchRaw                = &operation{id: "live.youpin.search_raw", method: "POST", path: "/v1/live/youpin/search", auth: true, cursorField: "cursor"}
+	opLiveYoupinStore                    = &operation{id: "live.youpin.store", method: "POST", path: "/v1/live/youpin/store", auth: true, constants: []bodyConstant{{key: "raw_response", value: "false"}}, cursorField: "cursor"}
+	opLiveYoupinStoreOptions             = &operation{id: "live.youpin.store_options", method: "POST", path: "/v1/live/youpin/store/options", auth: true, cursorField: "cursor"}
+	opLiveYoupinStoreRaw                 = &operation{id: "live.youpin.store_raw", method: "POST", path: "/v1/live/youpin/store", auth: true, cursorField: "cursor"}
+	opMarketBuffHistory                  = &operation{id: "market.buff.history", method: "POST", path: "/v1/market/buff/history", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_cache", invalidCode: "invalid_format"}}
+	opMarketBuffLatest                   = &operation{id: "market.buff.latest", method: "GET", path: "/v1/market/buff/latest", auth: true}
+	opMarketCSFloatHistory               = &operation{id: "market.csfloat.history", method: "POST", path: "/v1/market/csfloat/history", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_cache", invalidCode: "invalid_format"}}
+	opMarketCSFloatLatest                = &operation{id: "market.csfloat.latest", method: "GET", path: "/v1/market/csfloat/latest", auth: true}
+	opMarketSteamHistory                 = &operation{id: "market.steam.history", method: "POST", path: "/v1/market/steam/history", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_cache", invalidCode: "invalid_format"}}
+	opMarketSteamLatest                  = &operation{id: "market.steam.latest", method: "GET", path: "/v1/market/steam/latest", auth: true}
+	opPricesHistory                      = &operation{id: "prices.history", method: "POST", path: "/v1/prices/history", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_cache", invalidCode: "invalid_format"}}
+	opPricesLatest                       = &operation{id: "prices.latest", method: "POST", path: "/v1/prices/latest", auth: true, chunk: &chunkSpec{size: 100, itemsField: "items", missingCode: "not_in_cache", invalidCode: "invalid_format"}}
+	opPricesLatestAll                    = &operation{id: "prices.latest_all", method: "GET", path: "/v1/prices/latest", auth: true}
+	opSalesCSFloat                       = &operation{id: "sales.csfloat", method: "POST", path: "/v1/sales/csfloat", auth: true, cursorField: "cursor"}
+	opSchema                             = &operation{id: "schema", method: "GET", path: "/v1/schema", auth: true}
+	opSteamFX                            = &operation{id: "steam_fx", method: "GET", path: "/v1/fx/steam", auth: true}
+	opSteamFXHistory                     = &operation{id: "steam_fx_history", method: "POST", path: "/v1/fx/steam/history", auth: true}
 )
 
 // ArchiveResource groups the archive endpoints.
@@ -119,6 +138,8 @@ type LiveResource struct {
 	c *Client
 	// CSFloat groups the live.csfloat endpoints.
 	CSFloat *LiveCSFloatResource
+	// CSMoney groups the live.csmoney endpoints.
+	CSMoney *LiveCSMoneyResource
 	// Steam groups the live.steam endpoints.
 	Steam *LiveSteamResource
 	// Youpin groups the live.youpin endpoints.
@@ -127,6 +148,11 @@ type LiveResource struct {
 
 // LiveCSFloatResource groups the live.csfloat endpoints.
 type LiveCSFloatResource struct {
+	c *Client
+}
+
+// LiveCSMoneyResource groups the live.csmoney endpoints.
+type LiveCSMoneyResource struct {
 	c *Client
 }
 
@@ -179,18 +205,16 @@ type SalesResource struct {
 func (c *Client) initResources() {
 	c.Archive = &ArchiveResource{c: c}
 	c.Liquidity = &LiquidityResource{c: c}
-	c.Live = &LiveResource{c: c, CSFloat: &LiveCSFloatResource{c: c}, Steam: &LiveSteamResource{c: c}, Youpin: &LiveYoupinResource{c: c}}
+	c.Live = &LiveResource{c: c, CSFloat: &LiveCSFloatResource{c: c}, CSMoney: &LiveCSMoneyResource{c: c}, Steam: &LiveSteamResource{c: c}, Youpin: &LiveYoupinResource{c: c}}
 	c.Market = &MarketResource{Buff: &MarketBuffResource{c: c}, CSFloat: &MarketCSFloatResource{c: c}, Steam: &MarketSteamResource{c: c}}
 	c.Prices = &PricesResource{c: c}
 	c.Sales = &SalesResource{c: c}
 }
 
 // Account calls GET /v1/account.
-// What the calling key can do. Charges nothing; takes no query and no body.
+// Get your API key's plan, limits, and endpoint access
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (c *Client) Account(ctx context.Context) (*AccountResponse, error) {
 	return callGet[AccountResponse](ctx, c, opAccount, nil)
 }
@@ -305,11 +329,9 @@ func (r *LiquidityResource) Items(ctx context.Context) (*ItemLiquidityResponse, 
 }
 
 // Capabilities calls GET /v1/live/capabilities.
-// Generated schemas and examples for every live market and operation.
+// Get the JSON schemas of every live operation
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveResource) Capabilities(ctx context.Context, p LiveCapabilitiesParams) (*LiveCapabilitiesResponse, error) {
 	return callGet[LiveCapabilitiesResponse](ctx, r.c, opLiveCapabilities, p.query())
 }
@@ -318,8 +340,6 @@ func (r *LiveResource) Capabilities(ctx context.Context, p LiveCapabilitiesParam
 // Live csfloat buy_orders, structured rows (raw_response:false).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveCSFloatResource) BuyOrders(ctx context.Context, p LiveCSFloatBuyOrdersParams) (*LiveBuyOrdersResponse, error) {
 	return callPost[LiveBuyOrdersResponse](ctx, r.c, opLiveCSFloatBuyOrders, p, p.Cursor)
 }
@@ -328,8 +348,6 @@ func (r *LiveCSFloatResource) BuyOrders(ctx context.Context, p LiveCSFloatBuyOrd
 // Catalog choices for one request field of live csfloat buy_orders.
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveCSFloatResource) BuyOrdersOptions(ctx context.Context, p LiveCSFloatBuyOrdersOptionsParams) (*LiveOptionsResponse, error) {
 	return callPost[LiveOptionsResponse](ctx, r.c, opLiveCSFloatBuyOrdersOptions, p, p.Cursor)
 }
@@ -354,12 +372,10 @@ func (r *LiveCSFloatResource) BuyOrdersOptionsIter(ctx context.Context, p LiveCS
 }
 
 // BuyOrdersRaw calls POST /v1/live/csfloat/buy_orders.
-// Live csfloat buy_orders, the marketplace payload unmodified in data
+// Live csfloat buy_orders, marketplace data in the raw response envelope
 // (raw_response omitted, server default true).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveCSFloatResource) BuyOrdersRaw(ctx context.Context, p LiveCSFloatBuyOrdersParams) (*LiveRawResponse, error) {
 	return callPost[LiveRawResponse](ctx, r.c, opLiveCSFloatBuyOrdersRaw, p, p.Cursor)
 }
@@ -368,8 +384,6 @@ func (r *LiveCSFloatResource) BuyOrdersRaw(ctx context.Context, p LiveCSFloatBuy
 // Live csfloat listing_detail, structured rows (raw_response:false).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveCSFloatResource) ListingDetail(ctx context.Context, p LiveCSFloatListingDetailParams) (*LiveListingDetailResponse, error) {
 	return callPost[LiveListingDetailResponse](ctx, r.c, opLiveCSFloatListingDetail, p, p.Cursor)
 }
@@ -378,8 +392,6 @@ func (r *LiveCSFloatResource) ListingDetail(ctx context.Context, p LiveCSFloatLi
 // Catalog choices for one request field of live csfloat listing_detail.
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveCSFloatResource) ListingDetailOptions(ctx context.Context, p LiveCSFloatListingDetailOptionsParams) (*LiveOptionsResponse, error) {
 	return callPost[LiveOptionsResponse](ctx, r.c, opLiveCSFloatListingDetailOptions, p, p.Cursor)
 }
@@ -404,12 +416,10 @@ func (r *LiveCSFloatResource) ListingDetailOptionsIter(ctx context.Context, p Li
 }
 
 // ListingDetailRaw calls POST /v1/live/csfloat/listing_detail.
-// Live csfloat listing_detail, the marketplace payload unmodified in data
+// Live csfloat listing_detail, marketplace data in the raw response envelope
 // (raw_response omitted, server default true).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveCSFloatResource) ListingDetailRaw(ctx context.Context, p LiveCSFloatListingDetailParams) (*LiveRawResponse, error) {
 	return callPost[LiveRawResponse](ctx, r.c, opLiveCSFloatListingDetailRaw, p, p.Cursor)
 }
@@ -418,8 +428,6 @@ func (r *LiveCSFloatResource) ListingDetailRaw(ctx context.Context, p LiveCSFloa
 // Live csfloat listings, structured rows (raw_response:false).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveCSFloatResource) Listings(ctx context.Context, p LiveCSFloatListingsParams) (*LiveListingsResponse, error) {
 	return callPost[LiveListingsResponse](ctx, r.c, opLiveCSFloatListings, p, p.Cursor)
 }
@@ -450,8 +458,6 @@ func (r *LiveCSFloatResource) ListingsIter(ctx context.Context, p LiveCSFloatLis
 // Catalog choices for one request field of live csfloat listings.
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveCSFloatResource) ListingsOptions(ctx context.Context, p LiveCSFloatListingsOptionsParams) (*LiveOptionsResponse, error) {
 	return callPost[LiveOptionsResponse](ctx, r.c, opLiveCSFloatListingsOptions, p, p.Cursor)
 }
@@ -476,12 +482,10 @@ func (r *LiveCSFloatResource) ListingsOptionsIter(ctx context.Context, p LiveCSF
 }
 
 // ListingsRaw calls POST /v1/live/csfloat/listings.
-// Live csfloat listings, the marketplace payload unmodified in data
+// Live csfloat listings, marketplace data in the raw response envelope
 // (raw_response omitted, server default true).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveCSFloatResource) ListingsRaw(ctx context.Context, p LiveCSFloatListingsParams) (*LiveRawResponse, error) {
 	return callPost[LiveRawResponse](ctx, r.c, opLiveCSFloatListingsRaw, p, p.Cursor)
 }
@@ -503,8 +507,6 @@ func (r *LiveCSFloatResource) ListingsRawPages(ctx context.Context, p LiveCSFloa
 // Live csfloat store, structured rows (raw_response:false).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveCSFloatResource) Store(ctx context.Context, p LiveCSFloatStoreParams) (*LiveListingsResponse, error) {
 	return callPost[LiveListingsResponse](ctx, r.c, opLiveCSFloatStore, p, p.Cursor)
 }
@@ -535,8 +537,6 @@ func (r *LiveCSFloatResource) StoreIter(ctx context.Context, p LiveCSFloatStoreP
 // Catalog choices for one request field of live csfloat store.
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveCSFloatResource) StoreOptions(ctx context.Context, p LiveCSFloatStoreOptionsParams) (*LiveOptionsResponse, error) {
 	return callPost[LiveOptionsResponse](ctx, r.c, opLiveCSFloatStoreOptions, p, p.Cursor)
 }
@@ -561,12 +561,10 @@ func (r *LiveCSFloatResource) StoreOptionsIter(ctx context.Context, p LiveCSFloa
 }
 
 // StoreRaw calls POST /v1/live/csfloat/store.
-// Live csfloat store, the marketplace payload unmodified in data (raw_response
-// omitted, server default true).
+// Live csfloat store, marketplace data in the raw response envelope
+// (raw_response omitted, server default true).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveCSFloatResource) StoreRaw(ctx context.Context, p LiveCSFloatStoreParams) (*LiveRawResponse, error) {
 	return callPost[LiveRawResponse](ctx, r.c, opLiveCSFloatStoreRaw, p, p.Cursor)
 }
@@ -584,12 +582,301 @@ func (r *LiveCSFloatResource) StoreRawPages(ctx context.Context, p LiveCSFloatSt
 	})
 }
 
+// BotListingDetail calls POST /v1/live/csmoney/bot_listing_detail.
+// Live csmoney bot_listing_detail, structured rows (raw_response:false).
+//
+// Plans: demo, developer, scale, enterprise.
+func (r *LiveCSMoneyResource) BotListingDetail(ctx context.Context, p LiveCSMoneyBotListingDetailParams) (*LiveListingDetailResponse, error) {
+	return callPost[LiveListingDetailResponse](ctx, r.c, opLiveCSMoneyBotListingDetail, p, p.Cursor)
+}
+
+// BotListingDetailOptions calls POST
+// /v1/live/csmoney/bot_listing_detail/options.
+// Catalog choices for one request field of live csmoney bot_listing_detail.
+//
+// Plans: demo, developer, scale, enterprise.
+func (r *LiveCSMoneyResource) BotListingDetailOptions(ctx context.Context, p LiveCSMoneyBotListingDetailOptionsParams) (*LiveOptionsResponse, error) {
+	return callPost[LiveOptionsResponse](ctx, r.c, opLiveCSMoneyBotListingDetailOptions, p, p.Cursor)
+}
+
+// BotListingDetailOptionsPages returns a lazy iterator over the pages of
+// live.csmoney.bot_listing_detail_options. The first request sends p; each
+// later one sends only the previous page's next_cursor to the same path, until
+// it is null. Nothing is sent for a page the loop does not reach.
+func (r *LiveCSMoneyResource) BotListingDetailOptionsPages(ctx context.Context, p LiveCSMoneyBotListingDetailOptionsParams) iter.Seq2[*LiveOptionsResponse, error] {
+	return pagesOf(ctx, r.c, opLiveCSMoneyBotListingDetailOptions, p, p.Cursor, func(v *LiveOptionsResponse) *string {
+		return v.Page.NextCursor
+	})
+}
+
+// BotListingDetailOptionsIter returns a lazy iterator over the options rows of
+// every page of live.csmoney.bot_listing_detail_options, in order, fetching a
+// page only when its rows are reached.
+func (r *LiveCSMoneyResource) BotListingDetailOptionsIter(ctx context.Context, p LiveCSMoneyBotListingDetailOptionsParams) iter.Seq2[LiveOption, error] {
+	return rowsOf(r.BotListingDetailOptionsPages(ctx, p), func(v *LiveOptionsResponse) []LiveOption {
+		return v.Options
+	})
+}
+
+// BotListingDetailRaw calls POST /v1/live/csmoney/bot_listing_detail.
+// Live csmoney bot_listing_detail, marketplace data in the raw response
+// envelope (raw_response omitted, server default true).
+//
+// Plans: demo, developer, scale, enterprise.
+func (r *LiveCSMoneyResource) BotListingDetailRaw(ctx context.Context, p LiveCSMoneyBotListingDetailParams) (*LiveRawResponse, error) {
+	return callPost[LiveRawResponse](ctx, r.c, opLiveCSMoneyBotListingDetailRaw, p, p.Cursor)
+}
+
+// BotListings calls POST /v1/live/csmoney/bot_listings.
+// Live csmoney bot_listings, structured rows (raw_response:false).
+//
+// Plans: demo, developer, scale, enterprise.
+func (r *LiveCSMoneyResource) BotListings(ctx context.Context, p LiveCSMoneyBotListingsParams) (*LiveListingsResponse, error) {
+	return callPost[LiveListingsResponse](ctx, r.c, opLiveCSMoneyBotListings, p, p.Cursor)
+}
+
+// BotListingsPages returns a lazy iterator over the pages of
+// live.csmoney.bot_listings. The first request sends p; each later one sends
+// only the previous page's next_cursor to the same path, until it is null.
+// Nothing is sent for a page the loop does not reach.
+func (r *LiveCSMoneyResource) BotListingsPages(ctx context.Context, p LiveCSMoneyBotListingsParams) iter.Seq2[*LiveListingsResponse, error] {
+	return pagesOf(ctx, r.c, opLiveCSMoneyBotListings, p, p.Cursor, func(v *LiveListingsResponse) *string {
+		if v.Page == nil {
+			return nil
+		}
+		return v.Page.NextCursor
+	})
+}
+
+// BotListingsIter returns a lazy iterator over the listings rows of every page
+// of live.csmoney.bot_listings, in order, fetching a page only when its rows
+// are reached.
+func (r *LiveCSMoneyResource) BotListingsIter(ctx context.Context, p LiveCSMoneyBotListingsParams) iter.Seq2[LiveListing, error] {
+	return rowsOf(r.BotListingsPages(ctx, p), func(v *LiveListingsResponse) []LiveListing {
+		return v.Data.Listings
+	})
+}
+
+// BotListingsOptions calls POST /v1/live/csmoney/bot_listings/options.
+// Catalog choices for one request field of live csmoney bot_listings.
+//
+// Plans: demo, developer, scale, enterprise.
+func (r *LiveCSMoneyResource) BotListingsOptions(ctx context.Context, p LiveCSMoneyBotListingsOptionsParams) (*LiveOptionsResponse, error) {
+	return callPost[LiveOptionsResponse](ctx, r.c, opLiveCSMoneyBotListingsOptions, p, p.Cursor)
+}
+
+// BotListingsOptionsPages returns a lazy iterator over the pages of
+// live.csmoney.bot_listings_options. The first request sends p; each later one
+// sends only the previous page's next_cursor to the same path, until it is
+// null. Nothing is sent for a page the loop does not reach.
+func (r *LiveCSMoneyResource) BotListingsOptionsPages(ctx context.Context, p LiveCSMoneyBotListingsOptionsParams) iter.Seq2[*LiveOptionsResponse, error] {
+	return pagesOf(ctx, r.c, opLiveCSMoneyBotListingsOptions, p, p.Cursor, func(v *LiveOptionsResponse) *string {
+		return v.Page.NextCursor
+	})
+}
+
+// BotListingsOptionsIter returns a lazy iterator over the options rows of
+// every page of live.csmoney.bot_listings_options, in order, fetching a page
+// only when its rows are reached.
+func (r *LiveCSMoneyResource) BotListingsOptionsIter(ctx context.Context, p LiveCSMoneyBotListingsOptionsParams) iter.Seq2[LiveOption, error] {
+	return rowsOf(r.BotListingsOptionsPages(ctx, p), func(v *LiveOptionsResponse) []LiveOption {
+		return v.Options
+	})
+}
+
+// BotListingsRaw calls POST /v1/live/csmoney/bot_listings.
+// Live csmoney bot_listings, marketplace data in the raw response envelope
+// (raw_response omitted, server default true).
+//
+// Plans: demo, developer, scale, enterprise.
+func (r *LiveCSMoneyResource) BotListingsRaw(ctx context.Context, p LiveCSMoneyBotListingsParams) (*LiveRawResponse, error) {
+	return callPost[LiveRawResponse](ctx, r.c, opLiveCSMoneyBotListingsRaw, p, p.Cursor)
+}
+
+// BotListingsRawPages returns a lazy iterator over the pages of
+// live.csmoney.bot_listings_raw. The first request sends p; each later one
+// sends only the previous page's next_cursor to the same path, until it is
+// null. Nothing is sent for a page the loop does not reach.
+func (r *LiveCSMoneyResource) BotListingsRawPages(ctx context.Context, p LiveCSMoneyBotListingsParams) iter.Seq2[*LiveRawResponse, error] {
+	return pagesOf(ctx, r.c, opLiveCSMoneyBotListingsRaw, p, p.Cursor, func(v *LiveRawResponse) *string {
+		if v.Page == nil {
+			return nil
+		}
+		return v.Page.NextCursor
+	})
+}
+
+// BotOverstock calls POST /v1/live/csmoney/bot_overstock.
+// Live csmoney bot_overstock, structured rows (raw_response:false).
+//
+// Plans: demo, developer, scale, enterprise.
+func (r *LiveCSMoneyResource) BotOverstock(ctx context.Context, p LiveCSMoneyBotOverstockParams) (*LiveOverstockResponse, error) {
+	return callPost[LiveOverstockResponse](ctx, r.c, opLiveCSMoneyBotOverstock, p, p.Cursor)
+}
+
+// BotOverstockOptions calls POST /v1/live/csmoney/bot_overstock/options.
+// Catalog choices for one request field of live csmoney bot_overstock.
+//
+// Plans: demo, developer, scale, enterprise.
+func (r *LiveCSMoneyResource) BotOverstockOptions(ctx context.Context, p LiveCSMoneyBotOverstockOptionsParams) (*LiveOptionsResponse, error) {
+	return callPost[LiveOptionsResponse](ctx, r.c, opLiveCSMoneyBotOverstockOptions, p, p.Cursor)
+}
+
+// BotOverstockOptionsPages returns a lazy iterator over the pages of
+// live.csmoney.bot_overstock_options. The first request sends p; each later
+// one sends only the previous page's next_cursor to the same path, until it is
+// null. Nothing is sent for a page the loop does not reach.
+func (r *LiveCSMoneyResource) BotOverstockOptionsPages(ctx context.Context, p LiveCSMoneyBotOverstockOptionsParams) iter.Seq2[*LiveOptionsResponse, error] {
+	return pagesOf(ctx, r.c, opLiveCSMoneyBotOverstockOptions, p, p.Cursor, func(v *LiveOptionsResponse) *string {
+		return v.Page.NextCursor
+	})
+}
+
+// BotOverstockOptionsIter returns a lazy iterator over the options rows of
+// every page of live.csmoney.bot_overstock_options, in order, fetching a page
+// only when its rows are reached.
+func (r *LiveCSMoneyResource) BotOverstockOptionsIter(ctx context.Context, p LiveCSMoneyBotOverstockOptionsParams) iter.Seq2[LiveOption, error] {
+	return rowsOf(r.BotOverstockOptionsPages(ctx, p), func(v *LiveOptionsResponse) []LiveOption {
+		return v.Options
+	})
+}
+
+// BotOverstockRaw calls POST /v1/live/csmoney/bot_overstock.
+// Live csmoney bot_overstock, marketplace data in the raw response envelope
+// (raw_response omitted, server default true).
+//
+// Plans: demo, developer, scale, enterprise.
+func (r *LiveCSMoneyResource) BotOverstockRaw(ctx context.Context, p LiveCSMoneyBotOverstockParams) (*LiveRawResponse, error) {
+	return callPost[LiveRawResponse](ctx, r.c, opLiveCSMoneyBotOverstockRaw, p, p.Cursor)
+}
+
+// ListingDetail calls POST /v1/live/csmoney/listing_detail.
+// Live csmoney listing_detail, structured rows (raw_response:false).
+//
+// Plans: demo, developer, scale, enterprise.
+func (r *LiveCSMoneyResource) ListingDetail(ctx context.Context, p LiveCSMoneyListingDetailParams) (*LiveListingDetailResponse, error) {
+	return callPost[LiveListingDetailResponse](ctx, r.c, opLiveCSMoneyListingDetail, p, p.Cursor)
+}
+
+// ListingDetailOptions calls POST /v1/live/csmoney/listing_detail/options.
+// Catalog choices for one request field of live csmoney listing_detail.
+//
+// Plans: demo, developer, scale, enterprise.
+func (r *LiveCSMoneyResource) ListingDetailOptions(ctx context.Context, p LiveCSMoneyListingDetailOptionsParams) (*LiveOptionsResponse, error) {
+	return callPost[LiveOptionsResponse](ctx, r.c, opLiveCSMoneyListingDetailOptions, p, p.Cursor)
+}
+
+// ListingDetailOptionsPages returns a lazy iterator over the pages of
+// live.csmoney.listing_detail_options. The first request sends p; each later
+// one sends only the previous page's next_cursor to the same path, until it is
+// null. Nothing is sent for a page the loop does not reach.
+func (r *LiveCSMoneyResource) ListingDetailOptionsPages(ctx context.Context, p LiveCSMoneyListingDetailOptionsParams) iter.Seq2[*LiveOptionsResponse, error] {
+	return pagesOf(ctx, r.c, opLiveCSMoneyListingDetailOptions, p, p.Cursor, func(v *LiveOptionsResponse) *string {
+		return v.Page.NextCursor
+	})
+}
+
+// ListingDetailOptionsIter returns a lazy iterator over the options rows of
+// every page of live.csmoney.listing_detail_options, in order, fetching a page
+// only when its rows are reached.
+func (r *LiveCSMoneyResource) ListingDetailOptionsIter(ctx context.Context, p LiveCSMoneyListingDetailOptionsParams) iter.Seq2[LiveOption, error] {
+	return rowsOf(r.ListingDetailOptionsPages(ctx, p), func(v *LiveOptionsResponse) []LiveOption {
+		return v.Options
+	})
+}
+
+// ListingDetailRaw calls POST /v1/live/csmoney/listing_detail.
+// Live csmoney listing_detail, marketplace data in the raw response envelope
+// (raw_response omitted, server default true).
+//
+// Plans: demo, developer, scale, enterprise.
+func (r *LiveCSMoneyResource) ListingDetailRaw(ctx context.Context, p LiveCSMoneyListingDetailParams) (*LiveRawResponse, error) {
+	return callPost[LiveRawResponse](ctx, r.c, opLiveCSMoneyListingDetailRaw, p, p.Cursor)
+}
+
+// Listings calls POST /v1/live/csmoney/listings.
+// Live csmoney listings, structured rows (raw_response:false).
+//
+// Plans: demo, developer, scale, enterprise.
+func (r *LiveCSMoneyResource) Listings(ctx context.Context, p LiveCSMoneyListingsParams) (*LiveListingsResponse, error) {
+	return callPost[LiveListingsResponse](ctx, r.c, opLiveCSMoneyListings, p, p.Cursor)
+}
+
+// ListingsPages returns a lazy iterator over the pages of
+// live.csmoney.listings. The first request sends p; each later one sends only
+// the previous page's next_cursor to the same path, until it is null. Nothing
+// is sent for a page the loop does not reach.
+func (r *LiveCSMoneyResource) ListingsPages(ctx context.Context, p LiveCSMoneyListingsParams) iter.Seq2[*LiveListingsResponse, error] {
+	return pagesOf(ctx, r.c, opLiveCSMoneyListings, p, p.Cursor, func(v *LiveListingsResponse) *string {
+		if v.Page == nil {
+			return nil
+		}
+		return v.Page.NextCursor
+	})
+}
+
+// ListingsIter returns a lazy iterator over the listings rows of every page of
+// live.csmoney.listings, in order, fetching a page only when its rows are
+// reached.
+func (r *LiveCSMoneyResource) ListingsIter(ctx context.Context, p LiveCSMoneyListingsParams) iter.Seq2[LiveListing, error] {
+	return rowsOf(r.ListingsPages(ctx, p), func(v *LiveListingsResponse) []LiveListing {
+		return v.Data.Listings
+	})
+}
+
+// ListingsOptions calls POST /v1/live/csmoney/listings/options.
+// Catalog choices for one request field of live csmoney listings.
+//
+// Plans: demo, developer, scale, enterprise.
+func (r *LiveCSMoneyResource) ListingsOptions(ctx context.Context, p LiveCSMoneyListingsOptionsParams) (*LiveOptionsResponse, error) {
+	return callPost[LiveOptionsResponse](ctx, r.c, opLiveCSMoneyListingsOptions, p, p.Cursor)
+}
+
+// ListingsOptionsPages returns a lazy iterator over the pages of
+// live.csmoney.listings_options. The first request sends p; each later one
+// sends only the previous page's next_cursor to the same path, until it is
+// null. Nothing is sent for a page the loop does not reach.
+func (r *LiveCSMoneyResource) ListingsOptionsPages(ctx context.Context, p LiveCSMoneyListingsOptionsParams) iter.Seq2[*LiveOptionsResponse, error] {
+	return pagesOf(ctx, r.c, opLiveCSMoneyListingsOptions, p, p.Cursor, func(v *LiveOptionsResponse) *string {
+		return v.Page.NextCursor
+	})
+}
+
+// ListingsOptionsIter returns a lazy iterator over the options rows of every
+// page of live.csmoney.listings_options, in order, fetching a page only when
+// its rows are reached.
+func (r *LiveCSMoneyResource) ListingsOptionsIter(ctx context.Context, p LiveCSMoneyListingsOptionsParams) iter.Seq2[LiveOption, error] {
+	return rowsOf(r.ListingsOptionsPages(ctx, p), func(v *LiveOptionsResponse) []LiveOption {
+		return v.Options
+	})
+}
+
+// ListingsRaw calls POST /v1/live/csmoney/listings.
+// Live csmoney listings, marketplace data in the raw response envelope
+// (raw_response omitted, server default true).
+//
+// Plans: demo, developer, scale, enterprise.
+func (r *LiveCSMoneyResource) ListingsRaw(ctx context.Context, p LiveCSMoneyListingsParams) (*LiveRawResponse, error) {
+	return callPost[LiveRawResponse](ctx, r.c, opLiveCSMoneyListingsRaw, p, p.Cursor)
+}
+
+// ListingsRawPages returns a lazy iterator over the pages of
+// live.csmoney.listings_raw. The first request sends p; each later one sends
+// only the previous page's next_cursor to the same path, until it is null.
+// Nothing is sent for a page the loop does not reach.
+func (r *LiveCSMoneyResource) ListingsRawPages(ctx context.Context, p LiveCSMoneyListingsParams) iter.Seq2[*LiveRawResponse, error] {
+	return pagesOf(ctx, r.c, opLiveCSMoneyListingsRaw, p, p.Cursor, func(v *LiveRawResponse) *string {
+		if v.Page == nil {
+			return nil
+		}
+		return v.Page.NextCursor
+	})
+}
+
 // BuyOrders calls POST /v1/live/steam/buy_orders.
 // Live steam buy_orders, structured rows (raw_response:false).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveSteamResource) BuyOrders(ctx context.Context, p LiveSteamBuyOrdersParams) (*LiveSteamBuyOrdersResponse, error) {
 	return callPost[LiveSteamBuyOrdersResponse](ctx, r.c, opLiveSteamBuyOrders, p, p.Cursor)
 }
@@ -598,8 +885,6 @@ func (r *LiveSteamResource) BuyOrders(ctx context.Context, p LiveSteamBuyOrdersP
 // Catalog choices for one request field of live steam buy_orders.
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveSteamResource) BuyOrdersOptions(ctx context.Context, p LiveSteamBuyOrdersOptionsParams) (*LiveOptionsResponse, error) {
 	return callPost[LiveOptionsResponse](ctx, r.c, opLiveSteamBuyOrdersOptions, p, p.Cursor)
 }
@@ -624,12 +909,10 @@ func (r *LiveSteamResource) BuyOrdersOptionsIter(ctx context.Context, p LiveStea
 }
 
 // BuyOrdersRaw calls POST /v1/live/steam/buy_orders.
-// Live steam buy_orders, the marketplace payload unmodified in data
+// Live steam buy_orders, marketplace data in the raw response envelope
 // (raw_response omitted, server default true).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveSteamResource) BuyOrdersRaw(ctx context.Context, p LiveSteamBuyOrdersParams) (*LiveRawResponse, error) {
 	return callPost[LiveRawResponse](ctx, r.c, opLiveSteamBuyOrdersRaw, p, p.Cursor)
 }
@@ -638,8 +921,6 @@ func (r *LiveSteamResource) BuyOrdersRaw(ctx context.Context, p LiveSteamBuyOrde
 // Live steam listings, structured rows (raw_response:false).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveSteamResource) Listings(ctx context.Context, p LiveSteamListingsParams) (*LiveListingsResponse, error) {
 	return callPost[LiveListingsResponse](ctx, r.c, opLiveSteamListings, p, p.Cursor)
 }
@@ -670,8 +951,6 @@ func (r *LiveSteamResource) ListingsIter(ctx context.Context, p LiveSteamListing
 // Catalog choices for one request field of live steam listings.
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveSteamResource) ListingsOptions(ctx context.Context, p LiveSteamListingsOptionsParams) (*LiveOptionsResponse, error) {
 	return callPost[LiveOptionsResponse](ctx, r.c, opLiveSteamListingsOptions, p, p.Cursor)
 }
@@ -696,12 +975,10 @@ func (r *LiveSteamResource) ListingsOptionsIter(ctx context.Context, p LiveSteam
 }
 
 // ListingsRaw calls POST /v1/live/steam/listings.
-// Live steam listings, the marketplace payload unmodified in data
+// Live steam listings, marketplace data in the raw response envelope
 // (raw_response omitted, server default true).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveSteamResource) ListingsRaw(ctx context.Context, p LiveSteamListingsParams) (*LiveRawResponse, error) {
 	return callPost[LiveRawResponse](ctx, r.c, opLiveSteamListingsRaw, p, p.Cursor)
 }
@@ -723,8 +1000,6 @@ func (r *LiveSteamResource) ListingsRawPages(ctx context.Context, p LiveSteamLis
 // Live steam search, structured rows (raw_response:false).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveSteamResource) Search(ctx context.Context, p LiveSteamSearchParams) (*LiveSearchResponse, error) {
 	return callPost[LiveSearchResponse](ctx, r.c, opLiveSteamSearch, p, p.Cursor)
 }
@@ -754,8 +1029,6 @@ func (r *LiveSteamResource) SearchIter(ctx context.Context, p LiveSteamSearchPar
 // Catalog choices for one request field of live steam search.
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveSteamResource) SearchOptions(ctx context.Context, p LiveSteamSearchOptionsParams) (*LiveOptionsResponse, error) {
 	return callPost[LiveOptionsResponse](ctx, r.c, opLiveSteamSearchOptions, p, p.Cursor)
 }
@@ -780,12 +1053,10 @@ func (r *LiveSteamResource) SearchOptionsIter(ctx context.Context, p LiveSteamSe
 }
 
 // SearchRaw calls POST /v1/live/steam/search.
-// Live steam search, the marketplace payload unmodified in data (raw_response
-// omitted, server default true).
+// Live steam search, marketplace data in the raw response envelope
+// (raw_response omitted, server default true).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveSteamResource) SearchRaw(ctx context.Context, p LiveSteamSearchParams) (*LiveRawResponse, error) {
 	return callPost[LiveRawResponse](ctx, r.c, opLiveSteamSearchRaw, p, p.Cursor)
 }
@@ -807,8 +1078,6 @@ func (r *LiveSteamResource) SearchRawPages(ctx context.Context, p LiveSteamSearc
 // Live youpin buy_orders, structured rows (raw_response:false).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveYoupinResource) BuyOrders(ctx context.Context, p LiveYoupinBuyOrdersParams) (*LiveBuyOrdersResponse, error) {
 	return callPost[LiveBuyOrdersResponse](ctx, r.c, opLiveYoupinBuyOrders, p, p.Cursor)
 }
@@ -839,8 +1108,6 @@ func (r *LiveYoupinResource) BuyOrdersIter(ctx context.Context, p LiveYoupinBuyO
 // Catalog choices for one request field of live youpin buy_orders.
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveYoupinResource) BuyOrdersOptions(ctx context.Context, p LiveYoupinBuyOrdersOptionsParams) (*LiveOptionsResponse, error) {
 	return callPost[LiveOptionsResponse](ctx, r.c, opLiveYoupinBuyOrdersOptions, p, p.Cursor)
 }
@@ -865,12 +1132,10 @@ func (r *LiveYoupinResource) BuyOrdersOptionsIter(ctx context.Context, p LiveYou
 }
 
 // BuyOrdersRaw calls POST /v1/live/youpin/buy_orders.
-// Live youpin buy_orders, the marketplace payload unmodified in data
+// Live youpin buy_orders, marketplace data in the raw response envelope
 // (raw_response omitted, server default true).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveYoupinResource) BuyOrdersRaw(ctx context.Context, p LiveYoupinBuyOrdersParams) (*LiveRawResponse, error) {
 	return callPost[LiveRawResponse](ctx, r.c, opLiveYoupinBuyOrdersRaw, p, p.Cursor)
 }
@@ -892,8 +1157,6 @@ func (r *LiveYoupinResource) BuyOrdersRawPages(ctx context.Context, p LiveYoupin
 // Live youpin float_rank, structured rows (raw_response:false).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveYoupinResource) FloatRank(ctx context.Context, p LiveYoupinFloatRankParams) (*LiveFloatRankResponse, error) {
 	return callPost[LiveFloatRankResponse](ctx, r.c, opLiveYoupinFloatRank, p, p.Cursor)
 }
@@ -924,8 +1187,6 @@ func (r *LiveYoupinResource) FloatRankIter(ctx context.Context, p LiveYoupinFloa
 // Catalog choices for one request field of live youpin float_rank.
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveYoupinResource) FloatRankOptions(ctx context.Context, p LiveYoupinFloatRankOptionsParams) (*LiveOptionsResponse, error) {
 	return callPost[LiveOptionsResponse](ctx, r.c, opLiveYoupinFloatRankOptions, p, p.Cursor)
 }
@@ -950,12 +1211,10 @@ func (r *LiveYoupinResource) FloatRankOptionsIter(ctx context.Context, p LiveYou
 }
 
 // FloatRankRaw calls POST /v1/live/youpin/float_rank.
-// Live youpin float_rank, the marketplace payload unmodified in data
+// Live youpin float_rank, marketplace data in the raw response envelope
 // (raw_response omitted, server default true).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveYoupinResource) FloatRankRaw(ctx context.Context, p LiveYoupinFloatRankParams) (*LiveRawResponse, error) {
 	return callPost[LiveRawResponse](ctx, r.c, opLiveYoupinFloatRankRaw, p, p.Cursor)
 }
@@ -973,12 +1232,45 @@ func (r *LiveYoupinResource) FloatRankRawPages(ctx context.Context, p LiveYoupin
 	})
 }
 
+// InspectLinks calls POST /v1/live/youpin/inspect_links.
+// Live youpin inspect_links, structured rows.
+//
+// Plans: demo, developer, scale, enterprise.
+func (r *LiveYoupinResource) InspectLinks(ctx context.Context, p LiveYoupinInspectLinksParams) (*LiveInspectLinksResponse, error) {
+	return callPost[LiveInspectLinksResponse](ctx, r.c, opLiveYoupinInspectLinks, p, p.Cursor)
+}
+
+// InspectLinksOptions calls POST /v1/live/youpin/inspect_links/options.
+// Catalog choices for one request field of live youpin inspect_links.
+//
+// Plans: demo, developer, scale, enterprise.
+func (r *LiveYoupinResource) InspectLinksOptions(ctx context.Context, p LiveYoupinInspectLinksOptionsParams) (*LiveOptionsResponse, error) {
+	return callPost[LiveOptionsResponse](ctx, r.c, opLiveYoupinInspectLinksOptions, p, p.Cursor)
+}
+
+// InspectLinksOptionsPages returns a lazy iterator over the pages of
+// live.youpin.inspect_links_options. The first request sends p; each later one
+// sends only the previous page's next_cursor to the same path, until it is
+// null. Nothing is sent for a page the loop does not reach.
+func (r *LiveYoupinResource) InspectLinksOptionsPages(ctx context.Context, p LiveYoupinInspectLinksOptionsParams) iter.Seq2[*LiveOptionsResponse, error] {
+	return pagesOf(ctx, r.c, opLiveYoupinInspectLinksOptions, p, p.Cursor, func(v *LiveOptionsResponse) *string {
+		return v.Page.NextCursor
+	})
+}
+
+// InspectLinksOptionsIter returns a lazy iterator over the options rows of
+// every page of live.youpin.inspect_links_options, in order, fetching a page
+// only when its rows are reached.
+func (r *LiveYoupinResource) InspectLinksOptionsIter(ctx context.Context, p LiveYoupinInspectLinksOptionsParams) iter.Seq2[LiveOption, error] {
+	return rowsOf(r.InspectLinksOptionsPages(ctx, p), func(v *LiveOptionsResponse) []LiveOption {
+		return v.Options
+	})
+}
+
 // ListingDetail calls POST /v1/live/youpin/listing_detail.
 // Live youpin listing_detail, structured rows (raw_response:false).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveYoupinResource) ListingDetail(ctx context.Context, p LiveYoupinListingDetailParams) (*LiveListingDetailResponse, error) {
 	return callPost[LiveListingDetailResponse](ctx, r.c, opLiveYoupinListingDetail, p, p.Cursor)
 }
@@ -987,8 +1279,6 @@ func (r *LiveYoupinResource) ListingDetail(ctx context.Context, p LiveYoupinList
 // Catalog choices for one request field of live youpin listing_detail.
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveYoupinResource) ListingDetailOptions(ctx context.Context, p LiveYoupinListingDetailOptionsParams) (*LiveOptionsResponse, error) {
 	return callPost[LiveOptionsResponse](ctx, r.c, opLiveYoupinListingDetailOptions, p, p.Cursor)
 }
@@ -1013,12 +1303,10 @@ func (r *LiveYoupinResource) ListingDetailOptionsIter(ctx context.Context, p Liv
 }
 
 // ListingDetailRaw calls POST /v1/live/youpin/listing_detail.
-// Live youpin listing_detail, the marketplace payload unmodified in data
+// Live youpin listing_detail, marketplace data in the raw response envelope
 // (raw_response omitted, server default true).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveYoupinResource) ListingDetailRaw(ctx context.Context, p LiveYoupinListingDetailParams) (*LiveRawResponse, error) {
 	return callPost[LiveRawResponse](ctx, r.c, opLiveYoupinListingDetailRaw, p, p.Cursor)
 }
@@ -1027,8 +1315,6 @@ func (r *LiveYoupinResource) ListingDetailRaw(ctx context.Context, p LiveYoupinL
 // Live youpin listings, structured rows (raw_response:false).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveYoupinResource) Listings(ctx context.Context, p LiveYoupinListingsParams) (*LiveListingsResponse, error) {
 	return callPost[LiveListingsResponse](ctx, r.c, opLiveYoupinListings, p, p.Cursor)
 }
@@ -1059,8 +1345,6 @@ func (r *LiveYoupinResource) ListingsIter(ctx context.Context, p LiveYoupinListi
 // Catalog choices for one request field of live youpin listings.
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveYoupinResource) ListingsOptions(ctx context.Context, p LiveYoupinListingsOptionsParams) (*LiveOptionsResponse, error) {
 	return callPost[LiveOptionsResponse](ctx, r.c, opLiveYoupinListingsOptions, p, p.Cursor)
 }
@@ -1085,12 +1369,10 @@ func (r *LiveYoupinResource) ListingsOptionsIter(ctx context.Context, p LiveYoup
 }
 
 // ListingsRaw calls POST /v1/live/youpin/listings.
-// Live youpin listings, the marketplace payload unmodified in data
+// Live youpin listings, marketplace data in the raw response envelope
 // (raw_response omitted, server default true).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveYoupinResource) ListingsRaw(ctx context.Context, p LiveYoupinListingsParams) (*LiveRawResponse, error) {
 	return callPost[LiveRawResponse](ctx, r.c, opLiveYoupinListingsRaw, p, p.Cursor)
 }
@@ -1112,8 +1394,6 @@ func (r *LiveYoupinResource) ListingsRawPages(ctx context.Context, p LiveYoupinL
 // Live youpin search, structured rows (raw_response:false).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveYoupinResource) Search(ctx context.Context, p LiveYoupinSearchParams) (*LiveYoupinSearchResponse, error) {
 	return callPost[LiveYoupinSearchResponse](ctx, r.c, opLiveYoupinSearch, p, p.Cursor)
 }
@@ -1135,8 +1415,6 @@ func (r *LiveYoupinResource) SearchPages(ctx context.Context, p LiveYoupinSearch
 // Catalog choices for one request field of live youpin search.
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveYoupinResource) SearchOptions(ctx context.Context, p LiveYoupinSearchOptionsParams) (*LiveOptionsResponse, error) {
 	return callPost[LiveOptionsResponse](ctx, r.c, opLiveYoupinSearchOptions, p, p.Cursor)
 }
@@ -1161,12 +1439,10 @@ func (r *LiveYoupinResource) SearchOptionsIter(ctx context.Context, p LiveYoupin
 }
 
 // SearchRaw calls POST /v1/live/youpin/search.
-// Live youpin search, the marketplace payload unmodified in data (raw_response
-// omitted, server default true).
+// Live youpin search, marketplace data in the raw response envelope
+// (raw_response omitted, server default true).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveYoupinResource) SearchRaw(ctx context.Context, p LiveYoupinSearchParams) (*LiveRawResponse, error) {
 	return callPost[LiveRawResponse](ctx, r.c, opLiveYoupinSearchRaw, p, p.Cursor)
 }
@@ -1188,8 +1464,6 @@ func (r *LiveYoupinResource) SearchRawPages(ctx context.Context, p LiveYoupinSea
 // Live youpin store, structured rows (raw_response:false).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveYoupinResource) Store(ctx context.Context, p LiveYoupinStoreParams) (*LiveListingsResponse, error) {
 	return callPost[LiveListingsResponse](ctx, r.c, opLiveYoupinStore, p, p.Cursor)
 }
@@ -1219,8 +1493,6 @@ func (r *LiveYoupinResource) StoreIter(ctx context.Context, p LiveYoupinStorePar
 // Catalog choices for one request field of live youpin store.
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveYoupinResource) StoreOptions(ctx context.Context, p LiveYoupinStoreOptionsParams) (*LiveOptionsResponse, error) {
 	return callPost[LiveOptionsResponse](ctx, r.c, opLiveYoupinStoreOptions, p, p.Cursor)
 }
@@ -1245,12 +1517,10 @@ func (r *LiveYoupinResource) StoreOptionsIter(ctx context.Context, p LiveYoupinS
 }
 
 // StoreRaw calls POST /v1/live/youpin/store.
-// Live youpin store, the marketplace payload unmodified in data (raw_response
-// omitted, server default true).
+// Live youpin store, marketplace data in the raw response envelope
+// (raw_response omitted, server default true).
 //
 // Plans: demo, developer, scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *LiveYoupinResource) StoreRaw(ctx context.Context, p LiveYoupinStoreParams) (*LiveRawResponse, error) {
 	return callPost[LiveRawResponse](ctx, r.c, opLiveYoupinStoreRaw, p, p.Cursor)
 }
@@ -1386,11 +1656,9 @@ func (r *PricesResource) LatestAll(ctx context.Context, p LatestAllParams) (*Lat
 }
 
 // CSFloat calls POST /v1/sales/csfloat.
-// One page (up to 100) of recent CSFloat sales for one item, newest first.
+// List an item's individual CSFloat sales
 //
 // Plans: scale, enterprise.
-//
-// This route is not yet in the public API docs.
 func (r *SalesResource) CSFloat(ctx context.Context, p SalesParams) (*CSFloatSalesResponse, error) {
 	return callPost[CSFloatSalesResponse](ctx, r.c, opSalesCSFloat, p, p.Cursor)
 }
@@ -1419,6 +1687,22 @@ func (r *SalesResource) CSFloatIter(ctx context.Context, p SalesParams) iter.Seq
 // Plans: demo, developer, scale, enterprise.
 func (c *Client) Schema(ctx context.Context) (*SchemaResponse, error) {
 	return callGet[SchemaResponse](ctx, c, opSchema, nil)
+}
+
+// SteamFX calls GET /v1/fx/steam.
+// Get Steam's exchange rates
+//
+// Plans: demo, developer, scale, enterprise.
+func (c *Client) SteamFX(ctx context.Context) (*SteamFXResponse, error) {
+	return callGet[SteamFXResponse](ctx, c, opSteamFX, nil)
+}
+
+// SteamFXHistory calls POST /v1/fx/steam/history.
+// Get Steam's exchange rate history
+//
+// Plans: demo, developer, scale, enterprise.
+func (c *Client) SteamFXHistory(ctx context.Context, p SteamFXHistoryParams) (*SteamFXHistoryResponse, error) {
+	return callPost[SteamFXHistoryResponse](ctx, c, opSteamFXHistory, p, "")
 }
 
 func (v *ArchiveBuffResponse) mergeChunk(src *ArchiveBuffResponse) {
@@ -1507,39 +1791,53 @@ func (v *LatestPricesResponse) chunkErrors() *[]ItemError { return &v.Errors }
 
 func (*LiveBuyOrdersResponse) isLiveResult()      {}
 func (*LiveFloatRankResponse) isLiveResult()      {}
+func (*LiveInspectLinksResponse) isLiveResult()   {}
 func (*LiveListingDetailResponse) isLiveResult()  {}
 func (*LiveListingsResponse) isLiveResult()       {}
 func (*LiveOptionsResponse) isLiveResult()        {}
+func (*LiveOverstockResponse) isLiveResult()      {}
 func (*LiveSearchResponse) isLiveResult()         {}
 func (*LiveSteamBuyOrdersResponse) isLiveResult() {}
 func (*LiveYoupinSearchResponse) isLiveResult()   {}
 
 // liveRoutes maps every path live.follow accepts to its operation and result type.
 var liveRoutes = map[string]liveRoute{
-	"/v1/live/csfloat/buy_orders":             {op: opLiveCSFloatBuyOrders, options: false, result: func() LiveResult { return new(LiveBuyOrdersResponse) }},
-	"/v1/live/csfloat/buy_orders/options":     {op: opLiveCSFloatBuyOrdersOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
-	"/v1/live/csfloat/listing_detail":         {op: opLiveCSFloatListingDetail, options: false, result: func() LiveResult { return new(LiveListingDetailResponse) }},
-	"/v1/live/csfloat/listing_detail/options": {op: opLiveCSFloatListingDetailOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
-	"/v1/live/csfloat/listings":               {op: opLiveCSFloatListings, options: false, result: func() LiveResult { return new(LiveListingsResponse) }},
-	"/v1/live/csfloat/listings/options":       {op: opLiveCSFloatListingsOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
-	"/v1/live/csfloat/store":                  {op: opLiveCSFloatStore, options: false, result: func() LiveResult { return new(LiveListingsResponse) }},
-	"/v1/live/csfloat/store/options":          {op: opLiveCSFloatStoreOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
-	"/v1/live/steam/buy_orders":               {op: opLiveSteamBuyOrders, options: false, result: func() LiveResult { return new(LiveSteamBuyOrdersResponse) }},
-	"/v1/live/steam/buy_orders/options":       {op: opLiveSteamBuyOrdersOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
-	"/v1/live/steam/listings":                 {op: opLiveSteamListings, options: false, result: func() LiveResult { return new(LiveListingsResponse) }},
-	"/v1/live/steam/listings/options":         {op: opLiveSteamListingsOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
-	"/v1/live/steam/search":                   {op: opLiveSteamSearch, options: false, result: func() LiveResult { return new(LiveSearchResponse) }},
-	"/v1/live/steam/search/options":           {op: opLiveSteamSearchOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
-	"/v1/live/youpin/buy_orders":              {op: opLiveYoupinBuyOrders, options: false, result: func() LiveResult { return new(LiveBuyOrdersResponse) }},
-	"/v1/live/youpin/buy_orders/options":      {op: opLiveYoupinBuyOrdersOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
-	"/v1/live/youpin/float_rank":              {op: opLiveYoupinFloatRank, options: false, result: func() LiveResult { return new(LiveFloatRankResponse) }},
-	"/v1/live/youpin/float_rank/options":      {op: opLiveYoupinFloatRankOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
-	"/v1/live/youpin/listing_detail":          {op: opLiveYoupinListingDetail, options: false, result: func() LiveResult { return new(LiveListingDetailResponse) }},
-	"/v1/live/youpin/listing_detail/options":  {op: opLiveYoupinListingDetailOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
-	"/v1/live/youpin/listings":                {op: opLiveYoupinListings, options: false, result: func() LiveResult { return new(LiveListingsResponse) }},
-	"/v1/live/youpin/listings/options":        {op: opLiveYoupinListingsOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
-	"/v1/live/youpin/search":                  {op: opLiveYoupinSearch, options: false, result: func() LiveResult { return new(LiveYoupinSearchResponse) }},
-	"/v1/live/youpin/search/options":          {op: opLiveYoupinSearchOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
-	"/v1/live/youpin/store":                   {op: opLiveYoupinStore, options: false, result: func() LiveResult { return new(LiveListingsResponse) }},
-	"/v1/live/youpin/store/options":           {op: opLiveYoupinStoreOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
+	"/v1/live/csfloat/buy_orders":                 {op: opLiveCSFloatBuyOrders, options: false, result: func() LiveResult { return new(LiveBuyOrdersResponse) }},
+	"/v1/live/csfloat/buy_orders/options":         {op: opLiveCSFloatBuyOrdersOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
+	"/v1/live/csfloat/listing_detail":             {op: opLiveCSFloatListingDetail, options: false, result: func() LiveResult { return new(LiveListingDetailResponse) }},
+	"/v1/live/csfloat/listing_detail/options":     {op: opLiveCSFloatListingDetailOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
+	"/v1/live/csfloat/listings":                   {op: opLiveCSFloatListings, options: false, result: func() LiveResult { return new(LiveListingsResponse) }},
+	"/v1/live/csfloat/listings/options":           {op: opLiveCSFloatListingsOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
+	"/v1/live/csfloat/store":                      {op: opLiveCSFloatStore, options: false, result: func() LiveResult { return new(LiveListingsResponse) }},
+	"/v1/live/csfloat/store/options":              {op: opLiveCSFloatStoreOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
+	"/v1/live/csmoney/bot_listing_detail":         {op: opLiveCSMoneyBotListingDetail, options: false, result: func() LiveResult { return new(LiveListingDetailResponse) }},
+	"/v1/live/csmoney/bot_listing_detail/options": {op: opLiveCSMoneyBotListingDetailOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
+	"/v1/live/csmoney/bot_listings":               {op: opLiveCSMoneyBotListings, options: false, result: func() LiveResult { return new(LiveListingsResponse) }},
+	"/v1/live/csmoney/bot_listings/options":       {op: opLiveCSMoneyBotListingsOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
+	"/v1/live/csmoney/bot_overstock":              {op: opLiveCSMoneyBotOverstock, options: false, result: func() LiveResult { return new(LiveOverstockResponse) }},
+	"/v1/live/csmoney/bot_overstock/options":      {op: opLiveCSMoneyBotOverstockOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
+	"/v1/live/csmoney/listing_detail":             {op: opLiveCSMoneyListingDetail, options: false, result: func() LiveResult { return new(LiveListingDetailResponse) }},
+	"/v1/live/csmoney/listing_detail/options":     {op: opLiveCSMoneyListingDetailOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
+	"/v1/live/csmoney/listings":                   {op: opLiveCSMoneyListings, options: false, result: func() LiveResult { return new(LiveListingsResponse) }},
+	"/v1/live/csmoney/listings/options":           {op: opLiveCSMoneyListingsOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
+	"/v1/live/steam/buy_orders":                   {op: opLiveSteamBuyOrders, options: false, result: func() LiveResult { return new(LiveSteamBuyOrdersResponse) }},
+	"/v1/live/steam/buy_orders/options":           {op: opLiveSteamBuyOrdersOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
+	"/v1/live/steam/listings":                     {op: opLiveSteamListings, options: false, result: func() LiveResult { return new(LiveListingsResponse) }},
+	"/v1/live/steam/listings/options":             {op: opLiveSteamListingsOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
+	"/v1/live/steam/search":                       {op: opLiveSteamSearch, options: false, result: func() LiveResult { return new(LiveSearchResponse) }},
+	"/v1/live/steam/search/options":               {op: opLiveSteamSearchOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
+	"/v1/live/youpin/buy_orders":                  {op: opLiveYoupinBuyOrders, options: false, result: func() LiveResult { return new(LiveBuyOrdersResponse) }},
+	"/v1/live/youpin/buy_orders/options":          {op: opLiveYoupinBuyOrdersOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
+	"/v1/live/youpin/float_rank":                  {op: opLiveYoupinFloatRank, options: false, result: func() LiveResult { return new(LiveFloatRankResponse) }},
+	"/v1/live/youpin/float_rank/options":          {op: opLiveYoupinFloatRankOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
+	"/v1/live/youpin/inspect_links":               {op: opLiveYoupinInspectLinks, options: false, result: func() LiveResult { return new(LiveInspectLinksResponse) }},
+	"/v1/live/youpin/inspect_links/options":       {op: opLiveYoupinInspectLinksOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
+	"/v1/live/youpin/listing_detail":              {op: opLiveYoupinListingDetail, options: false, result: func() LiveResult { return new(LiveListingDetailResponse) }},
+	"/v1/live/youpin/listing_detail/options":      {op: opLiveYoupinListingDetailOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
+	"/v1/live/youpin/listings":                    {op: opLiveYoupinListings, options: false, result: func() LiveResult { return new(LiveListingsResponse) }},
+	"/v1/live/youpin/listings/options":            {op: opLiveYoupinListingsOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
+	"/v1/live/youpin/search":                      {op: opLiveYoupinSearch, options: false, result: func() LiveResult { return new(LiveYoupinSearchResponse) }},
+	"/v1/live/youpin/search/options":              {op: opLiveYoupinSearchOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
+	"/v1/live/youpin/store":                       {op: opLiveYoupinStore, options: false, result: func() LiveResult { return new(LiveListingsResponse) }},
+	"/v1/live/youpin/store/options":               {op: opLiveYoupinStoreOptions, options: true, result: func() LiveResult { return new(LiveOptionsResponse) }},
 }

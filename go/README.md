@@ -1,7 +1,7 @@
 # cs2sh for Go: client for the cs2.sh CS2 price API
 
 Go module `github.com/open-mesa/cs2sh-sdks/go`, a client for the cs2.sh CS2 skin
-price API at `https://api.cs2.sh`, with prices from CSFloat, Buff163, Youpin, Steam, Skinport and C5Game.
+price API at `https://api.cs2.sh`, with prices from Youpin, BUFF, CSFloat, Steam, Skinport, C5Game, CS.MONEY, and LIS-SKINS.
 
 ## Install
 
@@ -35,7 +35,7 @@ func main() {
 		log.Fatalf("%s: no data in latest cache", name)
 	}
 	fmt.Printf("%s (prices in %s)\n", item.MarketHashName, resp.Currency)
-	for _, s := range []cs2sh.Source{cs2sh.SourceCSFloat, cs2sh.SourceYoupin, cs2sh.SourceBuff} {
+	for _, s := range []cs2sh.Source{cs2sh.SourceCSFloat, cs2sh.SourceYoupin, cs2sh.SourceBuff, cs2sh.SourceCSMoney, cs2sh.SourceLISSkins} {
 		if ask := cs2sh.BestAsk(item, s); ask != nil {
 			fmt.Printf("  %-9s ask: %.2f\n", s, *ask)
 		}
@@ -43,9 +43,31 @@ func main() {
 }
 ```
 
+## Marketplace prices
+
+`csmoney` returns the lowest Market listing and the Instant Sell price.
+`lisskins` returns the lowest listing and the listing count.
+The best ask and bid helpers exclude CS.MONEY Trade by default.
+Use `cs2sh.BestAsk(item, cs2sh.SourceCSMoneyTrade)` for an ask in trade balance.
+
+`client.Live.CSMoney` provides [live Market and trade bot listings](https://cs2.sh/docs/live-csmoney),
+listing details, and trade-in status.
+
+```go
+result, err := client.Live.CSMoney.BotListings(context.Background(), cs2sh.LiveCSMoneyBotListingsParams{
+    MarketHashName: "AK-47 | Redline (Field-Tested)",
+})
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(result.Data.Listings)
+```
+
+`client.SteamFX(ctx)` and `client.SteamFXHistory(ctx, params)` return [Steam exchange rates](https://cs2.sh/docs/fx-steam).
+
 ## Examples
 
-- [quickstart](https://github.com/open-mesa/cs2sh-sdks/blob/main/go/examples/quickstart/main.go): the latest ask for one item on CSFloat, Youpin and BUFF
+- [quickstart](https://github.com/open-mesa/cs2sh-sdks/blob/main/go/examples/quickstart/main.go): the latest ask for one item on CSFloat, Youpin, BUFF, CS.MONEY, and LIS-SKINS
 - [price_watch](https://github.com/open-mesa/cs2sh-sdks/blob/main/go/examples/price_watch/main.go): poll the latest prices of a watchlist and print each change
 - [price_history_export](https://github.com/open-mesa/cs2sh-sdks/blob/main/go/examples/price_history_export/main.go): OHLC price history and BUFF float and fade history to CSV
 - [archive_sales](https://github.com/open-mesa/cs2sh-sdks/blob/main/go/examples/archive_sales/main.go): CSFloat and Steam sale history beside archive prices, to CSV

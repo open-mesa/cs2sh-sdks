@@ -2,8 +2,9 @@
 // (https://api.cs2.sh).
 //
 // cs2.sh serves current and historical prices for Counter-Strike 2 items,
-// normalized by Steam market_hash_name and sourced from six marketplaces
-// (buff, youpin, csfloat, skinport, steam, c5game).
+// keyed by Steam market_hash_name. Sources include Youpin, BUFF, CSFloat,
+// Steam, Skinport, C5Game, CS.MONEY, and LIS-SKINS. [SourceCSMoney] quotes
+// Market prices. Pass [SourceCSMoneyTrade] explicitly for trade balance.
 //
 // # Quick start
 //
@@ -47,9 +48,10 @@
 //	c.Market.CSFloat.Latest / Market.CSFloat.History
 //	c.Archive.History / Archive.CSFloat / Archive.Steam / Archive.Buff / Archive.Youpin
 //	c.Liquidity.Items
-//	c.Schema / c.FX / c.Health / c.Account
+//	c.Schema / c.FX / c.SteamFX / c.SteamFXHistory / c.Health / c.Account
 //	c.Sales.CSFloat, with Pages and Iter
 //	c.Live.Capabilities
+//	c.Live.CSMoney.Listings / ListingDetail / BotListings / BotListingDetail / BotOverstock
 //	c.Live.<Market>.<Operation>, with Raw, Options, Pages, and Iter forms
 //	c.Live.Follow
 //

@@ -3,7 +3,7 @@
   "description": "iter() yields every sale across pages in order.",
   "operation": "sales.csfloat",
   "mode": "iter",
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {
     "market_hash_name": "A",
     "start": "2026-10-01",

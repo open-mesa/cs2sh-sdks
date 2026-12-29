@@ -1,0 +1,58 @@
+{
+  "id": "live-csmoney-bot-listing-detail",
+  "description": "live.csmoney.bot_listing_detail returns one trade row.",
+  "operation": "live.csmoney.bot_listing_detail",
+  "depends_on_unreleased": false,
+  "params": {
+    "listing": {
+      "listing_id": "54892901412"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-csmoney-bot-listing-detail.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/csmoney/bot_listing_detail",
+        "json": {
+          "listing": {
+            "listing_id": "54892901412"
+          },
+          "raw_response": false
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "data",
+          "listing",
+          "id"
+        ],
+        "equals": "54892901412"
+      },
+      {
+        "path": [
+          "data",
+          "listing",
+          "listing_type"
+        ],
+        "equals": "trade"
+      },
+      {
+        "path": [
+          "data",
+          "listing",
+          "trade",
+          "markup"
+        ],
+        "equals": 1626.24
+      }
+    ]
+  }
+}

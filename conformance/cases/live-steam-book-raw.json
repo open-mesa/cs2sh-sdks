@@ -2,7 +2,7 @@
   "id": "live-steam-book-raw",
   "description": "Steam buy_orders raw.",
   "operation": "live.steam.buy_orders_raw",
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {
     "market_hash_name": "AK-47 | Redline (Field-Tested)"
   },

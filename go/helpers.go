@@ -39,35 +39,46 @@ func sortedKeys[V any](m map[string]V) []string {
 }
 
 // PriceCarrier is the closed interface over the two latest-price shapes that
-// carry the six per-source price objects: [Item] and [Variant]. Its method is
+// carry the per-source price objects: [Item] and [Variant]. Its method is
 // unexported, so only those two types satisfy it; it lets [BestAsk] and
 // [BestBid] accept either shape.
 type PriceCarrier interface {
 	sources() sourceSet
 }
 
-// sourceSet is a view over the six per-source price pointers shared by Item
+// sourceSet is a view over the per-source price pointers shared by Item
 // and Variant.
 type sourceSet struct {
-	buff     *BuffSourcePrice
-	youpin   *YoupinSourcePrice
-	csfloat  *CSFloatSourcePrice
-	skinport *SkinportSourcePrice
-	steam    *SteamSourcePrice
-	c5game   *C5gameSourcePrice
+	buff         *BuffSourcePrice
+	youpin       *YoupinSourcePrice
+	csfloat      *CSFloatSourcePrice
+	skinport     *SkinportSourcePrice
+	steam        *SteamSourcePrice
+	c5game       *C5gameSourcePrice
+	csmoney      *CSMoneySourcePrice
+	csmoneyTrade *CSMoneyTradeSourcePrice
+	lisskins     *LISSkinsSourcePrice
 }
 
 func (i Item) sources() sourceSet {
-	return sourceSet{buff: i.Buff, youpin: i.Youpin, csfloat: i.CSFloat, skinport: i.Skinport, steam: i.Steam, c5game: i.C5game}
+	return sourceSet{
+		buff: i.Buff, youpin: i.Youpin, csfloat: i.CSFloat, skinport: i.Skinport,
+		steam: i.Steam, c5game: i.C5game, csmoney: i.CSMoney,
+		csmoneyTrade: i.CSMoneyTrade, lisskins: i.LISSkins,
+	}
 }
 
 func (v Variant) sources() sourceSet {
-	return sourceSet{buff: v.Buff, youpin: v.Youpin, csfloat: v.CSFloat, skinport: v.Skinport, steam: v.Steam, c5game: v.C5game}
+	return sourceSet{
+		buff: v.Buff, youpin: v.Youpin, csfloat: v.CSFloat, skinport: v.Skinport,
+		steam: v.Steam, c5game: v.C5game, csmoney: v.CSMoney,
+		csmoneyTrade: v.CSMoneyTrade, lisskins: v.LISSkins,
+	}
 }
 
-// bidSources are the sources whose price object carries a bid; Skinport is
-// ask-only.
-var bidSources = []Source{SourceBuff, SourceYoupin, SourceCSFloat, SourceSteam, SourceC5game}
+// CS.MONEY Trade quotes use trade balance. Include them only on explicit request.
+var askSources = []Source{SourceBuff, SourceYoupin, SourceCSFloat, SourceSkinport, SourceSteam, SourceC5game, SourceCSMoney, SourceLISSkins}
+var bidSources = []Source{SourceBuff, SourceYoupin, SourceCSFloat, SourceSteam, SourceC5game, SourceCSMoney}
 
 // quote is one source's ask, bid, and timestamps.
 type quote struct {
@@ -97,6 +108,18 @@ func (ss sourceSet) quote(s Source) (quote, bool) {
 	case SourceSteam:
 		if p := ss.steam; p != nil {
 			return quote{p.Ask, p.Bid, p.UpdatedAt, p.CollectedAt}, true
+		}
+	case SourceCSMoney:
+		if p := ss.csmoney; p != nil {
+			return quote{p.Ask, p.Bid, p.UpdatedAt, p.CollectedAt}, true
+		}
+	case SourceCSMoneyTrade:
+		if p := ss.csmoneyTrade; p != nil {
+			return quote{p.Ask, p.Bid, p.UpdatedAt, p.CollectedAt}, true
+		}
+	case SourceLISSkins:
+		if p := ss.lisskins; p != nil {
+			return quote{p.Ask, nil, p.UpdatedAt, p.CollectedAt}, true
 		}
 	case SourceC5game:
 		if p := ss.c5game; p != nil {
@@ -140,7 +163,7 @@ func (ss sourceSet) best(srcs, defaults []Source, side func(quote) *float64, bet
 }
 
 func (ss sourceSet) bestAskEntry(only []Source) *PriceEntry {
-	return ss.best(only, SourceValues(), func(q quote) *float64 { return q.ask }, func(a, b float64) bool { return a < b })
+	return ss.best(only, askSources, func(q quote) *float64 { return q.ask }, func(a, b float64) bool { return a < b })
 }
 
 func (ss sourceSet) bestBidEntry(only []Source) *PriceEntry {
@@ -155,30 +178,27 @@ func entryPrice(e *PriceEntry) *float64 {
 	return &v
 }
 
-// BestAsk returns the lowest non-nil ask across the given sources (all six
-// when none are passed). item is an [Item] or a [Variant]. It returns nil if
-// no listed source has an ask.
+// BestAsk returns the lowest ask on an item or variant, or nil if none.
+// By default it excludes SourceCSMoneyTrade, which uses trade balance.
 func BestAsk(item PriceCarrier, sources ...Source) *float64 {
 	return entryPrice(item.sources().bestAskEntry(sources))
 }
 
-// BestBid returns the highest non-nil bid across the given sources (the
-// bid-bearing buff, youpin, csfloat, steam, and c5game when none are passed;
-// Skinport is ask-only and never qualifies). item is an [Item] or a
-// [Variant]. It returns nil if none qualify.
+// BestBid returns the highest bid on an item or variant, or nil if none.
+// CS.MONEY Instant Sell is a cash bid. Pass SourceCSMoneyTrade explicitly for trade credit.
 func BestBid(item PriceCarrier, sources ...Source) *float64 {
 	return entryPrice(item.sources().bestBidEntry(sources))
 }
 
 // BestAskEntry returns the lowest-ask [PriceEntry] across the given sources
-// (all six when none are passed). Ties resolve in [SourceValues] order. nil
+// (excluding trade balance by default). Ties resolve in [SourceValues] order. nil
 // if no listed source has an ask.
 func (i Item) BestAskEntry(sources ...Source) *PriceEntry {
 	return i.sources().bestAskEntry(sources)
 }
 
 // BestBidEntry returns the highest-bid [PriceEntry] across the bid-bearing
-// sources (Skinport never qualifies). Ties resolve in source order. nil if
+// sources (excluding trade balance by default). Ties resolve in source order. nil if
 // none qualify.
 func (i Item) BestBidEntry(sources ...Source) *PriceEntry {
 	return i.sources().bestBidEntry(sources)

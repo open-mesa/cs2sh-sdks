@@ -1,0 +1,74 @@
+{
+  "id": "live-csmoney-listings",
+  "description": "live.csmoney.listings sends raw_response:false; buy_now rows link to listing_detail.",
+  "operation": "live.csmoney.listings",
+  "depends_on_unreleased": false,
+  "params": {
+    "search": "Redline"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-csmoney-listings.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/csmoney/listings",
+        "json": {
+          "search": "Redline",
+          "raw_response": false
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "market"
+        ],
+        "equals": "csmoney"
+      },
+      {
+        "path": [
+          "operation"
+        ],
+        "equals": "listings"
+      },
+      {
+        "path": [
+          "data",
+          "listings"
+        ],
+        "count": 13
+      },
+      {
+        "path": [
+          "data",
+          "listings",
+          0,
+          "listing_type"
+        ],
+        "equals": "buy_now"
+      },
+      {
+        "path": [
+          "data",
+          "listings",
+          0,
+          "detail_query",
+          "path"
+        ],
+        "equals": "/v1/live/csmoney/listing_detail"
+      },
+      {
+        "path": [
+          "page",
+          "page_size"
+        ],
+        "equals": 60
+      }
+    ]
+  }
+}

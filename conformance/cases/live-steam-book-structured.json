@@ -2,7 +2,7 @@
   "id": "live-steam-book-structured",
   "description": "Steam buy_orders structured: an aggregated book and page null.",
   "operation": "live.steam.buy_orders",
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {
     "market_hash_name": "AK-47 | Redline (Field-Tested)"
   },

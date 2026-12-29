@@ -1,0 +1,49 @@
+{
+  "id": "live-follow-structured-only",
+  "description": "live.follow adds no raw_response on the path of an operation that has one response format.",
+  "operation": "live.follow",
+  "mode": "follow",
+  "depends_on_unreleased": false,
+  "params": {
+    "path": "/v1/live/youpin/inspect_links",
+    "body": {
+      "listing_ids": [
+        "2124180122",
+        "2186606046",
+        "2197794374"
+      ]
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-youpin-inspect-links.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/youpin/inspect_links",
+        "json": {
+          "listing_ids": [
+            "2124180122",
+            "2186606046",
+            "2197794374"
+          ]
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "data",
+          "listings",
+          0,
+          "id"
+        ],
+        "equals": "2124180122"
+      }
+    ]
+  }
+}

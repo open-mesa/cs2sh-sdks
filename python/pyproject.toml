@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cs2sh"
-version = "0.1.2"
-description = "Official Python client for the cs2.sh CS2 skin price API: CSFloat, Buff163, Youpin, Steam, Skinport and C5Game prices."
+version = "0.2.0"
+description = "Official Python client for the cs2.sh CS2 skin price API: Youpin, BUFF, CSFloat, Steam, Skinport, C5Game, CS.MONEY, and LIS-SKINS prices."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
@@ -20,6 +20,8 @@ keywords = [
     "youpin",
     "skinport",
     "c5game",
+    "csmoney",
+    "lis-skins",
     "market-data",
     "api-client",
     "cs2-api",

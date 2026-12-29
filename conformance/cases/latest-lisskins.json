@@ -1,0 +1,81 @@
+{
+  "id": "latest-lisskins",
+  "description": "LIS-SKINS returns asks and listing counts on items and variants.",
+  "operation": "prices.latest",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "AK-47 | Redline (Field-Tested)",
+      "★ Bayonet | Doppler (Factory New)"
+    ],
+    "sources": [
+      "lisskins"
+    ]
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "latest-lisskins.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            "AK-47 | Redline (Field-Tested)",
+            "★ Bayonet | Doppler (Factory New)"
+          ],
+          "sources": [
+            "lisskins"
+          ]
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "AK-47 | Redline (Field-Tested)",
+          "lisskins",
+          "ask"
+        ],
+        "equals": 25.8
+      },
+      {
+        "path": [
+          "items",
+          "AK-47 | Redline (Field-Tested)",
+          "lisskins",
+          "ask_volume"
+        ],
+        "equals": 2754
+      },
+      {
+        "path": [
+          "items",
+          "★ Bayonet | Doppler (Factory New)",
+          "variants",
+          "Phase 2",
+          "lisskins",
+          "ask"
+        ],
+        "equals": 399.9
+      },
+      {
+        "path": [
+          "items",
+          "★ Bayonet | Doppler (Factory New)",
+          "variants",
+          "Phase 2",
+          "lisskins",
+          "ask_volume"
+        ],
+        "equals": 32
+      }
+    ],
+    "sleeps": []
+  }
+}

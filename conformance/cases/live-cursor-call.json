@@ -2,7 +2,7 @@
   "id": "live-cursor-call",
   "description": "A live call with cursor sends {cursor} alone, even on the structured variant.",
   "operation": "live.csfloat.listings",
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {
     "cursor": {
       "$fixture": {

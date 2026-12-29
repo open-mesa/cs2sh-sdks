@@ -1,7 +1,7 @@
 # cs2sh: Python client for the cs2.sh CS2 price API
 
 Python package `cs2sh`, a client for the cs2.sh CS2 skin price API at
-`https://api.cs2.sh`, with prices from CSFloat, Buff163, Youpin, Steam, Skinport and C5Game.
+`https://api.cs2.sh`, with prices from Youpin, BUFF, CSFloat, Steam, Skinport, C5Game, CS.MONEY, and LIS-SKINS.
 
 ## Install
 
@@ -24,14 +24,31 @@ with Client() as client:  # api_key is read from CS2SH_API_KEY when omitted
         print(f"no latest data for {ITEM!r}")
     else:
         print(item.market_hash_name)
-        print(f"  csfloat   ask = {best_ask(item, 'csfloat')}")
-        print(f"  youpin    ask = {best_ask(item, 'youpin')}")
-        print(f"  buff      ask = {best_ask(item, 'buff')}")
+        for source in ("csfloat", "youpin", "buff", "csmoney", "lisskins"):
+            print(f"  {source:<9} ask = {best_ask(item, source)}")
 ```
+
+## Marketplace prices
+
+`csmoney` returns the lowest Market listing and the Instant Sell price.
+`lisskins` returns the lowest listing and the listing count.
+The best ask and bid helpers exclude CS.MONEY Trade by default.
+Use `best_ask(item, "csmoney_trade")` for an ask in trade balance.
+
+`client.live.csmoney` provides [live Market and trade bot listings](https://cs2.sh/docs/live-csmoney),
+listing details, and trade-in status.
+
+```python
+with Client() as client:
+    result = client.live.csmoney.bot_listings(market_hash_name=ITEM)
+    print(result.data.listings)
+```
+
+`client.steam_fx()` and `client.steam_fx_history()` return [Steam exchange rates](https://cs2.sh/docs/fx-steam).
 
 ## Examples
 
-- [quickstart.py](https://github.com/open-mesa/cs2sh-sdks/blob/main/python/examples/quickstart.py): the latest ask for one item on CSFloat, Youpin and BUFF
+- [quickstart.py](https://github.com/open-mesa/cs2sh-sdks/blob/main/python/examples/quickstart.py): the latest ask for one item on CSFloat, Youpin, BUFF, CS.MONEY, and LIS-SKINS
 - [price_watch.py](https://github.com/open-mesa/cs2sh-sdks/blob/main/python/examples/price_watch.py): poll the latest prices of a watchlist and print each change
 - [price_history_export.py](https://github.com/open-mesa/cs2sh-sdks/blob/main/python/examples/price_history_export.py): OHLC price history and BUFF float and fade history to CSV
 - [archive_sales.py](https://github.com/open-mesa/cs2sh-sdks/blob/main/python/examples/archive_sales.py): CSFloat and Steam sale history beside archive prices, to CSV

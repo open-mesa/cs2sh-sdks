@@ -5,48 +5,81 @@
 // response's currency. Response enums accept unknown strings; request enums
 // are strict, so a typo is a compile error.
 
+/** A demo key's requests and limits on every endpoint except live. Present only on a demo key. */
+export interface AccountDemo {
+  /** Requests a demo key gets in total, on every endpoint except live. */
+  limit: number;
+  /** Requests the demo key has left. Absent when cs2.sh can't read it. */
+  remaining?: number | null;
+  /** The most items a demo key can send in one `items` list. */
+  max_items_per_request: number;
+  /** How many days back a demo key can read history. */
+  history_days: number;
+  /** The earliest `start` a demo key can send today, as `YYYY-MM-DD`. */
+  earliest_start: string;
+}
+
 export interface AccountEndpoint {
+  /** The HTTP method. */
   method: string;
+  /** The endpoint path. */
   path: string;
+  /** Whether the key's plan includes the endpoint. A demo key shows every endpoint as available, even with no requests or live requests left. */
   available: boolean;
-  /** The lowest paid plan that could call it; only when unavailable. */
+  /** The lowest plan that includes the endpoint. Present only when `available` is `false`. */
   plan?: string | null;
 }
 
+/** The API key that made the request. */
 export interface AccountKey {
+  /** `demo` for a free 24-hour demo key, otherwise `paid`. */
   type: AccountKeyType;
+  /** When a demo key expires. `null` for a paid key. */
   expires_at: string | null;
 }
 
-export type AccountKeyType = "paid" | "demo" | (string & {});
+export type AccountKeyType = "demo" | "paid" | (string & {});
 
+/** Your account's request limits. */
 export interface AccountLimits {
-  /** Ordinary request rate; absent when unlimited. */
+  /** Requests per second, shared by every key on your account. Live requests don't count toward it. */
   requests_per_second?: number | null;
+  /** Each live operation's per-minute limit, keyed by `<market>/<operation>`, such as `csfloat/listings`. `<market>/options` is the one limit that marketplace's `/options` paths share. Absent on a demo key. */
   live_requests_per_minute?: Record<string, number> | null;
 }
 
 export interface AccountLiveAllowance {
+  /** Requests you can send now. */
   remaining: number;
+  /** When the limit is full again. Limits refill continuously. */
   resets_at: string;
 }
 
+/** A demo key's live requests. Present only on a demo key. */
 export interface AccountLiveDemo {
+  /** Live requests a demo key gets in total. */
   limit: number;
+  /** Live requests the demo key has left. */
   remaining: number;
+  /** Live requests a demo key can send per minute. */
   requests_per_minute: number;
 }
 
-/** What the calling key can do. */
+/** The calling API key's plan, limits, and endpoint access. */
 export interface AccountResponse {
-  /** The key's plan id (developer, scale, enterprise, DEMO). */
+  /** The key's plan. A demo key's plan is `DEMO`. */
   plan: string;
+  /** The API key that made the request. */
   key: AccountKey;
+  /** Your account's request limits. */
   limits: AccountLimits;
-  /** Live allowance per market/operation (options paths share market/options). */
+  /** What's left of each live limit now, with the same keys as `limits.live_requests_per_minute`. Absent on a demo key. */
   live?: Record<string, AccountLiveAllowance> | null;
-  /** The demo key's lifetime live allowance. */
+  /** A demo key's requests and limits on every endpoint except live. Present only on a demo key. */
+  demo?: AccountDemo | null;
+  /** A demo key's live requests. Present only on a demo key. */
   live_demo?: AccountLiveDemo | null;
+  /** Every `/v1` endpoint, with each live operation as its own path. */
   endpoints: AccountEndpoint[];
 }
 
@@ -205,8 +238,8 @@ export interface ArchiveHistoryItem {
 export interface ArchiveHistoryParams {
   /** List of `market_hash_name` values (max 100). */
   items: string[];
-  /** Start date/time as YYYY-MM-DD or RFC3339, inclusive. */
-  start: string;
+  /** Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request covers 365 days back from `end` on `1h`, or all history on `1d`. */
+  start?: string;
   /** End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now. */
   end?: string;
   /** Filter to specific sources. Defaults to `aggregate` only. */
@@ -289,7 +322,7 @@ export interface ArchiveSteamBucket {
   price: number | null;
   /** Steam purchase count. */
   volume: number | null;
-  /** Steam's own price at its native precision; price is this rounded to cents. */
+  /** `price` before rounding to the cent, as Steam reports it. */
   raw_price?: number | null;
 }
 
@@ -306,8 +339,8 @@ export interface ArchiveSteamItem {
 export interface ArchiveSteamParams {
   /** List of regular `market_hash_name` values (max 100). Variants are not supported. */
   items: string[];
-  /** Start date/time as YYYY-MM-DD or RFC3339, inclusive. */
-  start: string;
+  /** Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request covers 365 days back from `end` on `1h`, or all history on `1d`. */
+  start?: string;
   /** End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now. */
   end?: string;
   /** Native Steam bucket interval. Both intervals are unlimited in range. */
@@ -416,8 +449,8 @@ export type BucketType = "base" | "float" | "fade" | "float_fade" | (string & {}
 export interface BuffHistoryParams {
   /** List of `market_hash_name` values (max 100). */
   items: string[];
-  /** Start date/time as YYYY-MM-DD or RFC3339, inclusive. */
-  start: string;
+  /** Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request covers the interval's maximum range back from `end`, or all history on `1d`. */
+  start?: string;
   /** End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now. */
   end?: string;
   /** Bucket interval. `30m` is limited to 90 days, `1h` to 365 days; `1d` is unlimited. */
@@ -565,7 +598,7 @@ export interface BuffMarketLatestItem {
 
 /** All-items BUFF float and fade range snapshot. Returned by `GET /v1/market/buff/latest`. */
 export interface BuffMarketLatestResponse {
-  /** When the response was generated. */
+  /** When cs2.sh built the snapshot the response comes from. */
   response_time: string;
   /** Currency code for every price in the response. Matches the requested `currency`; defaults to `USD`. */
   currency: string;
@@ -623,7 +656,7 @@ export interface C5gameSourcePrice {
   ask_volume?: number | null;
   /** Highest buy-order price. */
   bid?: number | null;
-  /** Units requested across C5game buy orders. */
+  /** Number of active buy orders. */
   bid_volume?: number | null;
 }
 
@@ -736,7 +769,7 @@ export interface CSFloatBuyOrdersItem {
 
 /** Current CSFloat buy-order books for every item with standing orders. Returned by `GET /v1/market/csfloat/latest`. A book expires 12 hours after its observation time, the same window as `bid` on `/v1/prices/latest`. */
 export interface CSFloatBuyOrdersLatestResponse {
-  /** When this snapshot response was generated. */
+  /** When cs2.sh built the snapshot the response comes from. */
   response_time: string;
   /** Currency code for every price in the response. Matches the requested `currency`; defaults to `USD`. */
   currency: string;
@@ -802,24 +835,39 @@ export type CSFloatOrderKind =
   | "mixed"
   | (string & {});
 
+/** One completed sale. */
 export interface CSFloatSale {
+  /** The marketplace's ID for the sale. On CSFloat it's the ID of the listing that sold. */
   sale_id: string;
+  /** When the item sold, in UTC. */
   time: string;
-  /** In the response's currency; null when no FX rate converts it. */
+  /** The sale price in the response `currency`. `null` when cs2.sh has no exchange rate for the sale's day. */
   price: number | null;
+  /** The item that sold. */
   item: SaleItem;
+  /** How the item was listed, `buy_now` or `auction`. */
   listing_type: string | null;
+  /** When the item was listed, in UTC. */
   listed_at: string | null;
 }
 
+/** Individual sales for one item, newest first. */
 export interface CSFloatSalesResponse {
+  /** The marketplace: `csfloat`. */
   market: string;
+  /** The item you requested. */
   market_hash_name: string;
+  /** The currency of every `price`. */
   currency: string;
+  /** Start of the window searched, in UTC, as you sent it or as defaulted. */
   start: string;
+  /** End of the window searched, in UTC, as you sent it or as defaulted. */
   end: string;
+  /** Up to 100 sales, newest first. `[]` means cs2.sh collected no sales in the window, not that nothing sold. */
   sales: CSFloatSale[];
+  /** Paging for the next request. `page_size` is always 100, `total_count` is always `null`, and `total_exact` is always `false`. */
   page: Page;
+  /** When cs2.sh sent the response (UTC). */
   response_time: string;
 }
 
@@ -843,6 +891,34 @@ export interface CSFloatStickerCondition {
   sId: number;
   /** Zero-based slot that must contain this sticker. If omitted, the sticker may be in any slot. */
   s?: number | null;
+}
+
+/** Price data from the CS.MONEY P2P Market. `bid` is the Instant Sell price, not a buy order. A base Doppler or Gamma Doppler item has no `bid`. An item with no Market listing can have a `bid` and no `ask`. */
+export interface CSMoneySourcePrice {
+  /** When cs2.sh read this price. CS.MONEY has no per-item update time. */
+  updated_at?: string | null;
+  /** When cs2.sh collected this price. */
+  collected_at?: string | null;
+  /** Lowest Market listing price. */
+  ask?: number | null;
+  /** Number of Market listings. */
+  ask_volume?: number | null;
+  /** Instant Sell price, what CS.MONEY pays in cash. */
+  bid?: number | null;
+}
+
+/** Price data from the CS.MONEY Trade store. Prices are CS.MONEY trade balance, not cash, and run above Market prices. */
+export interface CSMoneyTradeSourcePrice {
+  /** When cs2.sh read this price. CS.MONEY has no per-item update time. */
+  updated_at?: string | null;
+  /** When cs2.sh collected this price. */
+  collected_at?: string | null;
+  /** Trade store price in trade balance. */
+  ask?: number | null;
+  /** Number of items in stock in the Trade store. */
+  ask_volume?: number | null;
+  /** Trade-in value in trade balance. `null` when CS.MONEY offers none. */
+  bid?: number | null;
 }
 
 /** An ISO 4217 code the API can express prices in. */
@@ -913,11 +989,11 @@ export interface HealthResponse {
   last_refreshed_at: string;
   /** Whether the item schema is available. */
   schema_ready: boolean;
-  /** Marketplace health keyed by source. */
+  /** Marketplace health keyed by source, such as `buff` or `lisskins`. */
   sources: Record<string, SourceHealth>;
   /** Variant-price health keyed by source collector. */
   variants: Record<string, SourceHealth>;
-  /** Dataset health keyed by endpoint name. `fx` reports the exchange rates used for currency conversion. */
+  /** Dataset health keyed by endpoint name. `fx` reports the exchange rates used for currency conversion, and `fx/steam` reports Steam's exchange rates. `live/youpin`, `live/csfloat`, `live/steam`, and `live/csmoney` report whether live requests to that marketplace are working, and don't affect the top-level `status`. */
   endpoints: Record<string, SourceHealth>;
   stats: HealthStats;
 }
@@ -945,6 +1021,9 @@ export interface HistoryBucket {
   skinport?: SourceOHLC | null;
   c5game?: SourceOHLC | null;
   steam?: SourceOHLC | null;
+  csmoney?: SourceOHLC | null;
+  csmoney_trade?: SourceOHLC | null;
+  lisskins?: SourceOHLC | null;
 }
 
 /** OHLC time-series for a single item. */
@@ -1003,6 +1082,9 @@ export interface Item {
   skinport?: SkinportSourcePrice | null;
   c5game?: C5gameSourcePrice | null;
   steam?: SteamSourcePrice | null;
+  csmoney?: CSMoneySourcePrice | null;
+  csmoney_trade?: CSMoneyTradeSourcePrice | null;
+  lisskins?: LISSkinsSourcePrice | null;
   /** Per-variant price data for items with Doppler and Gamma Doppler phases or Case Hardened tiers. Keyed by display name. */
   variants?: Record<string, Variant> | null;
 }
@@ -1065,6 +1147,18 @@ export interface ItemLiquidityVariant {
   estimated_sale_time: EstimatedSaleTime;
 }
 
+/** The lowest LIS-SKINS listing price and the number of listings. LIS-SKINS has no buy orders. For Doppler and Gamma Doppler items, read prices by phase under `variants`. All fields on the base item are `null`. */
+export interface LISSkinsSourcePrice {
+  /** When cs2.sh read this price. LIS-SKINS has no per-item update time. */
+  updated_at?: string | null;
+  /** When cs2.sh collected this price. */
+  collected_at?: string | null;
+  /** Lowest ask price. */
+  ask?: number | null;
+  /** Number of items listed for sale. */
+  ask_volume?: number | null;
+}
+
 /** Query parameters for Get all latest prices. */
 export interface LatestAllParams {
   /** Currency for every price in the response. */
@@ -1084,7 +1178,7 @@ export interface LatestPricesParams {
 
 /** All-items snapshot. Returned by `GET /v1/prices/latest` with shared response metadata. */
 export interface LatestPricesResponse {
-  /** When the response was generated. */
+  /** When cs2.sh built the snapshot the response comes from. */
   response_time: string;
   /** Currency code for every price in the response. Matches the requested `currency`; defaults to `USD`. */
   currency: string;
@@ -1279,9 +1373,139 @@ export interface LiveCSFloatStoreParams {
   sort?: LiveSort;
 }
 
-/** Optional filters; each takes one value. */
+/** Body for POST /v1/live/csmoney/bot_listing_detail/options. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of. */
+export interface LiveCSMoneyBotListingDetailOptionsParams {
+  /** Case-insensitive text narrowing the choice labels. */
+  contains?: string;
+  /** A previous page's next_cursor. Sent alone; any other field is then omitted. */
+  cursor?: string;
+  /** Request field path whose choices to list, such as filters.weapon. */
+  field?: string;
+  listing?: LiveListingRef;
+}
+
+/** Body for POST /v1/live/csmoney/bot_listing_detail. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of. */
+export interface LiveCSMoneyBotListingDetailParams {
+  /** A previous page's next_cursor. Sent alone; any other field is then omitted. */
+  cursor?: string;
+  listing?: LiveListingRef;
+}
+
+/** Body for POST /v1/live/csmoney/bot_listings/options. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of. */
+export interface LiveCSMoneyBotListingsOptionsParams {
+  /** Case-insensitive text narrowing the choice labels. */
+  contains?: string;
+  /** A previous page's next_cursor. Sent alone; any other field is then omitted. */
+  cursor?: string;
+  /** Request field path whose choices to list, such as filters.weapon. */
+  field?: string;
+  /** Readable predicates; see the operation's request_schema. */
+  filters?: Record<string, unknown>;
+  /** Full readable item name. Where the operation accepts it (CSFloat listings), also a list of 1-50 readable selections. */
+  market_hash_name?: string;
+  /** Advanced native controls; see the operation's request_schema. */
+  market_parameters?: Record<string, unknown>;
+  /** CS.MONEY's own word search, sent as its name parameter: case-insensitive, each word matches as a prefix, StatTrak and Souvenir rows included. Never an exact-name fallback; exclusive with market_hash_name. */
+  search?: string;
+  /** Choose a ranking field; direction defaults to that field's documented direction. Item and listing-type restrictions apply. */
+  sort?: LiveSort;
+}
+
+/** Body for POST /v1/live/csmoney/bot_listings. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of. */
+export interface LiveCSMoneyBotListingsParams {
+  /** A previous page's next_cursor. Sent alone; any other field is then omitted. */
+  cursor?: string;
+  /** Readable predicates; see the operation's request_schema. */
+  filters?: Record<string, unknown>;
+  /** Full readable item name. Where the operation accepts it (CSFloat listings), also a list of 1-50 readable selections. */
+  market_hash_name?: string;
+  /** Advanced native controls; see the operation's request_schema. */
+  market_parameters?: Record<string, unknown>;
+  /** CS.MONEY's own word search, sent as its name parameter: case-insensitive, each word matches as a prefix, StatTrak and Souvenir rows included. Never an exact-name fallback; exclusive with market_hash_name. */
+  search?: string;
+  /** Choose a ranking field; direction defaults to that field's documented direction. Item and listing-type restrictions apply. */
+  sort?: LiveSort;
+}
+
+/** Body for POST /v1/live/csmoney/bot_overstock/options. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of. */
+export interface LiveCSMoneyBotOverstockOptionsParams {
+  /** Case-insensitive text narrowing the choice labels. */
+  contains?: string;
+  /** A previous page's next_cursor. Sent alone; any other field is then omitted. */
+  cursor?: string;
+  /** Request field path whose choices to list, such as filters.weapon. */
+  field?: string;
+  /** Full readable item name. Where the operation accepts it (CSFloat listings), also a list of 1-50 readable selections. */
+  market_hash_name?: string;
+}
+
+/** Body for POST /v1/live/csmoney/bot_overstock. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of. */
+export interface LiveCSMoneyBotOverstockParams {
+  /** A previous page's next_cursor. Sent alone; any other field is then omitted. */
+  cursor?: string;
+  /** Full readable item name. Where the operation accepts it (CSFloat listings), also a list of 1-50 readable selections. */
+  market_hash_name?: string;
+}
+
+/** Body for POST /v1/live/csmoney/listing_detail/options. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of. */
+export interface LiveCSMoneyListingDetailOptionsParams {
+  /** Case-insensitive text narrowing the choice labels. */
+  contains?: string;
+  /** A previous page's next_cursor. Sent alone; any other field is then omitted. */
+  cursor?: string;
+  /** Request field path whose choices to list, such as filters.weapon. */
+  field?: string;
+  listing?: LiveListingRef;
+}
+
+/** Body for POST /v1/live/csmoney/listing_detail. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of. */
+export interface LiveCSMoneyListingDetailParams {
+  /** A previous page's next_cursor. Sent alone; any other field is then omitted. */
+  cursor?: string;
+  listing?: LiveListingRef;
+}
+
+/** Body for POST /v1/live/csmoney/listings/options. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of. */
+export interface LiveCSMoneyListingsOptionsParams {
+  /** Case-insensitive text narrowing the choice labels. */
+  contains?: string;
+  /** A previous page's next_cursor. Sent alone; any other field is then omitted. */
+  cursor?: string;
+  /** Request field path whose choices to list, such as filters.weapon. */
+  field?: string;
+  /** Readable predicates; see the operation's request_schema. */
+  filters?: Record<string, unknown>;
+  /** Full readable item name. Where the operation accepts it (CSFloat listings), also a list of 1-50 readable selections. */
+  market_hash_name?: string;
+  /** Advanced native controls; see the operation's request_schema. */
+  market_parameters?: Record<string, unknown>;
+  /** CS.MONEY's own word search, sent as its name parameter: case-insensitive, each word matches as a prefix, StatTrak and Souvenir rows included. Never an exact-name fallback; exclusive with market_hash_name. */
+  search?: string;
+  /** Choose a ranking field; direction defaults to that field's documented direction. Item and listing-type restrictions apply. */
+  sort?: LiveSort;
+}
+
+/** Body for POST /v1/live/csmoney/listings. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of. */
+export interface LiveCSMoneyListingsParams {
+  /** A previous page's next_cursor. Sent alone; any other field is then omitted. */
+  cursor?: string;
+  /** Readable predicates; see the operation's request_schema. */
+  filters?: Record<string, unknown>;
+  /** Full readable item name. Where the operation accepts it (CSFloat listings), also a list of 1-50 readable selections. */
+  market_hash_name?: string;
+  /** Advanced native controls; see the operation's request_schema. */
+  market_parameters?: Record<string, unknown>;
+  /** CS.MONEY's own word search, sent as its name parameter: case-insensitive, each word matches as a prefix, StatTrak and Souvenir rows included. Never an exact-name fallback; exclusive with market_hash_name. */
+  search?: string;
+  /** Choose a ranking field; direction defaults to that field's documented direction. Item and listing-type restrictions apply. */
+  sort?: LiveSort;
+}
+
+/** Query parameters for Get the JSON schemas of every live operation. */
 export interface LiveCapabilitiesParams {
+  /** Return one marketplace only: `youpin`, `csfloat`, `steam`, or `csmoney`. */
   market?: LiveMarket;
+  /** Return one operation only, such as `listings`. */
   operation?: LiveOperation;
 }
 
@@ -1325,6 +1549,51 @@ export interface LiveFollowQuery {
   body: Record<string, unknown>;
 }
 
+/** Structured data for youpin/inspect_links. */
+export interface LiveInspectLinksData {
+  listings: LiveInspectedListing[];
+  warnings: LiveWarning[];
+}
+
+/** Live data response with structured data (LiveInspectLinksData). */
+export interface LiveInspectLinksResponse {
+  market: string;
+  operation: string;
+  data: LiveInspectLinksData;
+  /** null for operations that do not paginate. */
+  page: Page | null;
+  response_time: string;
+  /** Notes about the request itself (for example unknown_item). */
+  warnings?: LiveRequestWarning[] | null;
+}
+
+export interface LiveInspectedItem {
+  asset_id: string | null;
+  /** null when not reported; [] when confirmed absent */
+  charms: LivePlacedCharm[] | null;
+  float: number | null;
+  /** Opens the item in CS2 */
+  inspect_link: string | null;
+  /** English Steam name without a variant suffix */
+  market_hash_name: string | null;
+  name_tag: string | null;
+  paint_index: number | null;
+  paint_seed: number | null;
+  /** null when not reported; [] when confirmed absent */
+  patches: LivePatch[] | null;
+  /** null when not reported; [] when confirmed absent */
+  stickers: LivePlacedSticker[] | null;
+  /** Phase, gem or tier, such as Phase 2 or Ruby */
+  variant: string | null;
+}
+
+export interface LiveInspectedListing {
+  /** The requested listing ID */
+  id: string;
+  /** null when the listing has ended or has no inspect data */
+  item: LiveInspectedItem | null;
+}
+
 export interface LiveItem {
   asset_id: string | null;
   /** null when not reported; [] when confirmed absent */
@@ -1362,9 +1631,10 @@ export interface LiveListing {
   seller_id: string | null;
   /** Ready-to-send store request: POST body to path; null when unavailable */
   store_query: LiveFollowQuery | null;
+  trade?: LiveTrade | null;
 }
 
-/** Structured data (raw_response:false) for csfloat/listing_detail, youpin/listing_detail. */
+/** Structured data (raw_response:false) for csfloat/listing_detail, csmoney/bot_listing_detail, csmoney/listing_detail, youpin/listing_detail. */
 export interface LiveListingDetailData {
   listing: LiveListing;
   warnings: LiveWarning[];
@@ -1392,13 +1662,13 @@ export interface LiveListingRef {
 }
 
 /**
- * A native listing mode. Each operation accepts its own subset (listing_modes).
+ * A listing's mode. A request's listing_type takes only its operation's listing_modes; trade appears only on rows (CS.MONEY trade-bot items), never in a request.
  *
  * Strict for callers; response fields of this type also accept unknown strings.
  */
-export type LiveListingType = "buy_now" | "auction" | "pre_sale" | "rental";
+export type LiveListingType = "buy_now" | "auction" | "pre_sale" | "rental" | "trade";
 
-/** Structured data (raw_response:false) for csfloat/listings, csfloat/store, steam/listings, youpin/listings, youpin/store. */
+/** Structured data (raw_response:false) for csfloat/listings, csfloat/store, csmoney/bot_listings, csmoney/listings, steam/listings, youpin/listings, youpin/store. */
 export interface LiveListingsData {
   listings: LiveListing[];
   warnings: LiveWarning[];
@@ -1416,7 +1686,7 @@ export interface LiveListingsResponse {
   warnings?: LiveRequestWarning[] | null;
 }
 
-export type LiveMarket = "csfloat" | "steam" | "youpin";
+export type LiveMarket = "youpin" | "csfloat" | "steam" | "csmoney";
 
 export interface LiveMarketCapabilities {
   market: string;
@@ -1453,7 +1723,11 @@ export type LiveOperation =
   | "buy_orders"
   | "float_rank"
   | "listing_detail"
-  | "store";
+  | "inspect_links"
+  | "store"
+  | "bot_listings"
+  | "bot_listing_detail"
+  | "bot_overstock";
 
 export interface LiveOperationCapabilities {
   path: string;
@@ -1504,10 +1778,81 @@ export interface LiveOptionsResponse {
   response_time: string;
 }
 
+export interface LiveOverstock {
+  high_demand: boolean | null;
+  /** Whether the item is on the limited list */
+  limited: boolean | null;
+  /** The requested item without a variant suffix */
+  market_hash_name: string | null;
+  /** How many more the bots take; 0 or below means none */
+  overstock_difference: number | null;
+  /** Whether the marketplace's bots take the item in trade now; null when the code is unknown */
+  status: LiveOverstockStatus | null;
+  /** The requested phase, such as Phase 2 */
+  variant: string | null;
+}
+
+/** Structured data (raw_response:false) for csmoney/bot_overstock. */
+export interface LiveOverstockData {
+  overstock: LiveOverstock;
+  warnings: LiveWarning[];
+}
+
+/** Live data response with structured data (LiveOverstockData). */
+export interface LiveOverstockResponse {
+  market: string;
+  operation: string;
+  data: LiveOverstockData;
+  /** null for operations that do not paginate. */
+  page: Page | null;
+  response_time: string;
+  /** Notes about the request itself (for example unknown_item). */
+  warnings?: LiveRequestWarning[] | null;
+}
+
+/** Whether the marketplace's trade bots take an item now. */
+export type LiveOverstockStatus =
+  | "unavailable"
+  | "overstock"
+  | "untradable"
+  | "tradable"
+  | "high_demand"
+  | "gone"
+  | "inaccessible"
+  | "reserved"
+  | (string & {});
+
 export interface LivePatch {
   /** Readable name, as accepted by filters */
   name: string | null;
   slot: number | null;
+}
+
+export interface LivePlacedCharm {
+  /** Readable name, as accepted by filters */
+  name: string | null;
+  /** Position on the weapon */
+  offset_x: number | null;
+  /** Position on the weapon */
+  offset_y: number | null;
+  /** Position on the weapon */
+  offset_z: number | null;
+  pattern: number | null;
+  slot: number | null;
+}
+
+export interface LivePlacedSticker {
+  /** Readable name, as accepted by filters */
+  name: string | null;
+  /** Horizontal offset from the slot's default position */
+  offset_x: number | null;
+  /** Vertical offset from the slot's default position */
+  offset_y: number | null;
+  /** Degrees */
+  rotation: number | null;
+  slot: number | null;
+  /** Scrape amount 0-1 where reported */
+  wear: number | null;
 }
 
 export interface LivePreSale {
@@ -1536,7 +1881,7 @@ export interface LiveRanking {
   rank: number | null;
 }
 
-/** A live data response. data is the marketplace payload, unmodified. */
+/** A live data response. data contains the marketplace payload. */
 export interface LiveRawResponse {
   market: string;
   operation: string;
@@ -1744,6 +2089,19 @@ export interface LiveSticker {
   wear: number | null;
 }
 
+export interface LiveTrade {
+  /** The bot's base trade price before its markup */
+  base_price: number | null;
+  /** SteamID64 of the bot holding the item */
+  bot_steam_id: string | null;
+  /** When the trade lock ends; null when not locked */
+  lock_expires_at: string | null;
+  /** The markup the marketplace adds to the base price */
+  markup: number | null;
+  /** Premiums for float, stickers, charms or pattern; null when none */
+  overpay: number | null;
+}
+
 export interface LiveWarning {
   code: LiveWarningCode;
   field: string | null;
@@ -1826,6 +2184,26 @@ export interface LiveYoupinFloatRankParams {
   market_parameters?: Record<string, unknown>;
   /** Choose a ranking field; direction defaults to that field's documented direction. Item and listing-type restrictions apply. */
   sort?: LiveSort;
+}
+
+/** Body for POST /v1/live/youpin/inspect_links/options. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of. */
+export interface LiveYoupinInspectLinksOptionsParams {
+  /** Case-insensitive text narrowing the choice labels. */
+  contains?: string;
+  /** A previous page's next_cursor. Sent alone; any other field is then omitted. */
+  cursor?: string;
+  /** Request field path whose choices to list, such as filters.weapon. */
+  field?: string;
+  /** 1 to 100 Youpin listing IDs, each a listings row's id. */
+  listing_ids?: string[];
+}
+
+/** Body for POST /v1/live/youpin/inspect_links. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of. */
+export interface LiveYoupinInspectLinksParams {
+  /** A previous page's next_cursor. Sent alone; any other field is then omitted. */
+  cursor?: string;
+  /** 1 to 100 Youpin listing IDs, each a listings row's id. */
+  listing_ids?: string[];
 }
 
 /** Body for POST /v1/live/youpin/listing_detail/options. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of. */
@@ -2003,24 +2381,27 @@ export interface MarketLatestParams {
   currency?: Currency;
 }
 
-/** Continuation state of a paginated response. Send next_cursor alone as {cursor} to the same path. */
+/** Paging for live and individual-sales responses. */
 export interface Page {
-  /** Rows per page; fixed by the server. */
+  /** Rows in a full page, fixed for each operation. A page can hold fewer. */
   page_size: number | null;
+  /** `true` when another page exists. */
   has_next: boolean;
-  /** Opaque continuation; null on the last page. */
+  /** The cursor for the next page. Send it as `cursor`, alone, to the same path. `null` on the last page. */
   next_cursor: string | null;
-  /** Fixed expiry of the whole cursor chain; null on the last page. */
+  /** When `next_cursor` stops working, the same on every page. After that, send the original request again. */
   cursor_expires_at: string | null;
+  /** The total number of results, when the marketplace reports one. */
   total_count: number | null;
+  /** `true` when `total_count` is exact. When it's `false`, follow `has_next` instead of `total_count`. */
   total_exact: boolean | null;
 }
 
 export interface PricesHistoryParams {
   /** List of `market_hash_name` values (max 100). */
   items: string[];
-  /** Start date/time as YYYY-MM-DD or RFC3339, inclusive. */
-  start: string;
+  /** Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request covers the interval's maximum range back from `end`, or all history on `1d`. */
+  start?: string;
   /** End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now. */
   end?: string;
   /** Filter to specific sources. Defaults to all sources. */
@@ -2038,50 +2419,71 @@ export interface PricesHistoryParams {
  */
 export type PricesInterval = "5m" | "30m" | "1h" | "1d";
 
+/** An attached charm. */
 export interface SaleCharm {
+  /** The charm's name. */
   name: string | null;
+  /** The slot it occupies. `null` when the marketplace doesn't report it. */
   slot: number | null;
+  /** The charm's pattern. */
   pattern: number | null;
 }
 
+/** The item in a sale. A value the marketplace didn't report is `null`. */
 export interface SaleItem {
+  /** The item's Steam asset ID. */
   asset_id: string | null;
+  /** The item's float. */
   float: number | null;
+  /** The paint seed, which identifies the pattern. */
   paint_seed: number | null;
+  /** The paint index, which identifies the finish. */
   paint_index: number | null;
+  /** The variant that sold, such as `Phase 2`. */
   variant: string | null;
-  /** null when not reported; [] when none. */
+  /** Applied stickers, or `null` when the item has none. */
   stickers: SaleSticker[] | null;
-  /** null when not reported; [] when none. */
+  /** Attached charms. `[]` when the item has none, and `null` when the marketplace didn't say. */
   charms: SaleCharm[] | null;
-  /** null when not reported; [] when none. */
+  /** Applied patches. `[]` when the item has none, and `null` when the marketplace didn't say. */
   patches: SalePatch[] | null;
 }
 
+/** An applied patch. */
 export interface SalePatch {
+  /** The patch's name. */
   name: string | null;
+  /** The slot it occupies. `null` when the marketplace doesn't report it. */
   slot: number | null;
 }
 
+/** An applied sticker on a sold item. */
 export interface SaleSticker {
+  /** The sticker's name, as the marketplace labels it. */
   name: string | null;
+  /** The slot the sticker is applied to. Slots can repeat. */
   slot: number | null;
+  /** The sticker's wear, from 0 to 1. CSFloat reports no wear for an unscraped sticker, so `wear` is `null` for it and never `0`. */
   wear: number | null;
+  /** The sticker's horizontal placement. Present only when CSFloat reports a placement. */
   offset_x?: number | null;
+  /** The sticker's vertical placement. Present only when CSFloat reports a placement. */
   offset_y?: number | null;
+  /** The sticker's rotation. Present only when CSFloat reports a placement. */
   rotation?: number | null;
 }
 
-/** First page: market_hash_name with optional start, end, currency. Later pages: cursor alone. */
+/** Request body for `POST /v1/sales/csfloat`. */
 export interface SalesParams {
-  /** Required on a first request. */
+  /** One item's full `market_hash_name`, required on the first request. A variant name, such as one ending in ` | Phase 2`, returns only that variant's sales. */
   market_hash_name?: string;
-  /** UTC date or RFC 3339 timestamp; inclusive. */
+  /** Start of the window, inclusive, as a UTC date such as `2026-11-01` or an RFC 3339 timestamp. Without it, the window starts 7 days before `end`. */
   start?: string;
-  /** UTC date or RFC 3339 timestamp; exclusive. */
+  /** End of the window, exclusive, in the same forms as `start`. It can't be in the future. Without it, the window ends now. */
   end?: string;
+  /** The currency for `price`. Without it, `price` is. */
   currency?: Currency;
-  /** A previous page's next_cursor; send alone. */
+  /** The `page.next_cursor` from the previous page, sent as the only field. */
   cursor?: string;
 }
 
@@ -2294,7 +2696,16 @@ export interface SkinportSourcePrice {
 }
 
 /** A normalized price source. */
-export type Source = "buff" | "youpin" | "csfloat" | "skinport" | "steam" | "c5game";
+export type Source =
+  | "buff"
+  | "youpin"
+  | "csfloat"
+  | "skinport"
+  | "steam"
+  | "c5game"
+  | "csmoney"
+  | "csmoney_trade"
+  | "lisskins";
 
 /** Freshness and status for one source, variant collector, or endpoint dataset. */
 export interface SourceHealth {
@@ -2336,11 +2747,70 @@ export interface SourceOHLC {
   close_time?: string | null;
 }
 
+export interface SteamFXHistoryParams {
+  /** Start date/time as YYYY-MM-DD or RFC3339. The response begins with the rates in effect at that time. Without it, the request covers all history. */
+  start?: string;
+  /** End date/time as YYYY-MM-DD or RFC3339, inclusive. Defaults to now. */
+  end?: string;
+}
+
+/** Response shape for `POST /v1/fx/steam/history`. `data` is empty when the range ends before history starts. */
+export interface SteamFXHistoryResponse {
+  /** When the response was generated. */
+  response_time: string;
+  /** Base currency (always `USD`). */
+  base: string;
+  /** Start of the queried range. */
+  start: string;
+  /** End of the queried range. */
+  end: string;
+  /** Number of sets of rates in `data`. */
+  count: number;
+  /** Each set of rates Steam used in the range, oldest first. */
+  data: SteamFXRates[];
+}
+
+/** One set of Steam exchange rates. Each set applies from its `updated_at` until the next set's `updated_at`. */
+export interface SteamFXRates {
+  /** When cs2.sh first saw Steam use these rates. */
+  updated_at: string;
+  /** When cs2.sh last confirmed that Steam still used them. */
+  collected_at: string;
+  /** Units of each currency per 1 USD, keyed by currency code. */
+  rates: Record<string, number>;
+  /** The lowest rate Steam can be using for each currency, keyed by currency code. */
+  rates_low: Record<string, number>;
+  /** The highest rate Steam can be using for each currency, keyed by currency code. */
+  rates_high: Record<string, number>;
+  /** The currencies whose `rates` value is Steam's exact rate. For any other currency, `rates` is an estimate between `rates_low` and `rates_high`. */
+  exact: string[];
+}
+
+/** Steam's current exchange rates. Returned by `GET /v1/fx/steam`. */
+export interface SteamFXResponse {
+  /** Base currency (always `USD`). */
+  base: string;
+  /** When cs2.sh first saw Steam use these rates. */
+  updated_at: string;
+  /** When cs2.sh last confirmed that Steam still uses them. */
+  collected_at: string;
+  /** `false` when the rates were last confirmed more than 45 minutes ago. The endpoint keeps returning them for up to 24 hours. */
+  fresh: boolean;
+  /** Units of each currency per 1 USD, keyed by currency code. */
+  rates: Record<string, number>;
+  /** The lowest rate Steam can be using for each currency, keyed by currency code. */
+  rates_low: Record<string, number>;
+  /** The highest rate Steam can be using for each currency, keyed by currency code. */
+  rates_high: Record<string, number>;
+  /** The currencies whose `rates` value is Steam's exact rate. For any other currency, `rates` is an estimate between `rates_low` and `rates_high`. */
+  exact: string[];
+}
+
 export interface SteamHistoryParams {
   /** List of regular `market_hash_name` values (max 100). Variants are not supported. */
   items: string[];
-  /** Start date/time as YYYY-MM-DD or RFC3339, inclusive. */
-  start: string;
+  /** Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request covers the interval's maximum range back from `end`, or all history on `1d`. */
+  start?: string;
   /** End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now. */
   end?: string;
   /** Bucket interval. `1h` is limited to 90 days; `1d` is unlimited. */
@@ -2426,7 +2896,7 @@ export interface SteamOrderbookItem {
 
 /** Latest Steam orderbook snapshot for all tracked regular items. Returned by `GET /v1/market/steam/latest`; variants are not supported. */
 export interface SteamOrderbookLatestResponse {
-  /** When this snapshot response was generated. */
+  /** When cs2.sh built the snapshot the response comes from. */
   response_time: string;
   /** Currency code for every price in the response. Matches the requested `currency`; defaults to `USD`. */
   currency: string;
@@ -2464,7 +2934,7 @@ export interface SteamSourcePrice {
   bid_volume?: number | null;
 }
 
-/** A variant of an item (Doppler or Gamma Doppler phase or Case Hardened tier). `youpin` includes `ask`, `bid`, and `bid_volume` on every Doppler and Gamma Doppler phase, with `ask_volume` on most items. */
+/** A variant of an item (Doppler or Gamma Doppler phase or Case Hardened tier). `youpin` includes `ask`, `bid`, and `bid_volume` on every Doppler and Gamma Doppler phase, with `ask_volume` on most items. Case Hardened tiers have no `steam`, `csmoney`, `csmoney_trade`, or `lisskins` price. */
 export interface Variant {
   /** The base item's `market_hash_name`. The full variant name is `name`. */
   market_hash_name: string;
@@ -2480,6 +2950,9 @@ export interface Variant {
   skinport?: SkinportSourcePrice | null;
   c5game?: C5gameSourcePrice | null;
   steam?: SteamSourcePrice | null;
+  csmoney?: CSMoneySourcePrice | null;
+  csmoney_trade?: CSMoneyTradeSourcePrice | null;
+  lisskins?: LISSkinsSourcePrice | null;
 }
 
 /** The stable code of a variant. */

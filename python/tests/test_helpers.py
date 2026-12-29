@@ -65,13 +65,9 @@ def _raw_variant(mhn: str, display_name: str) -> dict[str, Any]:
 # --------------------------------------------------------------------------- #
 
 
-def test_only_skinport_is_ask_only() -> None:
-    """The bid-bearing vocabulary is every source except skinport.
-
-    csfloat bids come from its buy orders, so it is no longer ask-only. This
-    single fact drives the exclusion assertions in the best_bid tests below.
-    """
-    assert set(ALL_SOURCES) - set(BID_SOURCES) == {"skinport"}
+def test_ask_only_sources() -> None:
+    assert set(ALL_SOURCES) - set(BID_SOURCES) == {"skinport", "lisskins"}
+    assert {"csmoney", "csmoney_trade"} <= set(BID_SOURCES)
     assert "csfloat" in BID_SOURCES
 
 
@@ -216,7 +212,7 @@ def test_best_entry_specific_source() -> None:
             )
         else:
             assert entry is None
-    # skinport is the only permanently ask-only source.
+    # Ask-only sources never return a bid.
     assert best_bid_entry(item, "skinport") is None
 
 
@@ -286,3 +282,26 @@ def test_get_variant_unknown_or_no_variants_returns_none() -> None:
     assert get_variant(item, "totally_made_up") is None
     plain = _latest().items[AWP]
     assert get_variant(plain, "blackpearl") is None
+
+
+def test_market_and_trade_quotes() -> None:
+    name = "AK-47 | Redline (Field-Tested)"
+    cs = load("latest-csmoney.json")
+    item = LatestPricesResponse.model_validate(cs).items[name]
+    raw = cs["items"][name]
+    assert best_bid(item) == raw["csmoney"]["bid"]
+    assert best_ask(item) == raw["csmoney"]["ask"]
+    assert best_bid(item, "csmoney_trade") == raw["csmoney_trade"]["bid"]
+    assert best_ask(item, "csmoney_trade") == raw["csmoney_trade"]["ask"]
+    trade = item.model_copy(update={"csmoney": None})
+    assert best_ask(trade) is None
+    assert best_bid(trade) is None
+
+    lis = load("latest-lisskins.json")
+    items = LatestPricesResponse.model_validate(lis).items
+    assert best_ask(items[name]) == lis["items"][name]["lisskins"]["ask"]
+    assert best_bid(items[name], "lisskins") is None
+    knife = "★ Bayonet | Doppler (Factory New)"
+    phase = get_variant(items[knife], "p2")
+    assert phase is not None
+    assert best_ask(phase) == lis["items"][knife]["variants"]["Phase 2"]["lisskins"]["ask"]

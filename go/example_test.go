@@ -101,7 +101,7 @@ func ExamplePricesResource_History() {
 	}
 }
 
-// ExampleBestAsk reads the lowest ask across all six sources, then across a
+// ExampleBestAsk reads the lowest ask across the default sources, then across a
 // restricted source set. Item and Variant both satisfy PriceCarrier, so the
 // same helper works on Doppler phases and Case Hardened tiers.
 func ExampleBestAsk() {

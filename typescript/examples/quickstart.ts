@@ -1,7 +1,7 @@
 import { Client, bestAsk, bestBid } from "@cs2sh/client";
 
 const ITEM = "AK-47 | Redline (Field-Tested)";
-const COMPARE_SOURCES = ["csfloat", "youpin", "buff"] as const;
+const COMPARE_SOURCES = ["csfloat", "youpin", "buff", "csmoney", "lisskins"] as const;
 
 type PriceCarrier = Parameters<typeof bestAsk>[0];
 

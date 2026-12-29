@@ -1,7 +1,6 @@
 # Publishes all three SDKs for a tag vX.Y.Z equal to VERSION.
 #
-# The publish jobs run in the `release` environment, whose required reviewer
-# approves them. Nothing here holds a token: npm and PyPI accept this
+# Publish jobs use the tag-restricted `release` environment. npm and PyPI accept this
 # workflow through trusted publishing (OIDC), and the Go module is published
 # by pushing the tag go/vX.Y.Z at the same commit.
 name: release

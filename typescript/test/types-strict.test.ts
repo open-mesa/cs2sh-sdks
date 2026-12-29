@@ -28,27 +28,47 @@ import { expectNumberAt, fixtureJson, jsonPath, objectAt } from "./support/fixtu
 import { loadFixture } from "./support/loadFixture.js";
 
 /**
- * Compile-time regression: `prices.history` takes the STRICT six-source union for
+ * Compile-time regression: `prices.history` takes the STRICT nine-source union for
  * `sources`, so a typo is a build error. This file is type-checked by
  * `tsc --noEmit` (tsconfig includes `test/`); before the fix `sources` was the
  * lenient `Source[]`, which would have made the `@ts-expect-error` below an
  * unused-directive failure.
  */
 describe("PricesHistoryParams.sources strict union", () => {
-  it("accepts the six known sources and rejects unknown strings", () => {
+  it("accepts the nine known sources and rejects unknown strings", () => {
     const ok: PricesHistoryParams = {
       items: ["x"],
       start: "2026-01-01",
-      sources: ["buff", "youpin", "csfloat", "skinport", "steam", "c5game"],
+      sources: [
+        "buff",
+        "youpin",
+        "csfloat",
+        "skinport",
+        "steam",
+        "c5game",
+        "csmoney",
+        "csmoney_trade",
+        "lisskins",
+      ],
     };
-    expect(ok.sources).toHaveLength(6);
+    expect(ok.sources).toHaveLength(9);
 
     // @ts-expect-error - "buf" is not a Source (strict union catches the typo).
     const bad: PricesHistoryParams = { items: ["x"], start: "2026-01-01", sources: ["buf"] };
     expect(bad.sources).toEqual(["buf"]);
 
-    const all: Source[] = ["buff", "youpin", "csfloat", "skinport", "steam", "c5game"];
-    expect(all).toHaveLength(6);
+    const all: Source[] = [
+      "buff",
+      "youpin",
+      "csfloat",
+      "skinport",
+      "steam",
+      "c5game",
+      "csmoney",
+      "csmoney_trade",
+      "lisskins",
+    ];
+    expect(all).toHaveLength(9);
   });
 });
 
@@ -61,7 +81,7 @@ describe("request currency and CSFloat interval are strict unions", () => {
     const lower: MarketLatestParams = { currency: "eur" };
     // @ts-expect-error: unsupported currency.
     const unknown: LatestPricesParams = { items: ["x"], currency: "BTC" };
-    // @ts-expect-error: latest prices sources are the strict six.
+    // @ts-expect-error: latest prices sources are the strict nine.
     const badSource: LatestPricesParams = { items: ["x"], sources: ["steamdt"] };
     expect([lower, unknown, badSource]).toHaveLength(3);
   });
@@ -135,13 +155,13 @@ describe("best-of helpers take the strict Source union", () => {
   const item = latest.items[AWP];
   const rawItem = objectAt(rawLatest, `items.${AWP}`);
 
-  it("accepts the six sources and rejects internal/unknown strings", () => {
+  it("accepts the nine sources and rejects internal/unknown strings", () => {
     expectNumberAt(bestAsk(item, "buff"), rawItem, "buff.ask");
     expectNumberAt(bestBidEntry(item, "c5game")?.price, rawItem, "c5game.bid");
 
     // @ts-expect-error - "steamdt" is internal-only, not a Source.
     bestAsk(item, "steamdt");
-    // @ts-expect-error - bestBid takes the strict six-source union.
+    // @ts-expect-error - bestBid takes the strict nine-source union.
     bestBid(item, "steamdt");
     // @ts-expect-error - the entry helpers are strict too.
     bestAskEntry(item, "steamdt");
@@ -149,9 +169,17 @@ describe("best-of helpers take the strict Source union", () => {
     bestBidEntry(item, "steamdt");
   });
 
-  it("exports skinport as the ONLY ask-only source", () => {
-    expect(ASK_ONLY_SOURCES).toEqual(["skinport"]);
-    expect(BID_SOURCES).toEqual(["buff", "youpin", "csfloat", "steam", "c5game"]);
+  it("distinguishes the two ask-only sources", () => {
+    expect(ASK_ONLY_SOURCES).toEqual(["skinport", "lisskins"]);
+    expect(BID_SOURCES).toEqual([
+      "buff",
+      "youpin",
+      "csfloat",
+      "steam",
+      "c5game",
+      "csmoney",
+      "csmoney_trade",
+    ]);
     // The two sets partition SOURCES: every source is bid-bearing or ask-only.
     expect([...BID_SOURCES, ...ASK_ONLY_SOURCES].sort()).toEqual([...SOURCES].sort());
   });
@@ -164,7 +192,7 @@ describe("best-of helpers take the strict Source union", () => {
     expectNumberAt(bestBid(item, "csfloat"), rawItem, "csfloat.bid");
     expect(jsonPath(rawItem, "csfloat.bid_volume")).toBeUndefined();
 
-    // Only skinport comes back null when asked for a bid explicitly.
+    // A bid requires both source support and a quote.
     for (const source of SOURCES) {
       const askOnly = ASK_ONLY_SOURCES.includes(source);
       expect(bestBid(item, source) === null).toBe(

@@ -27,6 +27,7 @@ __all__ = [
     "LiveMarket",
     "LiveOperation",
     "LiveOptionsCompleteness",
+    "LiveOverstockStatus",
     "LiveSortDirection",
     "LiveSortField",
     "LiveWarningCode",
@@ -37,7 +38,7 @@ __all__ = [
     "VersionCode",
 ]
 
-AccountKeyType = Literal["paid", "demo"]
+AccountKeyType = Literal["demo", "paid"]
 """Response-side: the server may send values not listed here."""
 
 ArchiveInterval = Literal["1h", "1d"]
@@ -135,15 +136,43 @@ LiquidityBucket = Literal[
 Response-side: the server may send values not listed here.
 """
 
-LiveListingType = Literal["buy_now", "auction", "pre_sale", "rental"]
-"""A native listing mode. Each operation accepts its own subset (listing_modes)."""
+LiveListingType = Literal["buy_now", "auction", "pre_sale", "rental", "trade"]
+"""A listing's mode. A request's listing_type takes only its operation's listing_modes; trade
+appears only on rows (CS.MONEY trade-bot items), never in a request.
+"""
 
-LiveMarket = Literal["csfloat", "steam", "youpin"]
+LiveMarket = Literal["youpin", "csfloat", "steam", "csmoney"]
 
-LiveOperation = Literal["listings", "search", "buy_orders", "float_rank", "listing_detail", "store"]
+LiveOperation = Literal[
+    "listings",
+    "search",
+    "buy_orders",
+    "float_rank",
+    "listing_detail",
+    "inspect_links",
+    "store",
+    "bot_listings",
+    "bot_listing_detail",
+    "bot_overstock",
+]
 
 LiveOptionsCompleteness = Literal["complete", "partial"]
 """Response-side: the server may send values not listed here."""
+
+LiveOverstockStatus = Literal[
+    "unavailable",
+    "overstock",
+    "untradable",
+    "tradable",
+    "high_demand",
+    "gone",
+    "inaccessible",
+    "reserved",
+]
+"""Whether the marketplace's trade bots take an item now.
+
+Response-side: the server may send values not listed here.
+"""
 
 LiveSortDirection = Literal["asc", "desc"]
 
@@ -184,7 +213,17 @@ SchemaVariantFamily = Literal["doppler", "gamma_doppler", "case_hardened"]
 Response-side: the server may send values not listed here.
 """
 
-Source = Literal["buff", "youpin", "csfloat", "skinport", "steam", "c5game"]
+Source = Literal[
+    "buff",
+    "youpin",
+    "csfloat",
+    "skinport",
+    "steam",
+    "c5game",
+    "csmoney",
+    "csmoney_trade",
+    "lisskins",
+]
 """A normalized price source."""
 
 SteamInterval = Literal["1h", "1d"]

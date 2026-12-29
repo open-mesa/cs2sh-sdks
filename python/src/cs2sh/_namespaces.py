@@ -49,18 +49,22 @@ from .models import (
     LiveCapabilitiesResponse,
     LiveFloatRankResponse,
     LiveFollowQuery,
+    LiveInspectLinksResponse,
     LiveListing,
     LiveListingDetailResponse,
     LiveListingsResponse,
     LiveMarketItem,
     LiveOption,
     LiveOptionsResponse,
+    LiveOverstockResponse,
     LiveRanking,
     LiveRawResponse,
     LiveSearchResponse,
     LiveSteamBuyOrdersResponse,
     LiveYoupinSearchResponse,
     SchemaResponse,
+    SteamFXHistoryResponse,
+    SteamFXResponse,
     SteamOrderbookHistoryResponse,
     SteamOrderbookLatestResponse,
 )
@@ -93,8 +97,6 @@ class LiveCSFloatBuyOrdersOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/csfloat/buy_orders/options``. With ``cursor`` set, only the cursor is
         sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             contains: Case-insensitive text narrowing the choice labels.
@@ -135,8 +137,6 @@ class LiveCSFloatBuyOrdersOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/csfloat/buy_orders/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -166,8 +166,6 @@ class LiveCSFloatBuyOrdersOptionsEndpoint(_Namespace):
         """Every row at ``options`` of every page, lazily (see ``pages()``).
 
         ``POST /v1/live/csfloat/buy_orders/options``.
-
-        This route is not yet in the public API docs.
 
         Takes the same arguments as calling the endpoint.
         """
@@ -204,8 +202,6 @@ class LiveCSFloatListingDetailOptionsEndpoint(_Namespace):
         ``POST /v1/live/csfloat/listing_detail/options``. With ``cursor`` set, only the
         cursor is sent.
 
-        This route is not yet in the public API docs.
-
         Args:
             contains: Case-insensitive text narrowing the choice labels.
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -238,8 +234,6 @@ class LiveCSFloatListingDetailOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/csfloat/listing_detail/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -265,8 +259,6 @@ class LiveCSFloatListingDetailOptionsEndpoint(_Namespace):
         """Every row at ``options`` of every page, lazily (see ``pages()``).
 
         ``POST /v1/live/csfloat/listing_detail/options``.
-
-        This route is not yet in the public API docs.
 
         Takes the same arguments as calling the endpoint.
         """
@@ -301,8 +293,6 @@ class LiveCSFloatListingsEndpoint(_Namespace):
 
         ``POST /v1/live/csfloat/listings``. Sends ``raw_response: false``. With ``cursor``
         set, only the cursor is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -340,8 +330,6 @@ class LiveCSFloatListingsEndpoint(_Namespace):
 
         ``POST /v1/live/csfloat/listings``. Sends ``raw_response: false``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -369,8 +357,6 @@ class LiveCSFloatListingsEndpoint(_Namespace):
         """Every row at ``data.listings`` of every page, lazily (see ``pages()``).
 
         ``POST /v1/live/csfloat/listings``. Sends ``raw_response: false``.
-
-        This route is not yet in the public API docs.
 
         Takes the same arguments as calling the endpoint.
         """
@@ -408,8 +394,6 @@ class LiveCSFloatListingsOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/csfloat/listings/options``. With ``cursor`` set, only the cursor is
         sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             contains: Case-insensitive text narrowing the choice labels.
@@ -455,8 +439,6 @@ class LiveCSFloatListingsOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/csfloat/listings/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -489,8 +471,6 @@ class LiveCSFloatListingsOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/csfloat/listings/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._iter(
@@ -521,12 +501,10 @@ class LiveCSFloatListingsRawEndpoint(_Namespace):
         market_parameters: Optional[Mapping[str, Any]] = None,
         sort: Optional[LiveSort] = None,
     ) -> LiveRawResponse:
-        """Live csfloat listings, the marketplace payload unmodified in data (raw_response
+        """Live csfloat listings, marketplace data in the raw response envelope (raw_response
         omitted, server default true).
 
         ``POST /v1/live/csfloat/listings``. With ``cursor`` set, only the cursor is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -564,8 +542,6 @@ class LiveCSFloatListingsRawEndpoint(_Namespace):
 
         ``POST /v1/live/csfloat/listings``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -601,8 +577,6 @@ class LiveCSFloatStoreEndpoint(_Namespace):
 
         ``POST /v1/live/csfloat/store``. Sends ``raw_response: false``. With ``cursor`` set,
         only the cursor is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -643,8 +617,6 @@ class LiveCSFloatStoreEndpoint(_Namespace):
 
         ``POST /v1/live/csfloat/store``. Sends ``raw_response: false``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -674,8 +646,6 @@ class LiveCSFloatStoreEndpoint(_Namespace):
         """Every row at ``data.listings`` of every page, lazily (see ``pages()``).
 
         ``POST /v1/live/csfloat/store``. Sends ``raw_response: false``.
-
-        This route is not yet in the public API docs.
 
         Takes the same arguments as calling the endpoint.
         """
@@ -715,8 +685,6 @@ class LiveCSFloatStoreOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/csfloat/store/options``. With ``cursor`` set, only the cursor is
         sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             contains: Case-insensitive text narrowing the choice labels.
@@ -763,8 +731,6 @@ class LiveCSFloatStoreOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/csfloat/store/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -799,8 +765,6 @@ class LiveCSFloatStoreOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/csfloat/store/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._iter(
@@ -833,12 +797,10 @@ class LiveCSFloatStoreRawEndpoint(_Namespace):
         seller_id: Optional[str] = None,
         sort: Optional[LiveSort] = None,
     ) -> LiveRawResponse:
-        """Live csfloat store, the marketplace payload unmodified in data (raw_response omitted,
-        server default true).
+        """Live csfloat store, marketplace data in the raw response envelope (raw_response
+        omitted, server default true).
 
         ``POST /v1/live/csfloat/store``. With ``cursor`` set, only the cursor is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -879,8 +841,6 @@ class LiveCSFloatStoreRawEndpoint(_Namespace):
 
         ``POST /v1/live/csfloat/store``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -892,6 +852,816 @@ class LiveCSFloatStoreRawEndpoint(_Namespace):
                 "market_hash_name": market_hash_name,
                 "market_parameters": market_parameters,
                 "seller_id": seller_id,
+                "sort": sort,
+            },
+        )
+
+
+class LiveCSMoneyBotListingDetailOptionsEndpoint(_Namespace):
+    """``live.csmoney.bot_listing_detail_options``: call it for one page; ``pages()`` and
+    ``iter()`` follow the cursor.
+    """
+
+    def __call__(
+        self,
+        *,
+        contains: Optional[str] = None,
+        cursor: Optional[str] = None,
+        field: Optional[str] = None,
+        listing: Optional[LiveListingRef] = None,
+    ) -> LiveOptionsResponse:
+        """Catalog choices for one request field of live csmoney bot_listing_detail.
+
+        ``POST /v1/live/csmoney/bot_listing_detail/options``. With ``cursor`` set, only the
+        cursor is sent.
+
+        Args:
+            contains: Case-insensitive text narrowing the choice labels.
+            cursor: A previous page's next_cursor. Sent alone; any other field is then
+                omitted.
+            field: Request field path whose choices to list, such as filters.weapon.
+        """
+        return self._call(
+            _spec.LIVE_CSMONEY_BOT_LISTING_DETAIL_OPTIONS,
+            {"contains": contains, "cursor": cursor, "field": field, "listing": listing},
+        )
+
+    def pages(
+        self,
+        *,
+        contains: Optional[str] = None,
+        cursor: Optional[str] = None,
+        field: Optional[str] = None,
+        listing: Optional[LiveListingRef] = None,
+    ) -> Iterator[LiveOptionsResponse]:
+        """Every page, lazily: the first page, then each ``page.next_cursor`` sent alone to the
+        same path, until it is null. No request is made for a page that is not consumed.
+
+        ``POST /v1/live/csmoney/bot_listing_detail/options``.
+
+        Takes the same arguments as calling the endpoint.
+        """
+        return self._pages(
+            _spec.LIVE_CSMONEY_BOT_LISTING_DETAIL_OPTIONS,
+            {"contains": contains, "cursor": cursor, "field": field, "listing": listing},
+        )
+
+    def iter(
+        self,
+        *,
+        contains: Optional[str] = None,
+        cursor: Optional[str] = None,
+        field: Optional[str] = None,
+        listing: Optional[LiveListingRef] = None,
+    ) -> Iterator[LiveOption]:
+        """Every row at ``options`` of every page, lazily (see ``pages()``).
+
+        ``POST /v1/live/csmoney/bot_listing_detail/options``.
+
+        Takes the same arguments as calling the endpoint.
+        """
+        return self._iter(
+            _spec.LIVE_CSMONEY_BOT_LISTING_DETAIL_OPTIONS,
+            {"contains": contains, "cursor": cursor, "field": field, "listing": listing},
+        )
+
+
+class LiveCSMoneyBotListingsEndpoint(_Namespace):
+    """``live.csmoney.bot_listings``: call it for one page; ``pages()`` and ``iter()`` follow
+    the cursor.
+    """
+
+    def __call__(
+        self,
+        *,
+        cursor: Optional[str] = None,
+        filters: Optional[Mapping[str, Any]] = None,
+        market_hash_name: Optional[str] = None,
+        market_parameters: Optional[Mapping[str, Any]] = None,
+        search: Optional[str] = None,
+        sort: Optional[LiveSort] = None,
+    ) -> LiveListingsResponse:
+        """Live csmoney bot_listings, structured rows (raw_response:false).
+
+        ``POST /v1/live/csmoney/bot_listings``. Sends ``raw_response: false``. With
+        ``cursor`` set, only the cursor is sent.
+
+        Args:
+            cursor: A previous page's next_cursor. Sent alone; any other field is then
+                omitted.
+            filters: Readable predicates; see the operation's request_schema.
+            market_hash_name: Full readable item name. Where the operation accepts it
+                (CSFloat listings), also a list of 1-50 readable selections.
+            market_parameters: Advanced native controls; see the operation's request_schema.
+            search: CS.MONEY's own word search, sent as its name parameter: case-insensitive,
+                each word matches as a prefix, StatTrak and Souvenir rows included. Never an
+                exact-name fallback; exclusive with market_hash_name.
+            sort: Choose a ranking field; direction defaults to that field's documented
+                direction. Item and listing-type restrictions apply.
+        """
+        return self._call(
+            _spec.LIVE_CSMONEY_BOT_LISTINGS,
+            {
+                "cursor": cursor,
+                "filters": filters,
+                "market_hash_name": market_hash_name,
+                "market_parameters": market_parameters,
+                "search": search,
+                "sort": sort,
+            },
+        )
+
+    def pages(
+        self,
+        *,
+        cursor: Optional[str] = None,
+        filters: Optional[Mapping[str, Any]] = None,
+        market_hash_name: Optional[str] = None,
+        market_parameters: Optional[Mapping[str, Any]] = None,
+        search: Optional[str] = None,
+        sort: Optional[LiveSort] = None,
+    ) -> Iterator[LiveListingsResponse]:
+        """Every page, lazily: the first page, then each ``page.next_cursor`` sent alone to the
+        same path, until it is null. No request is made for a page that is not consumed.
+
+        ``POST /v1/live/csmoney/bot_listings``. Sends ``raw_response: false``.
+
+        Takes the same arguments as calling the endpoint.
+        """
+        return self._pages(
+            _spec.LIVE_CSMONEY_BOT_LISTINGS,
+            {
+                "cursor": cursor,
+                "filters": filters,
+                "market_hash_name": market_hash_name,
+                "market_parameters": market_parameters,
+                "search": search,
+                "sort": sort,
+            },
+        )
+
+    def iter(
+        self,
+        *,
+        cursor: Optional[str] = None,
+        filters: Optional[Mapping[str, Any]] = None,
+        market_hash_name: Optional[str] = None,
+        market_parameters: Optional[Mapping[str, Any]] = None,
+        search: Optional[str] = None,
+        sort: Optional[LiveSort] = None,
+    ) -> Iterator[LiveListing]:
+        """Every row at ``data.listings`` of every page, lazily (see ``pages()``).
+
+        ``POST /v1/live/csmoney/bot_listings``. Sends ``raw_response: false``.
+
+        Takes the same arguments as calling the endpoint.
+        """
+        return self._iter(
+            _spec.LIVE_CSMONEY_BOT_LISTINGS,
+            {
+                "cursor": cursor,
+                "filters": filters,
+                "market_hash_name": market_hash_name,
+                "market_parameters": market_parameters,
+                "search": search,
+                "sort": sort,
+            },
+        )
+
+
+class LiveCSMoneyBotListingsOptionsEndpoint(_Namespace):
+    """``live.csmoney.bot_listings_options``: call it for one page; ``pages()`` and ``iter()``
+    follow the cursor.
+    """
+
+    def __call__(
+        self,
+        *,
+        contains: Optional[str] = None,
+        cursor: Optional[str] = None,
+        field: Optional[str] = None,
+        filters: Optional[Mapping[str, Any]] = None,
+        market_hash_name: Optional[str] = None,
+        market_parameters: Optional[Mapping[str, Any]] = None,
+        search: Optional[str] = None,
+        sort: Optional[LiveSort] = None,
+    ) -> LiveOptionsResponse:
+        """Catalog choices for one request field of live csmoney bot_listings.
+
+        ``POST /v1/live/csmoney/bot_listings/options``. With ``cursor`` set, only the cursor
+        is sent.
+
+        Args:
+            contains: Case-insensitive text narrowing the choice labels.
+            cursor: A previous page's next_cursor. Sent alone; any other field is then
+                omitted.
+            field: Request field path whose choices to list, such as filters.weapon.
+            filters: Readable predicates; see the operation's request_schema.
+            market_hash_name: Full readable item name. Where the operation accepts it
+                (CSFloat listings), also a list of 1-50 readable selections.
+            market_parameters: Advanced native controls; see the operation's request_schema.
+            search: CS.MONEY's own word search, sent as its name parameter: case-insensitive,
+                each word matches as a prefix, StatTrak and Souvenir rows included. Never an
+                exact-name fallback; exclusive with market_hash_name.
+            sort: Choose a ranking field; direction defaults to that field's documented
+                direction. Item and listing-type restrictions apply.
+        """
+        return self._call(
+            _spec.LIVE_CSMONEY_BOT_LISTINGS_OPTIONS,
+            {
+                "contains": contains,
+                "cursor": cursor,
+                "field": field,
+                "filters": filters,
+                "market_hash_name": market_hash_name,
+                "market_parameters": market_parameters,
+                "search": search,
+                "sort": sort,
+            },
+        )
+
+    def pages(
+        self,
+        *,
+        contains: Optional[str] = None,
+        cursor: Optional[str] = None,
+        field: Optional[str] = None,
+        filters: Optional[Mapping[str, Any]] = None,
+        market_hash_name: Optional[str] = None,
+        market_parameters: Optional[Mapping[str, Any]] = None,
+        search: Optional[str] = None,
+        sort: Optional[LiveSort] = None,
+    ) -> Iterator[LiveOptionsResponse]:
+        """Every page, lazily: the first page, then each ``page.next_cursor`` sent alone to the
+        same path, until it is null. No request is made for a page that is not consumed.
+
+        ``POST /v1/live/csmoney/bot_listings/options``.
+
+        Takes the same arguments as calling the endpoint.
+        """
+        return self._pages(
+            _spec.LIVE_CSMONEY_BOT_LISTINGS_OPTIONS,
+            {
+                "contains": contains,
+                "cursor": cursor,
+                "field": field,
+                "filters": filters,
+                "market_hash_name": market_hash_name,
+                "market_parameters": market_parameters,
+                "search": search,
+                "sort": sort,
+            },
+        )
+
+    def iter(
+        self,
+        *,
+        contains: Optional[str] = None,
+        cursor: Optional[str] = None,
+        field: Optional[str] = None,
+        filters: Optional[Mapping[str, Any]] = None,
+        market_hash_name: Optional[str] = None,
+        market_parameters: Optional[Mapping[str, Any]] = None,
+        search: Optional[str] = None,
+        sort: Optional[LiveSort] = None,
+    ) -> Iterator[LiveOption]:
+        """Every row at ``options`` of every page, lazily (see ``pages()``).
+
+        ``POST /v1/live/csmoney/bot_listings/options``.
+
+        Takes the same arguments as calling the endpoint.
+        """
+        return self._iter(
+            _spec.LIVE_CSMONEY_BOT_LISTINGS_OPTIONS,
+            {
+                "contains": contains,
+                "cursor": cursor,
+                "field": field,
+                "filters": filters,
+                "market_hash_name": market_hash_name,
+                "market_parameters": market_parameters,
+                "search": search,
+                "sort": sort,
+            },
+        )
+
+
+class LiveCSMoneyBotListingsRawEndpoint(_Namespace):
+    """``live.csmoney.bot_listings_raw``: call it for one page; ``pages()`` follows the cursor."""
+
+    def __call__(
+        self,
+        *,
+        cursor: Optional[str] = None,
+        filters: Optional[Mapping[str, Any]] = None,
+        market_hash_name: Optional[str] = None,
+        market_parameters: Optional[Mapping[str, Any]] = None,
+        search: Optional[str] = None,
+        sort: Optional[LiveSort] = None,
+    ) -> LiveRawResponse:
+        """Live csmoney bot_listings, marketplace data in the raw response envelope
+        (raw_response omitted, server default true).
+
+        ``POST /v1/live/csmoney/bot_listings``. With ``cursor`` set, only the cursor is sent.
+
+        Args:
+            cursor: A previous page's next_cursor. Sent alone; any other field is then
+                omitted.
+            filters: Readable predicates; see the operation's request_schema.
+            market_hash_name: Full readable item name. Where the operation accepts it
+                (CSFloat listings), also a list of 1-50 readable selections.
+            market_parameters: Advanced native controls; see the operation's request_schema.
+            search: CS.MONEY's own word search, sent as its name parameter: case-insensitive,
+                each word matches as a prefix, StatTrak and Souvenir rows included. Never an
+                exact-name fallback; exclusive with market_hash_name.
+            sort: Choose a ranking field; direction defaults to that field's documented
+                direction. Item and listing-type restrictions apply.
+        """
+        return self._call(
+            _spec.LIVE_CSMONEY_BOT_LISTINGS_RAW,
+            {
+                "cursor": cursor,
+                "filters": filters,
+                "market_hash_name": market_hash_name,
+                "market_parameters": market_parameters,
+                "search": search,
+                "sort": sort,
+            },
+        )
+
+    def pages(
+        self,
+        *,
+        cursor: Optional[str] = None,
+        filters: Optional[Mapping[str, Any]] = None,
+        market_hash_name: Optional[str] = None,
+        market_parameters: Optional[Mapping[str, Any]] = None,
+        search: Optional[str] = None,
+        sort: Optional[LiveSort] = None,
+    ) -> Iterator[LiveRawResponse]:
+        """Every page, lazily: the first page, then each ``page.next_cursor`` sent alone to the
+        same path, until it is null. No request is made for a page that is not consumed.
+
+        ``POST /v1/live/csmoney/bot_listings``.
+
+        Takes the same arguments as calling the endpoint.
+        """
+        return self._pages(
+            _spec.LIVE_CSMONEY_BOT_LISTINGS_RAW,
+            {
+                "cursor": cursor,
+                "filters": filters,
+                "market_hash_name": market_hash_name,
+                "market_parameters": market_parameters,
+                "search": search,
+                "sort": sort,
+            },
+        )
+
+
+class LiveCSMoneyBotOverstockOptionsEndpoint(_Namespace):
+    """``live.csmoney.bot_overstock_options``: call it for one page; ``pages()`` and ``iter()``
+    follow the cursor.
+    """
+
+    def __call__(
+        self,
+        *,
+        contains: Optional[str] = None,
+        cursor: Optional[str] = None,
+        field: Optional[str] = None,
+        market_hash_name: Optional[str] = None,
+    ) -> LiveOptionsResponse:
+        """Catalog choices for one request field of live csmoney bot_overstock.
+
+        ``POST /v1/live/csmoney/bot_overstock/options``. With ``cursor`` set, only the cursor
+        is sent.
+
+        Args:
+            contains: Case-insensitive text narrowing the choice labels.
+            cursor: A previous page's next_cursor. Sent alone; any other field is then
+                omitted.
+            field: Request field path whose choices to list, such as filters.weapon.
+            market_hash_name: Full readable item name. Where the operation accepts it
+                (CSFloat listings), also a list of 1-50 readable selections.
+        """
+        return self._call(
+            _spec.LIVE_CSMONEY_BOT_OVERSTOCK_OPTIONS,
+            {
+                "contains": contains,
+                "cursor": cursor,
+                "field": field,
+                "market_hash_name": market_hash_name,
+            },
+        )
+
+    def pages(
+        self,
+        *,
+        contains: Optional[str] = None,
+        cursor: Optional[str] = None,
+        field: Optional[str] = None,
+        market_hash_name: Optional[str] = None,
+    ) -> Iterator[LiveOptionsResponse]:
+        """Every page, lazily: the first page, then each ``page.next_cursor`` sent alone to the
+        same path, until it is null. No request is made for a page that is not consumed.
+
+        ``POST /v1/live/csmoney/bot_overstock/options``.
+
+        Takes the same arguments as calling the endpoint.
+        """
+        return self._pages(
+            _spec.LIVE_CSMONEY_BOT_OVERSTOCK_OPTIONS,
+            {
+                "contains": contains,
+                "cursor": cursor,
+                "field": field,
+                "market_hash_name": market_hash_name,
+            },
+        )
+
+    def iter(
+        self,
+        *,
+        contains: Optional[str] = None,
+        cursor: Optional[str] = None,
+        field: Optional[str] = None,
+        market_hash_name: Optional[str] = None,
+    ) -> Iterator[LiveOption]:
+        """Every row at ``options`` of every page, lazily (see ``pages()``).
+
+        ``POST /v1/live/csmoney/bot_overstock/options``.
+
+        Takes the same arguments as calling the endpoint.
+        """
+        return self._iter(
+            _spec.LIVE_CSMONEY_BOT_OVERSTOCK_OPTIONS,
+            {
+                "contains": contains,
+                "cursor": cursor,
+                "field": field,
+                "market_hash_name": market_hash_name,
+            },
+        )
+
+
+class LiveCSMoneyListingDetailOptionsEndpoint(_Namespace):
+    """``live.csmoney.listing_detail_options``: call it for one page; ``pages()`` and ``iter()``
+    follow the cursor.
+    """
+
+    def __call__(
+        self,
+        *,
+        contains: Optional[str] = None,
+        cursor: Optional[str] = None,
+        field: Optional[str] = None,
+        listing: Optional[LiveListingRef] = None,
+    ) -> LiveOptionsResponse:
+        """Catalog choices for one request field of live csmoney listing_detail.
+
+        ``POST /v1/live/csmoney/listing_detail/options``. With ``cursor`` set, only the
+        cursor is sent.
+
+        Args:
+            contains: Case-insensitive text narrowing the choice labels.
+            cursor: A previous page's next_cursor. Sent alone; any other field is then
+                omitted.
+            field: Request field path whose choices to list, such as filters.weapon.
+        """
+        return self._call(
+            _spec.LIVE_CSMONEY_LISTING_DETAIL_OPTIONS,
+            {"contains": contains, "cursor": cursor, "field": field, "listing": listing},
+        )
+
+    def pages(
+        self,
+        *,
+        contains: Optional[str] = None,
+        cursor: Optional[str] = None,
+        field: Optional[str] = None,
+        listing: Optional[LiveListingRef] = None,
+    ) -> Iterator[LiveOptionsResponse]:
+        """Every page, lazily: the first page, then each ``page.next_cursor`` sent alone to the
+        same path, until it is null. No request is made for a page that is not consumed.
+
+        ``POST /v1/live/csmoney/listing_detail/options``.
+
+        Takes the same arguments as calling the endpoint.
+        """
+        return self._pages(
+            _spec.LIVE_CSMONEY_LISTING_DETAIL_OPTIONS,
+            {"contains": contains, "cursor": cursor, "field": field, "listing": listing},
+        )
+
+    def iter(
+        self,
+        *,
+        contains: Optional[str] = None,
+        cursor: Optional[str] = None,
+        field: Optional[str] = None,
+        listing: Optional[LiveListingRef] = None,
+    ) -> Iterator[LiveOption]:
+        """Every row at ``options`` of every page, lazily (see ``pages()``).
+
+        ``POST /v1/live/csmoney/listing_detail/options``.
+
+        Takes the same arguments as calling the endpoint.
+        """
+        return self._iter(
+            _spec.LIVE_CSMONEY_LISTING_DETAIL_OPTIONS,
+            {"contains": contains, "cursor": cursor, "field": field, "listing": listing},
+        )
+
+
+class LiveCSMoneyListingsEndpoint(_Namespace):
+    """``live.csmoney.listings``: call it for one page; ``pages()`` and ``iter()`` follow the
+    cursor.
+    """
+
+    def __call__(
+        self,
+        *,
+        cursor: Optional[str] = None,
+        filters: Optional[Mapping[str, Any]] = None,
+        market_hash_name: Optional[str] = None,
+        market_parameters: Optional[Mapping[str, Any]] = None,
+        search: Optional[str] = None,
+        sort: Optional[LiveSort] = None,
+    ) -> LiveListingsResponse:
+        """Live csmoney listings, structured rows (raw_response:false).
+
+        ``POST /v1/live/csmoney/listings``. Sends ``raw_response: false``. With ``cursor``
+        set, only the cursor is sent.
+
+        Args:
+            cursor: A previous page's next_cursor. Sent alone; any other field is then
+                omitted.
+            filters: Readable predicates; see the operation's request_schema.
+            market_hash_name: Full readable item name. Where the operation accepts it
+                (CSFloat listings), also a list of 1-50 readable selections.
+            market_parameters: Advanced native controls; see the operation's request_schema.
+            search: CS.MONEY's own word search, sent as its name parameter: case-insensitive,
+                each word matches as a prefix, StatTrak and Souvenir rows included. Never an
+                exact-name fallback; exclusive with market_hash_name.
+            sort: Choose a ranking field; direction defaults to that field's documented
+                direction. Item and listing-type restrictions apply.
+        """
+        return self._call(
+            _spec.LIVE_CSMONEY_LISTINGS,
+            {
+                "cursor": cursor,
+                "filters": filters,
+                "market_hash_name": market_hash_name,
+                "market_parameters": market_parameters,
+                "search": search,
+                "sort": sort,
+            },
+        )
+
+    def pages(
+        self,
+        *,
+        cursor: Optional[str] = None,
+        filters: Optional[Mapping[str, Any]] = None,
+        market_hash_name: Optional[str] = None,
+        market_parameters: Optional[Mapping[str, Any]] = None,
+        search: Optional[str] = None,
+        sort: Optional[LiveSort] = None,
+    ) -> Iterator[LiveListingsResponse]:
+        """Every page, lazily: the first page, then each ``page.next_cursor`` sent alone to the
+        same path, until it is null. No request is made for a page that is not consumed.
+
+        ``POST /v1/live/csmoney/listings``. Sends ``raw_response: false``.
+
+        Takes the same arguments as calling the endpoint.
+        """
+        return self._pages(
+            _spec.LIVE_CSMONEY_LISTINGS,
+            {
+                "cursor": cursor,
+                "filters": filters,
+                "market_hash_name": market_hash_name,
+                "market_parameters": market_parameters,
+                "search": search,
+                "sort": sort,
+            },
+        )
+
+    def iter(
+        self,
+        *,
+        cursor: Optional[str] = None,
+        filters: Optional[Mapping[str, Any]] = None,
+        market_hash_name: Optional[str] = None,
+        market_parameters: Optional[Mapping[str, Any]] = None,
+        search: Optional[str] = None,
+        sort: Optional[LiveSort] = None,
+    ) -> Iterator[LiveListing]:
+        """Every row at ``data.listings`` of every page, lazily (see ``pages()``).
+
+        ``POST /v1/live/csmoney/listings``. Sends ``raw_response: false``.
+
+        Takes the same arguments as calling the endpoint.
+        """
+        return self._iter(
+            _spec.LIVE_CSMONEY_LISTINGS,
+            {
+                "cursor": cursor,
+                "filters": filters,
+                "market_hash_name": market_hash_name,
+                "market_parameters": market_parameters,
+                "search": search,
+                "sort": sort,
+            },
+        )
+
+
+class LiveCSMoneyListingsOptionsEndpoint(_Namespace):
+    """``live.csmoney.listings_options``: call it for one page; ``pages()`` and ``iter()``
+    follow the cursor.
+    """
+
+    def __call__(
+        self,
+        *,
+        contains: Optional[str] = None,
+        cursor: Optional[str] = None,
+        field: Optional[str] = None,
+        filters: Optional[Mapping[str, Any]] = None,
+        market_hash_name: Optional[str] = None,
+        market_parameters: Optional[Mapping[str, Any]] = None,
+        search: Optional[str] = None,
+        sort: Optional[LiveSort] = None,
+    ) -> LiveOptionsResponse:
+        """Catalog choices for one request field of live csmoney listings.
+
+        ``POST /v1/live/csmoney/listings/options``. With ``cursor`` set, only the cursor is
+        sent.
+
+        Args:
+            contains: Case-insensitive text narrowing the choice labels.
+            cursor: A previous page's next_cursor. Sent alone; any other field is then
+                omitted.
+            field: Request field path whose choices to list, such as filters.weapon.
+            filters: Readable predicates; see the operation's request_schema.
+            market_hash_name: Full readable item name. Where the operation accepts it
+                (CSFloat listings), also a list of 1-50 readable selections.
+            market_parameters: Advanced native controls; see the operation's request_schema.
+            search: CS.MONEY's own word search, sent as its name parameter: case-insensitive,
+                each word matches as a prefix, StatTrak and Souvenir rows included. Never an
+                exact-name fallback; exclusive with market_hash_name.
+            sort: Choose a ranking field; direction defaults to that field's documented
+                direction. Item and listing-type restrictions apply.
+        """
+        return self._call(
+            _spec.LIVE_CSMONEY_LISTINGS_OPTIONS,
+            {
+                "contains": contains,
+                "cursor": cursor,
+                "field": field,
+                "filters": filters,
+                "market_hash_name": market_hash_name,
+                "market_parameters": market_parameters,
+                "search": search,
+                "sort": sort,
+            },
+        )
+
+    def pages(
+        self,
+        *,
+        contains: Optional[str] = None,
+        cursor: Optional[str] = None,
+        field: Optional[str] = None,
+        filters: Optional[Mapping[str, Any]] = None,
+        market_hash_name: Optional[str] = None,
+        market_parameters: Optional[Mapping[str, Any]] = None,
+        search: Optional[str] = None,
+        sort: Optional[LiveSort] = None,
+    ) -> Iterator[LiveOptionsResponse]:
+        """Every page, lazily: the first page, then each ``page.next_cursor`` sent alone to the
+        same path, until it is null. No request is made for a page that is not consumed.
+
+        ``POST /v1/live/csmoney/listings/options``.
+
+        Takes the same arguments as calling the endpoint.
+        """
+        return self._pages(
+            _spec.LIVE_CSMONEY_LISTINGS_OPTIONS,
+            {
+                "contains": contains,
+                "cursor": cursor,
+                "field": field,
+                "filters": filters,
+                "market_hash_name": market_hash_name,
+                "market_parameters": market_parameters,
+                "search": search,
+                "sort": sort,
+            },
+        )
+
+    def iter(
+        self,
+        *,
+        contains: Optional[str] = None,
+        cursor: Optional[str] = None,
+        field: Optional[str] = None,
+        filters: Optional[Mapping[str, Any]] = None,
+        market_hash_name: Optional[str] = None,
+        market_parameters: Optional[Mapping[str, Any]] = None,
+        search: Optional[str] = None,
+        sort: Optional[LiveSort] = None,
+    ) -> Iterator[LiveOption]:
+        """Every row at ``options`` of every page, lazily (see ``pages()``).
+
+        ``POST /v1/live/csmoney/listings/options``.
+
+        Takes the same arguments as calling the endpoint.
+        """
+        return self._iter(
+            _spec.LIVE_CSMONEY_LISTINGS_OPTIONS,
+            {
+                "contains": contains,
+                "cursor": cursor,
+                "field": field,
+                "filters": filters,
+                "market_hash_name": market_hash_name,
+                "market_parameters": market_parameters,
+                "search": search,
+                "sort": sort,
+            },
+        )
+
+
+class LiveCSMoneyListingsRawEndpoint(_Namespace):
+    """``live.csmoney.listings_raw``: call it for one page; ``pages()`` follows the cursor."""
+
+    def __call__(
+        self,
+        *,
+        cursor: Optional[str] = None,
+        filters: Optional[Mapping[str, Any]] = None,
+        market_hash_name: Optional[str] = None,
+        market_parameters: Optional[Mapping[str, Any]] = None,
+        search: Optional[str] = None,
+        sort: Optional[LiveSort] = None,
+    ) -> LiveRawResponse:
+        """Live csmoney listings, marketplace data in the raw response envelope (raw_response
+        omitted, server default true).
+
+        ``POST /v1/live/csmoney/listings``. With ``cursor`` set, only the cursor is sent.
+
+        Args:
+            cursor: A previous page's next_cursor. Sent alone; any other field is then
+                omitted.
+            filters: Readable predicates; see the operation's request_schema.
+            market_hash_name: Full readable item name. Where the operation accepts it
+                (CSFloat listings), also a list of 1-50 readable selections.
+            market_parameters: Advanced native controls; see the operation's request_schema.
+            search: CS.MONEY's own word search, sent as its name parameter: case-insensitive,
+                each word matches as a prefix, StatTrak and Souvenir rows included. Never an
+                exact-name fallback; exclusive with market_hash_name.
+            sort: Choose a ranking field; direction defaults to that field's documented
+                direction. Item and listing-type restrictions apply.
+        """
+        return self._call(
+            _spec.LIVE_CSMONEY_LISTINGS_RAW,
+            {
+                "cursor": cursor,
+                "filters": filters,
+                "market_hash_name": market_hash_name,
+                "market_parameters": market_parameters,
+                "search": search,
+                "sort": sort,
+            },
+        )
+
+    def pages(
+        self,
+        *,
+        cursor: Optional[str] = None,
+        filters: Optional[Mapping[str, Any]] = None,
+        market_hash_name: Optional[str] = None,
+        market_parameters: Optional[Mapping[str, Any]] = None,
+        search: Optional[str] = None,
+        sort: Optional[LiveSort] = None,
+    ) -> Iterator[LiveRawResponse]:
+        """Every page, lazily: the first page, then each ``page.next_cursor`` sent alone to the
+        same path, until it is null. No request is made for a page that is not consumed.
+
+        ``POST /v1/live/csmoney/listings``.
+
+        Takes the same arguments as calling the endpoint.
+        """
+        return self._pages(
+            _spec.LIVE_CSMONEY_LISTINGS_RAW,
+            {
+                "cursor": cursor,
+                "filters": filters,
+                "market_hash_name": market_hash_name,
+                "market_parameters": market_parameters,
+                "search": search,
                 "sort": sort,
             },
         )
@@ -916,8 +1686,6 @@ class LiveSteamBuyOrdersOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/steam/buy_orders/options``. With ``cursor`` set, only the cursor is
         sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             contains: Case-insensitive text narrowing the choice labels.
@@ -956,8 +1724,6 @@ class LiveSteamBuyOrdersOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/steam/buy_orders/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -985,8 +1751,6 @@ class LiveSteamBuyOrdersOptionsEndpoint(_Namespace):
         """Every row at ``options`` of every page, lazily (see ``pages()``).
 
         ``POST /v1/live/steam/buy_orders/options``.
-
-        This route is not yet in the public API docs.
 
         Takes the same arguments as calling the endpoint.
         """
@@ -1024,8 +1788,6 @@ class LiveSteamListingsEndpoint(_Namespace):
 
         ``POST /v1/live/steam/listings``. Sends ``raw_response: false``. With ``cursor`` set,
         only the cursor is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -1074,8 +1836,6 @@ class LiveSteamListingsEndpoint(_Namespace):
 
         ``POST /v1/live/steam/listings``. Sends ``raw_response: false``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -1107,8 +1867,6 @@ class LiveSteamListingsEndpoint(_Namespace):
         """Every row at ``data.listings`` of every page, lazily (see ``pages()``).
 
         ``POST /v1/live/steam/listings``. Sends ``raw_response: false``.
-
-        This route is not yet in the public API docs.
 
         Takes the same arguments as calling the endpoint.
         """
@@ -1151,8 +1909,6 @@ class LiveSteamListingsOptionsEndpoint(_Namespace):
         ``POST /v1/live/steam/listings/options``. With ``cursor`` set, only the cursor is
         sent.
 
-        This route is not yet in the public API docs.
-
         Args:
             contains: Case-insensitive text narrowing the choice labels.
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -1206,8 +1962,6 @@ class LiveSteamListingsOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/steam/listings/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -1244,8 +1998,6 @@ class LiveSteamListingsOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/steam/listings/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._iter(
@@ -1280,12 +2032,10 @@ class LiveSteamListingsRawEndpoint(_Namespace):
         search: Optional[str] = None,
         sort: Optional[LiveSort] = None,
     ) -> LiveRawResponse:
-        """Live steam listings, the marketplace payload unmodified in data (raw_response
+        """Live steam listings, marketplace data in the raw response envelope (raw_response
         omitted, server default true).
 
         ``POST /v1/live/steam/listings``. With ``cursor`` set, only the cursor is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -1334,8 +2084,6 @@ class LiveSteamListingsRawEndpoint(_Namespace):
 
         ``POST /v1/live/steam/listings``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -1372,8 +2120,6 @@ class LiveSteamSearchEndpoint(_Namespace):
         ``POST /v1/live/steam/search``. Sends ``raw_response: false``. With ``cursor`` set,
         only the cursor is sent.
 
-        This route is not yet in the public API docs.
-
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
                 omitted.
@@ -1409,8 +2155,6 @@ class LiveSteamSearchEndpoint(_Namespace):
 
         ``POST /v1/live/steam/search``. Sends ``raw_response: false``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -1436,8 +2180,6 @@ class LiveSteamSearchEndpoint(_Namespace):
         """Every row at ``data.items`` of every page, lazily (see ``pages()``).
 
         ``POST /v1/live/steam/search``. Sends ``raw_response: false``.
-
-        This route is not yet in the public API docs.
 
         Takes the same arguments as calling the endpoint.
         """
@@ -1472,8 +2214,6 @@ class LiveSteamSearchOptionsEndpoint(_Namespace):
         """Catalog choices for one request field of live steam search.
 
         ``POST /v1/live/steam/search/options``. With ``cursor`` set, only the cursor is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             contains: Case-insensitive text narrowing the choice labels.
@@ -1516,8 +2256,6 @@ class LiveSteamSearchOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/steam/search/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -1548,8 +2286,6 @@ class LiveSteamSearchOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/steam/search/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._iter(
@@ -1578,12 +2314,10 @@ class LiveSteamSearchRawEndpoint(_Namespace):
         search: Optional[str] = None,
         sort: Optional[LiveSort] = None,
     ) -> LiveRawResponse:
-        """Live steam search, the marketplace payload unmodified in data (raw_response omitted,
-        server default true).
+        """Live steam search, marketplace data in the raw response envelope (raw_response
+        omitted, server default true).
 
         ``POST /v1/live/steam/search``. With ``cursor`` set, only the cursor is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -1620,8 +2354,6 @@ class LiveSteamSearchRawEndpoint(_Namespace):
 
         ``POST /v1/live/steam/search``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -1654,8 +2386,6 @@ class LiveYoupinBuyOrdersEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/buy_orders``. Sends ``raw_response: false``. With ``cursor``
         set, only the cursor is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -1692,8 +2422,6 @@ class LiveYoupinBuyOrdersEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/buy_orders``. Sends ``raw_response: false``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -1719,8 +2447,6 @@ class LiveYoupinBuyOrdersEndpoint(_Namespace):
         """Every row at ``data.buy_orders`` of every page, lazily (see ``pages()``).
 
         ``POST /v1/live/youpin/buy_orders``. Sends ``raw_response: false``.
-
-        This route is not yet in the public API docs.
 
         Takes the same arguments as calling the endpoint.
         """
@@ -1756,8 +2482,6 @@ class LiveYoupinBuyOrdersOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/buy_orders/options``. With ``cursor`` set, only the cursor is
         sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             contains: Case-insensitive text narrowing the choice labels.
@@ -1800,8 +2524,6 @@ class LiveYoupinBuyOrdersOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/buy_orders/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -1832,8 +2554,6 @@ class LiveYoupinBuyOrdersOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/buy_orders/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._iter(
@@ -1862,12 +2582,10 @@ class LiveYoupinBuyOrdersRawEndpoint(_Namespace):
         market_hash_name: Optional[str] = None,
         market_parameters: Optional[Mapping[str, Any]] = None,
     ) -> LiveRawResponse:
-        """Live youpin buy_orders, the marketplace payload unmodified in data (raw_response
+        """Live youpin buy_orders, marketplace data in the raw response envelope (raw_response
         omitted, server default true).
 
         ``POST /v1/live/youpin/buy_orders``. With ``cursor`` set, only the cursor is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -1904,8 +2622,6 @@ class LiveYoupinBuyOrdersRawEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/buy_orders``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -1939,8 +2655,6 @@ class LiveYoupinFloatRankEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/float_rank``. Sends ``raw_response: false``. With ``cursor``
         set, only the cursor is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -1981,8 +2695,6 @@ class LiveYoupinFloatRankEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/float_rank``. Sends ``raw_response: false``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -2010,8 +2722,6 @@ class LiveYoupinFloatRankEndpoint(_Namespace):
         """Every row at ``data.rankings`` of every page, lazily (see ``pages()``).
 
         ``POST /v1/live/youpin/float_rank``. Sends ``raw_response: false``.
-
-        This route is not yet in the public API docs.
 
         Takes the same arguments as calling the endpoint.
         """
@@ -2049,8 +2759,6 @@ class LiveYoupinFloatRankOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/float_rank/options``. With ``cursor`` set, only the cursor is
         sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             contains: Case-insensitive text narrowing the choice labels.
@@ -2097,8 +2805,6 @@ class LiveYoupinFloatRankOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/float_rank/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -2131,8 +2837,6 @@ class LiveYoupinFloatRankOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/float_rank/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._iter(
@@ -2163,12 +2867,10 @@ class LiveYoupinFloatRankRawEndpoint(_Namespace):
         market_parameters: Optional[Mapping[str, Any]] = None,
         sort: Optional[LiveSort] = None,
     ) -> LiveRawResponse:
-        """Live youpin float_rank, the marketplace payload unmodified in data (raw_response
+        """Live youpin float_rank, marketplace data in the raw response envelope (raw_response
         omitted, server default true).
 
         ``POST /v1/live/youpin/float_rank``. With ``cursor`` set, only the cursor is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -2209,8 +2911,6 @@ class LiveYoupinFloatRankRawEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/float_rank``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -2223,6 +2923,76 @@ class LiveYoupinFloatRankRawEndpoint(_Namespace):
                 "market_parameters": market_parameters,
                 "sort": sort,
             },
+        )
+
+
+class LiveYoupinInspectLinksOptionsEndpoint(_Namespace):
+    """``live.youpin.inspect_links_options``: call it for one page; ``pages()`` and ``iter()``
+    follow the cursor.
+    """
+
+    def __call__(
+        self,
+        *,
+        contains: Optional[str] = None,
+        cursor: Optional[str] = None,
+        field: Optional[str] = None,
+        listing_ids: Optional[Sequence[str]] = None,
+    ) -> LiveOptionsResponse:
+        """Catalog choices for one request field of live youpin inspect_links.
+
+        ``POST /v1/live/youpin/inspect_links/options``. With ``cursor`` set, only the cursor
+        is sent.
+
+        Args:
+            contains: Case-insensitive text narrowing the choice labels.
+            cursor: A previous page's next_cursor. Sent alone; any other field is then
+                omitted.
+            field: Request field path whose choices to list, such as filters.weapon.
+            listing_ids: 1 to 100 Youpin listing IDs, each a listings row's id.
+        """
+        return self._call(
+            _spec.LIVE_YOUPIN_INSPECT_LINKS_OPTIONS,
+            {"contains": contains, "cursor": cursor, "field": field, "listing_ids": listing_ids},
+        )
+
+    def pages(
+        self,
+        *,
+        contains: Optional[str] = None,
+        cursor: Optional[str] = None,
+        field: Optional[str] = None,
+        listing_ids: Optional[Sequence[str]] = None,
+    ) -> Iterator[LiveOptionsResponse]:
+        """Every page, lazily: the first page, then each ``page.next_cursor`` sent alone to the
+        same path, until it is null. No request is made for a page that is not consumed.
+
+        ``POST /v1/live/youpin/inspect_links/options``.
+
+        Takes the same arguments as calling the endpoint.
+        """
+        return self._pages(
+            _spec.LIVE_YOUPIN_INSPECT_LINKS_OPTIONS,
+            {"contains": contains, "cursor": cursor, "field": field, "listing_ids": listing_ids},
+        )
+
+    def iter(
+        self,
+        *,
+        contains: Optional[str] = None,
+        cursor: Optional[str] = None,
+        field: Optional[str] = None,
+        listing_ids: Optional[Sequence[str]] = None,
+    ) -> Iterator[LiveOption]:
+        """Every row at ``options`` of every page, lazily (see ``pages()``).
+
+        ``POST /v1/live/youpin/inspect_links/options``.
+
+        Takes the same arguments as calling the endpoint.
+        """
+        return self._iter(
+            _spec.LIVE_YOUPIN_INSPECT_LINKS_OPTIONS,
+            {"contains": contains, "cursor": cursor, "field": field, "listing_ids": listing_ids},
         )
 
 
@@ -2246,8 +3016,6 @@ class LiveYoupinListingDetailOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/listing_detail/options``. With ``cursor`` set, only the cursor
         is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             contains: Case-insensitive text narrowing the choice labels.
@@ -2289,8 +3057,6 @@ class LiveYoupinListingDetailOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/listing_detail/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -2320,8 +3086,6 @@ class LiveYoupinListingDetailOptionsEndpoint(_Namespace):
         """Every row at ``options`` of every page, lazily (see ``pages()``).
 
         ``POST /v1/live/youpin/listing_detail/options``.
-
-        This route is not yet in the public API docs.
 
         Takes the same arguments as calling the endpoint.
         """
@@ -2359,8 +3123,6 @@ class LiveYoupinListingsEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/listings``. Sends ``raw_response: false``. With ``cursor``
         set, only the cursor is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -2404,8 +3166,6 @@ class LiveYoupinListingsEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/listings``. Sends ``raw_response: false``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -2435,8 +3195,6 @@ class LiveYoupinListingsEndpoint(_Namespace):
         """Every row at ``data.listings`` of every page, lazily (see ``pages()``).
 
         ``POST /v1/live/youpin/listings``. Sends ``raw_response: false``.
-
-        This route is not yet in the public API docs.
 
         Takes the same arguments as calling the endpoint.
         """
@@ -2476,8 +3234,6 @@ class LiveYoupinListingsOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/listings/options``. With ``cursor`` set, only the cursor is
         sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             contains: Case-insensitive text narrowing the choice labels.
@@ -2525,8 +3281,6 @@ class LiveYoupinListingsOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/listings/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -2561,8 +3315,6 @@ class LiveYoupinListingsOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/listings/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._iter(
@@ -2595,12 +3347,10 @@ class LiveYoupinListingsRawEndpoint(_Namespace):
         market_parameters: Optional[Mapping[str, Any]] = None,
         sort: Optional[LiveSort] = None,
     ) -> LiveRawResponse:
-        """Live youpin listings, the marketplace payload unmodified in data (raw_response
+        """Live youpin listings, marketplace data in the raw response envelope (raw_response
         omitted, server default true).
 
         ``POST /v1/live/youpin/listings``. With ``cursor`` set, only the cursor is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -2644,8 +3394,6 @@ class LiveYoupinListingsRawEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/listings``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -2681,8 +3429,6 @@ class LiveYoupinSearchEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/search``. Sends ``raw_response: false``. With ``cursor`` set,
         only the cursor is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -2730,8 +3476,6 @@ class LiveYoupinSearchEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/search``. Sends ``raw_response: false``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -2772,8 +3516,6 @@ class LiveYoupinSearchOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/search/options``. With ``cursor`` set, only the cursor is
         sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             contains: Case-insensitive text narrowing the choice labels.
@@ -2825,8 +3567,6 @@ class LiveYoupinSearchOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/search/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -2863,8 +3603,6 @@ class LiveYoupinSearchOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/search/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._iter(
@@ -2899,12 +3637,10 @@ class LiveYoupinSearchRawEndpoint(_Namespace):
         search: Optional[str] = None,
         sort: Optional[LiveSort] = None,
     ) -> LiveRawResponse:
-        """Live youpin search, the marketplace payload unmodified in data (raw_response omitted,
-        server default true).
+        """Live youpin search, marketplace data in the raw response envelope (raw_response
+        omitted, server default true).
 
         ``POST /v1/live/youpin/search``. With ``cursor`` set, only the cursor is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -2952,8 +3688,6 @@ class LiveYoupinSearchRawEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/search``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -2991,8 +3725,6 @@ class LiveYoupinStoreEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/store``. Sends ``raw_response: false``. With ``cursor`` set,
         only the cursor is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -3033,8 +3765,6 @@ class LiveYoupinStoreEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/store``. Sends ``raw_response: false``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -3064,8 +3794,6 @@ class LiveYoupinStoreEndpoint(_Namespace):
         """Every row at ``data.listings`` of every page, lazily (see ``pages()``).
 
         ``POST /v1/live/youpin/store``. Sends ``raw_response: false``.
-
-        This route is not yet in the public API docs.
 
         Takes the same arguments as calling the endpoint.
         """
@@ -3104,8 +3832,6 @@ class LiveYoupinStoreOptionsEndpoint(_Namespace):
         """Catalog choices for one request field of live youpin store.
 
         ``POST /v1/live/youpin/store/options``. With ``cursor`` set, only the cursor is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             contains: Case-insensitive text narrowing the choice labels.
@@ -3152,8 +3878,6 @@ class LiveYoupinStoreOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/store/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -3188,8 +3912,6 @@ class LiveYoupinStoreOptionsEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/store/options``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._iter(
@@ -3222,12 +3944,10 @@ class LiveYoupinStoreRawEndpoint(_Namespace):
         seller_id: Optional[str] = None,
         sort: Optional[LiveSort] = None,
     ) -> LiveRawResponse:
-        """Live youpin store, the marketplace payload unmodified in data (raw_response omitted,
-        server default true).
+        """Live youpin store, marketplace data in the raw response envelope (raw_response
+        omitted, server default true).
 
         ``POST /v1/live/youpin/store``. With ``cursor`` set, only the cursor is sent.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -3268,8 +3988,6 @@ class LiveYoupinStoreRawEndpoint(_Namespace):
 
         ``POST /v1/live/youpin/store``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._pages(
@@ -3298,17 +4016,20 @@ class SalesCSFloatEndpoint(_Namespace):
         currency: Optional[Currency] = None,
         cursor: Optional[str] = None,
     ) -> CSFloatSalesResponse:
-        """One page (up to 100) of recent CSFloat sales for one item, newest first.
+        """List an item's individual CSFloat sales
 
         ``POST /v1/sales/csfloat``. With ``cursor`` set, only the cursor is sent.
 
-        This route is not yet in the public API docs.
-
         Args:
-            market_hash_name: Required on a first request.
-            start: UTC date or RFC 3339 timestamp; inclusive.
-            end: UTC date or RFC 3339 timestamp; exclusive.
-            cursor: A previous page's next_cursor; send alone.
+            market_hash_name: One item's full `market_hash_name`, required on the first
+                request. A variant name, such as one ending in ` | Phase 2`, returns only
+                that variant's sales.
+            start: Start of the window, inclusive, as a UTC date such as `2026-11-01` or an
+                RFC 3339 timestamp. Without it, the window starts 7 days before `end`.
+            end: End of the window, exclusive, in the same forms as `start`. It can't be in
+                the future. Without it, the window ends now.
+            currency: The currency for `price`. Without it, `price` is.
+            cursor: The `page.next_cursor` from the previous page, sent as the only field.
         """
         return self._call(
             _spec.SALES_CSFLOAT,
@@ -3334,8 +4055,6 @@ class SalesCSFloatEndpoint(_Namespace):
         same path, until it is null. No request is made for a page that is not consumed.
 
         ``POST /v1/sales/csfloat``.
-
-        This route is not yet in the public API docs.
 
         Takes the same arguments as calling the endpoint.
         """
@@ -3363,8 +4082,6 @@ class SalesCSFloatEndpoint(_Namespace):
 
         ``POST /v1/sales/csfloat``.
 
-        This route is not yet in the public API docs.
-
         Takes the same arguments as calling the endpoint.
         """
         return self._iter(
@@ -3386,7 +4103,7 @@ class MarketSteamNamespace(_Namespace):
         self,
         items: Sequence[str],
         *,
-        start: str,
+        start: Optional[str] = None,
         end: Optional[str] = None,
         interval: SteamInterval,
         currency: Optional[Currency] = None,
@@ -3399,7 +4116,9 @@ class MarketSteamNamespace(_Namespace):
         Args:
             items: List of regular `market_hash_name` values (max 100). Variants are not
                 supported.
-            start: Start date/time as YYYY-MM-DD or RFC3339, inclusive.
+            start: Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the
+                request covers the interval's maximum range back from `end`, or all history
+                on `1d`.
             end: End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now.
             interval: Bucket interval. `1h` is limited to 90 days; `1d` is unlimited.
             currency: Currency for every price in the response.
@@ -3481,7 +4200,7 @@ class MarketBuffNamespace(_Namespace):
         self,
         items: Sequence[str],
         *,
-        start: str,
+        start: Optional[str] = None,
         end: Optional[str] = None,
         interval: Optional[BuffInterval] = None,
         currency: Optional[Currency] = None,
@@ -3493,7 +4212,9 @@ class MarketBuffNamespace(_Namespace):
 
         Args:
             items: List of `market_hash_name` values (max 100).
-            start: Start date/time as YYYY-MM-DD or RFC3339, inclusive.
+            start: Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the
+                request covers the interval's maximum range back from `end`, or all history
+                on `1d`.
             end: End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now.
             interval: Bucket interval. `30m` is limited to 90 days, `1h` to 365 days; `1d` is
                 unlimited.
@@ -3532,6 +4253,7 @@ class LiveYoupinNamespace(_Namespace):
         self.float_rank = LiveYoupinFloatRankEndpoint(client)
         self.float_rank_options = LiveYoupinFloatRankOptionsEndpoint(client)
         self.float_rank_raw = LiveYoupinFloatRankRawEndpoint(client)
+        self.inspect_links_options = LiveYoupinInspectLinksOptionsEndpoint(client)
         self.listing_detail_options = LiveYoupinListingDetailOptionsEndpoint(client)
         self.listings = LiveYoupinListingsEndpoint(client)
         self.listings_options = LiveYoupinListingsOptionsEndpoint(client)
@@ -3542,6 +4264,22 @@ class LiveYoupinNamespace(_Namespace):
         self.store = LiveYoupinStoreEndpoint(client)
         self.store_options = LiveYoupinStoreOptionsEndpoint(client)
         self.store_raw = LiveYoupinStoreRawEndpoint(client)
+
+    def inspect_links(
+        self, *, cursor: Optional[str] = None, listing_ids: Optional[Sequence[str]] = None
+    ) -> LiveInspectLinksResponse:
+        """Live youpin inspect_links, structured rows.
+
+        ``POST /v1/live/youpin/inspect_links``.
+
+        Args:
+            cursor: A previous page's next_cursor. Sent alone; any other field is then
+                omitted.
+            listing_ids: 1 to 100 Youpin listing IDs, each a listings row's id.
+        """
+        return self._call(
+            _spec.LIVE_YOUPIN_INSPECT_LINKS, {"cursor": cursor, "listing_ids": listing_ids}
+        )
 
     def listing_detail(
         self,
@@ -3555,8 +4293,6 @@ class LiveYoupinNamespace(_Namespace):
         """Live youpin listing_detail, structured rows (raw_response:false).
 
         ``POST /v1/live/youpin/listing_detail``. Sends ``raw_response: false``.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -3587,12 +4323,10 @@ class LiveYoupinNamespace(_Namespace):
         market_hash_name: Optional[str] = None,
         market_parameters: Optional[Mapping[str, Any]] = None,
     ) -> LiveRawResponse:
-        """Live youpin listing_detail, the marketplace payload unmodified in data (raw_response
-        omitted, server default true).
+        """Live youpin listing_detail, marketplace data in the raw response envelope
+        (raw_response omitted, server default true).
 
         ``POST /v1/live/youpin/listing_detail``.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -3640,8 +4374,6 @@ class LiveSteamNamespace(_Namespace):
 
         ``POST /v1/live/steam/buy_orders``. Sends ``raw_response: false``.
 
-        This route is not yet in the public API docs.
-
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
                 omitted.
@@ -3668,12 +4400,10 @@ class LiveSteamNamespace(_Namespace):
         market_hash_name: Optional[str] = None,
         market_parameters: Optional[Mapping[str, Any]] = None,
     ) -> LiveRawResponse:
-        """Live steam buy_orders, the marketplace payload unmodified in data (raw_response
+        """Live steam buy_orders, marketplace data in the raw response envelope (raw_response
         omitted, server default true).
 
         ``POST /v1/live/steam/buy_orders``.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -3691,6 +4421,119 @@ class LiveSteamNamespace(_Namespace):
                 "market_hash_name": market_hash_name,
                 "market_parameters": market_parameters,
             },
+        )
+
+
+class LiveCSMoneyNamespace(_Namespace):
+    """The ``live.csmoney`` operations."""
+
+    def __init__(self, client: Client) -> None:
+        super().__init__(client)
+        self.bot_listing_detail_options = LiveCSMoneyBotListingDetailOptionsEndpoint(client)
+        self.bot_listings = LiveCSMoneyBotListingsEndpoint(client)
+        self.bot_listings_options = LiveCSMoneyBotListingsOptionsEndpoint(client)
+        self.bot_listings_raw = LiveCSMoneyBotListingsRawEndpoint(client)
+        self.bot_overstock_options = LiveCSMoneyBotOverstockOptionsEndpoint(client)
+        self.listing_detail_options = LiveCSMoneyListingDetailOptionsEndpoint(client)
+        self.listings = LiveCSMoneyListingsEndpoint(client)
+        self.listings_options = LiveCSMoneyListingsOptionsEndpoint(client)
+        self.listings_raw = LiveCSMoneyListingsRawEndpoint(client)
+
+    def bot_listing_detail(
+        self, *, cursor: Optional[str] = None, listing: Optional[LiveListingRef] = None
+    ) -> LiveListingDetailResponse:
+        """Live csmoney bot_listing_detail, structured rows (raw_response:false).
+
+        ``POST /v1/live/csmoney/bot_listing_detail``. Sends ``raw_response: false``.
+
+        Args:
+            cursor: A previous page's next_cursor. Sent alone; any other field is then
+                omitted.
+        """
+        return self._call(
+            _spec.LIVE_CSMONEY_BOT_LISTING_DETAIL, {"cursor": cursor, "listing": listing}
+        )
+
+    def bot_listing_detail_raw(
+        self, *, cursor: Optional[str] = None, listing: Optional[LiveListingRef] = None
+    ) -> LiveRawResponse:
+        """Live csmoney bot_listing_detail, marketplace data in the raw response envelope
+        (raw_response omitted, server default true).
+
+        ``POST /v1/live/csmoney/bot_listing_detail``.
+
+        Args:
+            cursor: A previous page's next_cursor. Sent alone; any other field is then
+                omitted.
+        """
+        return self._call(
+            _spec.LIVE_CSMONEY_BOT_LISTING_DETAIL_RAW, {"cursor": cursor, "listing": listing}
+        )
+
+    def bot_overstock(
+        self, *, cursor: Optional[str] = None, market_hash_name: Optional[str] = None
+    ) -> LiveOverstockResponse:
+        """Live csmoney bot_overstock, structured rows (raw_response:false).
+
+        ``POST /v1/live/csmoney/bot_overstock``. Sends ``raw_response: false``.
+
+        Args:
+            cursor: A previous page's next_cursor. Sent alone; any other field is then
+                omitted.
+            market_hash_name: Full readable item name. Where the operation accepts it
+                (CSFloat listings), also a list of 1-50 readable selections.
+        """
+        return self._call(
+            _spec.LIVE_CSMONEY_BOT_OVERSTOCK,
+            {"cursor": cursor, "market_hash_name": market_hash_name},
+        )
+
+    def bot_overstock_raw(
+        self, *, cursor: Optional[str] = None, market_hash_name: Optional[str] = None
+    ) -> LiveRawResponse:
+        """Live csmoney bot_overstock, marketplace data in the raw response envelope
+        (raw_response omitted, server default true).
+
+        ``POST /v1/live/csmoney/bot_overstock``.
+
+        Args:
+            cursor: A previous page's next_cursor. Sent alone; any other field is then
+                omitted.
+            market_hash_name: Full readable item name. Where the operation accepts it
+                (CSFloat listings), also a list of 1-50 readable selections.
+        """
+        return self._call(
+            _spec.LIVE_CSMONEY_BOT_OVERSTOCK_RAW,
+            {"cursor": cursor, "market_hash_name": market_hash_name},
+        )
+
+    def listing_detail(
+        self, *, cursor: Optional[str] = None, listing: Optional[LiveListingRef] = None
+    ) -> LiveListingDetailResponse:
+        """Live csmoney listing_detail, structured rows (raw_response:false).
+
+        ``POST /v1/live/csmoney/listing_detail``. Sends ``raw_response: false``.
+
+        Args:
+            cursor: A previous page's next_cursor. Sent alone; any other field is then
+                omitted.
+        """
+        return self._call(_spec.LIVE_CSMONEY_LISTING_DETAIL, {"cursor": cursor, "listing": listing})
+
+    def listing_detail_raw(
+        self, *, cursor: Optional[str] = None, listing: Optional[LiveListingRef] = None
+    ) -> LiveRawResponse:
+        """Live csmoney listing_detail, marketplace data in the raw response envelope
+        (raw_response omitted, server default true).
+
+        ``POST /v1/live/csmoney/listing_detail``.
+
+        Args:
+            cursor: A previous page's next_cursor. Sent alone; any other field is then
+                omitted.
+        """
+        return self._call(
+            _spec.LIVE_CSMONEY_LISTING_DETAIL_RAW, {"cursor": cursor, "listing": listing}
         )
 
 
@@ -3721,8 +4564,6 @@ class LiveCSFloatNamespace(_Namespace):
 
         ``POST /v1/live/csfloat/buy_orders``. Sends ``raw_response: false``.
 
-        This route is not yet in the public API docs.
-
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
                 omitted.
@@ -3751,12 +4592,10 @@ class LiveCSFloatNamespace(_Namespace):
         market_hash_name: Optional[str] = None,
         market_parameters: Optional[Mapping[str, Any]] = None,
     ) -> LiveRawResponse:
-        """Live csfloat buy_orders, the marketplace payload unmodified in data (raw_response
+        """Live csfloat buy_orders, marketplace data in the raw response envelope (raw_response
         omitted, server default true).
 
         ``POST /v1/live/csfloat/buy_orders``.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -3788,8 +4627,6 @@ class LiveCSFloatNamespace(_Namespace):
 
         ``POST /v1/live/csfloat/listing_detail``. Sends ``raw_response: false``.
 
-        This route is not yet in the public API docs.
-
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
                 omitted.
@@ -3807,12 +4644,10 @@ class LiveCSFloatNamespace(_Namespace):
         listing: Optional[LiveListingRef] = None,
         market_parameters: Optional[Mapping[str, Any]] = None,
     ) -> LiveRawResponse:
-        """Live csfloat listing_detail, the marketplace payload unmodified in data (raw_response
-        omitted, server default true).
+        """Live csfloat listing_detail, marketplace data in the raw response envelope
+        (raw_response omitted, server default true).
 
         ``POST /v1/live/csfloat/listing_detail``.
-
-        This route is not yet in the public API docs.
 
         Args:
             cursor: A previous page's next_cursor. Sent alone; any other field is then
@@ -3840,7 +4675,7 @@ class PricesNamespace(_Namespace):
         self,
         items: Sequence[str],
         *,
-        start: str,
+        start: Optional[str] = None,
         end: Optional[str] = None,
         sources: Optional[Sequence[Source]] = None,
         interval: Optional[PricesInterval] = None,
@@ -3853,7 +4688,9 @@ class PricesNamespace(_Namespace):
 
         Args:
             items: List of `market_hash_name` values (max 100).
-            start: Start date/time as YYYY-MM-DD or RFC3339, inclusive.
+            start: Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the
+                request covers the interval's maximum range back from `end`, or all history
+                on `1d`.
             end: End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now.
             sources: Filter to specific sources. Defaults to all sources.
             interval: Bucket interval. `5m` is limited to 14 days, `30m` to 90 days, `1h` to
@@ -3924,17 +4761,20 @@ class LiveNamespace(_Namespace):
     def __init__(self, client: Client) -> None:
         super().__init__(client)
         self.csfloat = LiveCSFloatNamespace(client)
+        self.csmoney = LiveCSMoneyNamespace(client)
         self.steam = LiveSteamNamespace(client)
         self.youpin = LiveYoupinNamespace(client)
 
     def capabilities(
         self, *, market: Optional[LiveMarket] = None, operation: Optional[LiveOperation] = None
     ) -> LiveCapabilitiesResponse:
-        """Generated schemas and examples for every live market and operation.
+        """Get the JSON schemas of every live operation
 
         ``GET /v1/live/capabilities``.
 
-        This route is not yet in the public API docs.
+        Args:
+            market: Return one marketplace only: `youpin`, `csfloat`, `steam`, or `csmoney`.
+            operation: Return one operation only, such as `listings`.
         """
         return self._call(_spec.LIVE_CAPABILITIES, {"market": market, "operation": operation})
 
@@ -4018,7 +4858,7 @@ class ArchiveNamespace(_Namespace):
         self,
         items: Sequence[str],
         *,
-        start: str,
+        start: Optional[str] = None,
         end: Optional[str] = None,
         sources: Optional[Sequence[ArchiveSource]] = None,
         interval: Optional[ArchiveInterval] = None,
@@ -4031,7 +4871,8 @@ class ArchiveNamespace(_Namespace):
 
         Args:
             items: List of `market_hash_name` values (max 100).
-            start: Start date/time as YYYY-MM-DD or RFC3339, inclusive.
+            start: Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the
+                request covers 365 days back from `end` on `1h`, or all history on `1d`.
             end: End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now.
             sources: Filter to specific sources. Defaults to `aggregate` only.
             interval: Bucket interval.
@@ -4053,7 +4894,7 @@ class ArchiveNamespace(_Namespace):
         self,
         items: Sequence[str],
         *,
-        start: str,
+        start: Optional[str] = None,
         end: Optional[str] = None,
         interval: SteamInterval,
         currency: Optional[Currency] = None,
@@ -4066,7 +4907,8 @@ class ArchiveNamespace(_Namespace):
         Args:
             items: List of regular `market_hash_name` values (max 100). Variants are not
                 supported.
-            start: Start date/time as YYYY-MM-DD or RFC3339, inclusive.
+            start: Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the
+                request covers 365 days back from `end` on `1h`, or all history on `1d`.
             end: End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now.
             interval: Native Steam bucket interval. Both intervals are unlimited in range.
             currency: Currency for every price in the response.
@@ -4121,11 +4963,9 @@ class _Root(_Namespace):
         self.sales = SalesNamespace(client)
 
     def account(self) -> AccountResponse:
-        """What the calling key can do. Charges nothing; takes no query and no body.
+        """Get your API key's plan, limits, and endpoint access
 
         ``GET /v1/account``.
-
-        This route is not yet in the public API docs.
         """
         return self._call(_spec.ACCOUNT, {})
 
@@ -4149,3 +4989,24 @@ class _Root(_Namespace):
         ``GET /v1/schema``.
         """
         return self._call(_spec.SCHEMA, {})
+
+    def steam_fx(self) -> SteamFXResponse:
+        """Get Steam's exchange rates
+
+        ``GET /v1/fx/steam``.
+        """
+        return self._call(_spec.STEAM_FX, {})
+
+    def steam_fx_history(
+        self, *, start: Optional[str] = None, end: Optional[str] = None
+    ) -> SteamFXHistoryResponse:
+        """Get Steam's exchange rate history
+
+        ``POST /v1/fx/steam/history``.
+
+        Args:
+            start: Start date/time as YYYY-MM-DD or RFC3339. The response begins with the
+                rates in effect at that time. Without it, the request covers all history.
+            end: End date/time as YYYY-MM-DD or RFC3339, inclusive. Defaults to now.
+        """
+        return self._call(_spec.STEAM_FX_HISTORY, {"start": start, "end": end})

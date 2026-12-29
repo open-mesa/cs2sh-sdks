@@ -16,6 +16,16 @@ export interface LivePathResponses {
   "/v1/live/csfloat/listings/options": T.LiveOptionsResponse;
   "/v1/live/csfloat/store": T.LiveListingsResponse;
   "/v1/live/csfloat/store/options": T.LiveOptionsResponse;
+  "/v1/live/csmoney/bot_listing_detail": T.LiveListingDetailResponse;
+  "/v1/live/csmoney/bot_listing_detail/options": T.LiveOptionsResponse;
+  "/v1/live/csmoney/bot_listings": T.LiveListingsResponse;
+  "/v1/live/csmoney/bot_listings/options": T.LiveOptionsResponse;
+  "/v1/live/csmoney/bot_overstock": T.LiveOverstockResponse;
+  "/v1/live/csmoney/bot_overstock/options": T.LiveOptionsResponse;
+  "/v1/live/csmoney/listing_detail": T.LiveListingDetailResponse;
+  "/v1/live/csmoney/listing_detail/options": T.LiveOptionsResponse;
+  "/v1/live/csmoney/listings": T.LiveListingsResponse;
+  "/v1/live/csmoney/listings/options": T.LiveOptionsResponse;
   "/v1/live/steam/buy_orders": T.LiveSteamBuyOrdersResponse;
   "/v1/live/steam/buy_orders/options": T.LiveOptionsResponse;
   "/v1/live/steam/listings": T.LiveListingsResponse;
@@ -26,6 +36,8 @@ export interface LivePathResponses {
   "/v1/live/youpin/buy_orders/options": T.LiveOptionsResponse;
   "/v1/live/youpin/float_rank": T.LiveFloatRankResponse;
   "/v1/live/youpin/float_rank/options": T.LiveOptionsResponse;
+  "/v1/live/youpin/inspect_links": T.LiveInspectLinksResponse;
+  "/v1/live/youpin/inspect_links/options": T.LiveOptionsResponse;
   "/v1/live/youpin/listing_detail": T.LiveListingDetailResponse;
   "/v1/live/youpin/listing_detail/options": T.LiveOptionsResponse;
   "/v1/live/youpin/listings": T.LiveListingsResponse;
@@ -47,7 +59,6 @@ export class LiveCSFloatNamespace {
    * Catalog choices for one request field of live csfloat buy_orders.
    *
    * `POST /v1/live/csfloat/buy_orders/options`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -61,7 +72,6 @@ export class LiveCSFloatNamespace {
    * Catalog choices for one request field of live csfloat listing_detail.
    *
    * `POST /v1/live/csfloat/listing_detail/options`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -75,7 +85,6 @@ export class LiveCSFloatNamespace {
    * Live csfloat listings, structured rows (raw_response:false).
    *
    * `POST /v1/live/csfloat/listings`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Sends raw_response:false.
    * Plans: demo, developer, scale, enterprise.
@@ -86,7 +95,6 @@ export class LiveCSFloatNamespace {
    * Catalog choices for one request field of live csfloat listings.
    *
    * `POST /v1/live/csfloat/listings/options`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -97,10 +105,9 @@ export class LiveCSFloatNamespace {
   >;
 
   /**
-   * Live csfloat listings, the marketplace payload unmodified in data (raw_response omitted, server default true).
+   * Live csfloat listings, marketplace data in the raw response envelope (raw_response omitted, server default true).
    *
    * `POST /v1/live/csfloat/listings`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -110,7 +117,6 @@ export class LiveCSFloatNamespace {
    * Live csfloat store, structured rows (raw_response:false).
    *
    * `POST /v1/live/csfloat/store`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Sends raw_response:false.
    * Plans: demo, developer, scale, enterprise.
@@ -121,7 +127,6 @@ export class LiveCSFloatNamespace {
    * Catalog choices for one request field of live csfloat store.
    *
    * `POST /v1/live/csfloat/store/options`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -132,10 +137,9 @@ export class LiveCSFloatNamespace {
   >;
 
   /**
-   * Live csfloat store, the marketplace payload unmodified in data (raw_response omitted, server default true).
+   * Live csfloat store, marketplace data in the raw response envelope (raw_response omitted, server default true).
    *
    * `POST /v1/live/csfloat/store`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -185,7 +189,6 @@ export class LiveCSFloatNamespace {
    * Live csfloat buy_orders, structured rows (raw_response:false).
    *
    * `POST /v1/live/csfloat/buy_orders`.
-   * This route is not yet in the public API docs.
    * Sends raw_response:false.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -201,10 +204,9 @@ export class LiveCSFloatNamespace {
   }
 
   /**
-   * Live csfloat buy_orders, the marketplace payload unmodified in data (raw_response omitted, server default true).
+   * Live csfloat buy_orders, marketplace data in the raw response envelope (raw_response omitted, server default true).
    *
    * `POST /v1/live/csfloat/buy_orders`.
-   * This route is not yet in the public API docs.
    * Plans: demo, developer, scale, enterprise.
    */
   buyOrdersRaw(
@@ -218,7 +220,6 @@ export class LiveCSFloatNamespace {
    * Live csfloat listing_detail, structured rows (raw_response:false).
    *
    * `POST /v1/live/csfloat/listing_detail`.
-   * This route is not yet in the public API docs.
    * Sends raw_response:false.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -234,10 +235,9 @@ export class LiveCSFloatNamespace {
   }
 
   /**
-   * Live csfloat listing_detail, the marketplace payload unmodified in data (raw_response omitted, server default true).
+   * Live csfloat listing_detail, marketplace data in the raw response envelope (raw_response omitted, server default true).
    *
    * `POST /v1/live/csfloat/listing_detail`.
-   * This route is not yet in the public API docs.
    * Plans: demo, developer, scale, enterprise.
    */
   listingDetailRaw(
@@ -252,13 +252,274 @@ export class LiveCSFloatNamespace {
   }
 }
 
+/** `client.live.csmoney`. */
+export class LiveCSMoneyNamespace {
+  /**
+   * Catalog choices for one request field of live csmoney bot_listing_detail.
+   *
+   * `POST /v1/live/csmoney/bot_listing_detail/options`.
+   * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
+   * Plans: demo, developer, scale, enterprise.
+   */
+  readonly botListingDetailOptions: PagedRows<
+    T.LiveCSMoneyBotListingDetailOptionsParams,
+    T.LiveOptionsResponse,
+    T.LiveOption
+  >;
+
+  /**
+   * Live csmoney bot_listings, structured rows (raw_response:false).
+   *
+   * `POST /v1/live/csmoney/bot_listings`.
+   * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
+   * Sends raw_response:false.
+   * Plans: demo, developer, scale, enterprise.
+   */
+  readonly botListings: PagedRows<
+    T.LiveCSMoneyBotListingsParams,
+    T.LiveListingsResponse,
+    T.LiveListing
+  >;
+
+  /**
+   * Catalog choices for one request field of live csmoney bot_listings.
+   *
+   * `POST /v1/live/csmoney/bot_listings/options`.
+   * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
+   * Plans: demo, developer, scale, enterprise.
+   */
+  readonly botListingsOptions: PagedRows<
+    T.LiveCSMoneyBotListingsOptionsParams,
+    T.LiveOptionsResponse,
+    T.LiveOption
+  >;
+
+  /**
+   * Live csmoney bot_listings, marketplace data in the raw response envelope (raw_response omitted, server default true).
+   *
+   * `POST /v1/live/csmoney/bot_listings`.
+   * `.pages()` follows `page.next_cursor` lazily.
+   * Plans: demo, developer, scale, enterprise.
+   */
+  readonly botListingsRaw: Paged<T.LiveCSMoneyBotListingsParams, T.LiveRawResponse>;
+
+  /**
+   * Catalog choices for one request field of live csmoney bot_overstock.
+   *
+   * `POST /v1/live/csmoney/bot_overstock/options`.
+   * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
+   * Plans: demo, developer, scale, enterprise.
+   */
+  readonly botOverstockOptions: PagedRows<
+    T.LiveCSMoneyBotOverstockOptionsParams,
+    T.LiveOptionsResponse,
+    T.LiveOption
+  >;
+
+  /**
+   * Catalog choices for one request field of live csmoney listing_detail.
+   *
+   * `POST /v1/live/csmoney/listing_detail/options`.
+   * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
+   * Plans: demo, developer, scale, enterprise.
+   */
+  readonly listingDetailOptions: PagedRows<
+    T.LiveCSMoneyListingDetailOptionsParams,
+    T.LiveOptionsResponse,
+    T.LiveOption
+  >;
+
+  /**
+   * Live csmoney listings, structured rows (raw_response:false).
+   *
+   * `POST /v1/live/csmoney/listings`.
+   * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
+   * Sends raw_response:false.
+   * Plans: demo, developer, scale, enterprise.
+   */
+  readonly listings: PagedRows<T.LiveCSMoneyListingsParams, T.LiveListingsResponse, T.LiveListing>;
+
+  /**
+   * Catalog choices for one request field of live csmoney listings.
+   *
+   * `POST /v1/live/csmoney/listings/options`.
+   * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
+   * Plans: demo, developer, scale, enterprise.
+   */
+  readonly listingsOptions: PagedRows<
+    T.LiveCSMoneyListingsOptionsParams,
+    T.LiveOptionsResponse,
+    T.LiveOption
+  >;
+
+  /**
+   * Live csmoney listings, marketplace data in the raw response envelope (raw_response omitted, server default true).
+   *
+   * `POST /v1/live/csmoney/listings`.
+   * `.pages()` follows `page.next_cursor` lazily.
+   * Plans: demo, developer, scale, enterprise.
+   */
+  readonly listingsRaw: Paged<T.LiveCSMoneyListingsParams, T.LiveRawResponse>;
+
+  protected readonly rt: Runtime;
+
+  constructor(rt: Runtime) {
+    this.rt = rt;
+    this.botListingDetailOptions = rt.pagedRows<
+      T.LiveCSMoneyBotListingDetailOptionsParams,
+      T.LiveOptionsResponse,
+      T.LiveOption
+    >(OPERATIONS["live.csmoney.bot_listing_detail_options"]);
+    this.botListings = rt.pagedRows<
+      T.LiveCSMoneyBotListingsParams,
+      T.LiveListingsResponse,
+      T.LiveListing
+    >(OPERATIONS["live.csmoney.bot_listings"]);
+    this.botListingsOptions = rt.pagedRows<
+      T.LiveCSMoneyBotListingsOptionsParams,
+      T.LiveOptionsResponse,
+      T.LiveOption
+    >(OPERATIONS["live.csmoney.bot_listings_options"]);
+    this.botListingsRaw = rt.paged<T.LiveCSMoneyBotListingsParams, T.LiveRawResponse>(
+      OPERATIONS["live.csmoney.bot_listings_raw"],
+    );
+    this.botOverstockOptions = rt.pagedRows<
+      T.LiveCSMoneyBotOverstockOptionsParams,
+      T.LiveOptionsResponse,
+      T.LiveOption
+    >(OPERATIONS["live.csmoney.bot_overstock_options"]);
+    this.listingDetailOptions = rt.pagedRows<
+      T.LiveCSMoneyListingDetailOptionsParams,
+      T.LiveOptionsResponse,
+      T.LiveOption
+    >(OPERATIONS["live.csmoney.listing_detail_options"]);
+    this.listings = rt.pagedRows<
+      T.LiveCSMoneyListingsParams,
+      T.LiveListingsResponse,
+      T.LiveListing
+    >(OPERATIONS["live.csmoney.listings"]);
+    this.listingsOptions = rt.pagedRows<
+      T.LiveCSMoneyListingsOptionsParams,
+      T.LiveOptionsResponse,
+      T.LiveOption
+    >(OPERATIONS["live.csmoney.listings_options"]);
+    this.listingsRaw = rt.paged<T.LiveCSMoneyListingsParams, T.LiveRawResponse>(
+      OPERATIONS["live.csmoney.listings_raw"],
+    );
+  }
+
+  /**
+   * Live csmoney bot_listing_detail, structured rows (raw_response:false).
+   *
+   * `POST /v1/live/csmoney/bot_listing_detail`.
+   * Sends raw_response:false.
+   * Plans: demo, developer, scale, enterprise.
+   */
+  botListingDetail(
+    params?: T.LiveCSMoneyBotListingDetailParams,
+    opts?: CallOptions,
+  ): Promise<WithMeta<T.LiveListingDetailResponse>> {
+    return this.rt.call<T.LiveListingDetailResponse>(
+      OPERATIONS["live.csmoney.bot_listing_detail"],
+      params,
+      opts,
+    );
+  }
+
+  /**
+   * Live csmoney bot_listing_detail, marketplace data in the raw response envelope (raw_response omitted, server default true).
+   *
+   * `POST /v1/live/csmoney/bot_listing_detail`.
+   * Plans: demo, developer, scale, enterprise.
+   */
+  botListingDetailRaw(
+    params?: T.LiveCSMoneyBotListingDetailParams,
+    opts?: CallOptions,
+  ): Promise<WithMeta<T.LiveRawResponse>> {
+    return this.rt.call<T.LiveRawResponse>(
+      OPERATIONS["live.csmoney.bot_listing_detail_raw"],
+      params,
+      opts,
+    );
+  }
+
+  /**
+   * Live csmoney bot_overstock, structured rows (raw_response:false).
+   *
+   * `POST /v1/live/csmoney/bot_overstock`.
+   * Sends raw_response:false.
+   * Plans: demo, developer, scale, enterprise.
+   */
+  botOverstock(
+    params?: T.LiveCSMoneyBotOverstockParams,
+    opts?: CallOptions,
+  ): Promise<WithMeta<T.LiveOverstockResponse>> {
+    return this.rt.call<T.LiveOverstockResponse>(
+      OPERATIONS["live.csmoney.bot_overstock"],
+      params,
+      opts,
+    );
+  }
+
+  /**
+   * Live csmoney bot_overstock, marketplace data in the raw response envelope (raw_response omitted, server default true).
+   *
+   * `POST /v1/live/csmoney/bot_overstock`.
+   * Plans: demo, developer, scale, enterprise.
+   */
+  botOverstockRaw(
+    params?: T.LiveCSMoneyBotOverstockParams,
+    opts?: CallOptions,
+  ): Promise<WithMeta<T.LiveRawResponse>> {
+    return this.rt.call<T.LiveRawResponse>(
+      OPERATIONS["live.csmoney.bot_overstock_raw"],
+      params,
+      opts,
+    );
+  }
+
+  /**
+   * Live csmoney listing_detail, structured rows (raw_response:false).
+   *
+   * `POST /v1/live/csmoney/listing_detail`.
+   * Sends raw_response:false.
+   * Plans: demo, developer, scale, enterprise.
+   */
+  listingDetail(
+    params?: T.LiveCSMoneyListingDetailParams,
+    opts?: CallOptions,
+  ): Promise<WithMeta<T.LiveListingDetailResponse>> {
+    return this.rt.call<T.LiveListingDetailResponse>(
+      OPERATIONS["live.csmoney.listing_detail"],
+      params,
+      opts,
+    );
+  }
+
+  /**
+   * Live csmoney listing_detail, marketplace data in the raw response envelope (raw_response omitted, server default true).
+   *
+   * `POST /v1/live/csmoney/listing_detail`.
+   * Plans: demo, developer, scale, enterprise.
+   */
+  listingDetailRaw(
+    params?: T.LiveCSMoneyListingDetailParams,
+    opts?: CallOptions,
+  ): Promise<WithMeta<T.LiveRawResponse>> {
+    return this.rt.call<T.LiveRawResponse>(
+      OPERATIONS["live.csmoney.listing_detail_raw"],
+      params,
+      opts,
+    );
+  }
+}
+
 /** `client.live.steam`. */
 export class LiveSteamNamespace {
   /**
    * Catalog choices for one request field of live steam buy_orders.
    *
    * `POST /v1/live/steam/buy_orders/options`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -272,7 +533,6 @@ export class LiveSteamNamespace {
    * Live steam listings, structured rows (raw_response:false).
    *
    * `POST /v1/live/steam/listings`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Sends raw_response:false.
    * Plans: demo, developer, scale, enterprise.
@@ -283,7 +543,6 @@ export class LiveSteamNamespace {
    * Catalog choices for one request field of live steam listings.
    *
    * `POST /v1/live/steam/listings/options`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -294,10 +553,9 @@ export class LiveSteamNamespace {
   >;
 
   /**
-   * Live steam listings, the marketplace payload unmodified in data (raw_response omitted, server default true).
+   * Live steam listings, marketplace data in the raw response envelope (raw_response omitted, server default true).
    *
    * `POST /v1/live/steam/listings`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -307,7 +565,6 @@ export class LiveSteamNamespace {
    * Live steam search, structured rows (raw_response:false).
    *
    * `POST /v1/live/steam/search`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Sends raw_response:false.
    * Plans: demo, developer, scale, enterprise.
@@ -318,7 +575,6 @@ export class LiveSteamNamespace {
    * Catalog choices for one request field of live steam search.
    *
    * `POST /v1/live/steam/search/options`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -329,10 +585,9 @@ export class LiveSteamNamespace {
   >;
 
   /**
-   * Live steam search, the marketplace payload unmodified in data (raw_response omitted, server default true).
+   * Live steam search, marketplace data in the raw response envelope (raw_response omitted, server default true).
    *
    * `POST /v1/live/steam/search`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -375,7 +630,6 @@ export class LiveSteamNamespace {
    * Live steam buy_orders, structured rows (raw_response:false).
    *
    * `POST /v1/live/steam/buy_orders`.
-   * This route is not yet in the public API docs.
    * Sends raw_response:false.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -391,10 +645,9 @@ export class LiveSteamNamespace {
   }
 
   /**
-   * Live steam buy_orders, the marketplace payload unmodified in data (raw_response omitted, server default true).
+   * Live steam buy_orders, marketplace data in the raw response envelope (raw_response omitted, server default true).
    *
    * `POST /v1/live/steam/buy_orders`.
-   * This route is not yet in the public API docs.
    * Plans: demo, developer, scale, enterprise.
    */
   buyOrdersRaw(
@@ -411,7 +664,6 @@ export class LiveYoupinNamespace {
    * Live youpin buy_orders, structured rows (raw_response:false).
    *
    * `POST /v1/live/youpin/buy_orders`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Sends raw_response:false.
    * Plans: demo, developer, scale, enterprise.
@@ -426,7 +678,6 @@ export class LiveYoupinNamespace {
    * Catalog choices for one request field of live youpin buy_orders.
    *
    * `POST /v1/live/youpin/buy_orders/options`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -437,10 +688,9 @@ export class LiveYoupinNamespace {
   >;
 
   /**
-   * Live youpin buy_orders, the marketplace payload unmodified in data (raw_response omitted, server default true).
+   * Live youpin buy_orders, marketplace data in the raw response envelope (raw_response omitted, server default true).
    *
    * `POST /v1/live/youpin/buy_orders`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -450,7 +700,6 @@ export class LiveYoupinNamespace {
    * Live youpin float_rank, structured rows (raw_response:false).
    *
    * `POST /v1/live/youpin/float_rank`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Sends raw_response:false.
    * Plans: demo, developer, scale, enterprise.
@@ -465,7 +714,6 @@ export class LiveYoupinNamespace {
    * Catalog choices for one request field of live youpin float_rank.
    *
    * `POST /v1/live/youpin/float_rank/options`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -476,20 +724,31 @@ export class LiveYoupinNamespace {
   >;
 
   /**
-   * Live youpin float_rank, the marketplace payload unmodified in data (raw_response omitted, server default true).
+   * Live youpin float_rank, marketplace data in the raw response envelope (raw_response omitted, server default true).
    *
    * `POST /v1/live/youpin/float_rank`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily.
    * Plans: demo, developer, scale, enterprise.
    */
   readonly floatRankRaw: Paged<T.LiveYoupinFloatRankParams, T.LiveRawResponse>;
 
   /**
+   * Catalog choices for one request field of live youpin inspect_links.
+   *
+   * `POST /v1/live/youpin/inspect_links/options`.
+   * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
+   * Plans: demo, developer, scale, enterprise.
+   */
+  readonly inspectLinksOptions: PagedRows<
+    T.LiveYoupinInspectLinksOptionsParams,
+    T.LiveOptionsResponse,
+    T.LiveOption
+  >;
+
+  /**
    * Catalog choices for one request field of live youpin listing_detail.
    *
    * `POST /v1/live/youpin/listing_detail/options`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -503,7 +762,6 @@ export class LiveYoupinNamespace {
    * Live youpin listings, structured rows (raw_response:false).
    *
    * `POST /v1/live/youpin/listings`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Sends raw_response:false.
    * Plans: demo, developer, scale, enterprise.
@@ -514,7 +772,6 @@ export class LiveYoupinNamespace {
    * Catalog choices for one request field of live youpin listings.
    *
    * `POST /v1/live/youpin/listings/options`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -525,10 +782,9 @@ export class LiveYoupinNamespace {
   >;
 
   /**
-   * Live youpin listings, the marketplace payload unmodified in data (raw_response omitted, server default true).
+   * Live youpin listings, marketplace data in the raw response envelope (raw_response omitted, server default true).
    *
    * `POST /v1/live/youpin/listings`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -538,7 +794,6 @@ export class LiveYoupinNamespace {
    * Live youpin search, structured rows (raw_response:false).
    *
    * `POST /v1/live/youpin/search`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily.
    * Sends raw_response:false.
    * Plans: demo, developer, scale, enterprise.
@@ -549,7 +804,6 @@ export class LiveYoupinNamespace {
    * Catalog choices for one request field of live youpin search.
    *
    * `POST /v1/live/youpin/search/options`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -560,10 +814,9 @@ export class LiveYoupinNamespace {
   >;
 
   /**
-   * Live youpin search, the marketplace payload unmodified in data (raw_response omitted, server default true).
+   * Live youpin search, marketplace data in the raw response envelope (raw_response omitted, server default true).
    *
    * `POST /v1/live/youpin/search`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -573,7 +826,6 @@ export class LiveYoupinNamespace {
    * Live youpin store, structured rows (raw_response:false).
    *
    * `POST /v1/live/youpin/store`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Sends raw_response:false.
    * Plans: demo, developer, scale, enterprise.
@@ -584,7 +836,6 @@ export class LiveYoupinNamespace {
    * Catalog choices for one request field of live youpin store.
    *
    * `POST /v1/live/youpin/store/options`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -595,10 +846,9 @@ export class LiveYoupinNamespace {
   >;
 
   /**
-   * Live youpin store, the marketplace payload unmodified in data (raw_response omitted, server default true).
+   * Live youpin store, marketplace data in the raw response envelope (raw_response omitted, server default true).
    *
    * `POST /v1/live/youpin/store`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -634,6 +884,11 @@ export class LiveYoupinNamespace {
     this.floatRankRaw = rt.paged<T.LiveYoupinFloatRankParams, T.LiveRawResponse>(
       OPERATIONS["live.youpin.float_rank_raw"],
     );
+    this.inspectLinksOptions = rt.pagedRows<
+      T.LiveYoupinInspectLinksOptionsParams,
+      T.LiveOptionsResponse,
+      T.LiveOption
+    >(OPERATIONS["live.youpin.inspect_links_options"]);
     this.listingDetailOptions = rt.pagedRows<
       T.LiveYoupinListingDetailOptionsParams,
       T.LiveOptionsResponse,
@@ -675,10 +930,26 @@ export class LiveYoupinNamespace {
   }
 
   /**
+   * Live youpin inspect_links, structured rows.
+   *
+   * `POST /v1/live/youpin/inspect_links`.
+   * Plans: demo, developer, scale, enterprise.
+   */
+  inspectLinks(
+    params?: T.LiveYoupinInspectLinksParams,
+    opts?: CallOptions,
+  ): Promise<WithMeta<T.LiveInspectLinksResponse>> {
+    return this.rt.call<T.LiveInspectLinksResponse>(
+      OPERATIONS["live.youpin.inspect_links"],
+      params,
+      opts,
+    );
+  }
+
+  /**
    * Live youpin listing_detail, structured rows (raw_response:false).
    *
    * `POST /v1/live/youpin/listing_detail`.
-   * This route is not yet in the public API docs.
    * Sends raw_response:false.
    * Plans: demo, developer, scale, enterprise.
    */
@@ -694,10 +965,9 @@ export class LiveYoupinNamespace {
   }
 
   /**
-   * Live youpin listing_detail, the marketplace payload unmodified in data (raw_response omitted, server default true).
+   * Live youpin listing_detail, marketplace data in the raw response envelope (raw_response omitted, server default true).
    *
    * `POST /v1/live/youpin/listing_detail`.
-   * This route is not yet in the public API docs.
    * Plans: demo, developer, scale, enterprise.
    */
   listingDetailRaw(
@@ -938,6 +1208,7 @@ export class LiquidityNamespace {
 /** `client.live`. */
 export class LiveNamespace {
   readonly csfloat: LiveCSFloatNamespace;
+  readonly csmoney: LiveCSMoneyNamespace;
   readonly steam: LiveSteamNamespace;
   readonly youpin: LiveYoupinNamespace;
 
@@ -946,15 +1217,15 @@ export class LiveNamespace {
   constructor(rt: Runtime) {
     this.rt = rt;
     this.csfloat = new LiveCSFloatNamespace(rt);
+    this.csmoney = new LiveCSMoneyNamespace(rt);
     this.steam = new LiveSteamNamespace(rt);
     this.youpin = new LiveYoupinNamespace(rt);
   }
 
   /**
-   * Generated schemas and examples for every live market and operation.
+   * Get the JSON schemas of every live operation
    *
    * `GET /v1/live/capabilities`.
-   * This route is not yet in the public API docs.
    * Plans: demo, developer, scale, enterprise.
    */
   capabilities(
@@ -1045,10 +1316,9 @@ export class PricesNamespace {
 /** `client.sales`. */
 export class SalesNamespace {
   /**
-   * One page (up to 100) of recent CSFloat sales for one item, newest first.
+   * List an item's individual CSFloat sales
    *
    * `POST /v1/sales/csfloat`.
-   * This route is not yet in the public API docs.
    * `.pages()` follows `page.next_cursor` lazily. `.iter()` yields each row.
    * Plans: scale, enterprise.
    */
@@ -1086,10 +1356,9 @@ export class ClientBase {
   }
 
   /**
-   * What the calling key can do. Charges nothing; takes no query and no body.
+   * Get your API key's plan, limits, and endpoint access
    *
    * `GET /v1/account`.
-   * This route is not yet in the public API docs.
    * Plans: demo, developer, scale, enterprise.
    */
   account(opts?: CallOptions): Promise<WithMeta<T.AccountResponse>> {
@@ -1124,5 +1393,28 @@ export class ClientBase {
    */
   schema(opts?: CallOptions): Promise<WithMeta<T.SchemaResponse>> {
     return this.rt.call<T.SchemaResponse>(OPERATIONS.schema, undefined, opts);
+  }
+
+  /**
+   * Get Steam's exchange rates
+   *
+   * `GET /v1/fx/steam`.
+   * Plans: demo, developer, scale, enterprise.
+   */
+  steamFx(opts?: CallOptions): Promise<WithMeta<T.SteamFXResponse>> {
+    return this.rt.call<T.SteamFXResponse>(OPERATIONS.steam_fx, undefined, opts);
+  }
+
+  /**
+   * Get Steam's exchange rate history
+   *
+   * `POST /v1/fx/steam/history`.
+   * Plans: demo, developer, scale, enterprise.
+   */
+  steamFxHistory(
+    params?: T.SteamFXHistoryParams,
+    opts?: CallOptions,
+  ): Promise<WithMeta<T.SteamFXHistoryResponse>> {
+    return this.rt.call<T.SteamFXHistoryResponse>(OPERATIONS.steam_fx_history, params, opts);
   }
 }

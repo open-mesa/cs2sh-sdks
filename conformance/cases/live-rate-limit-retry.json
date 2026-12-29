@@ -2,7 +2,7 @@
   "id": "live-rate-limit-retry",
   "description": "A live 429 with Retry-After is waited and retried.",
   "operation": "live.steam.buy_orders",
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {
     "market_hash_name": "AK-47 | Redline (Field-Tested)"
   },

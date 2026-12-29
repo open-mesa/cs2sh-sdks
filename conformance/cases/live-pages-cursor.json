@@ -4,7 +4,7 @@
   "operation": "live.csfloat.listings",
   "mode": "pages",
   "take": 2,
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {
     "filters": {
       "weapon": [

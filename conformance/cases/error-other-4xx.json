@@ -2,7 +2,7 @@
   "id": "error-other-4xx",
   "description": "A status >= 400 outside the named classes maps to api.",
   "operation": "live.csfloat.listings",
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {
     "filters": {
       "weapon": "AK-47"

@@ -44,6 +44,16 @@ __all__ = [
     "LiveCSFloatListingsParams",
     "LiveCSFloatStoreOptionsParams",
     "LiveCSFloatStoreParams",
+    "LiveCSMoneyBotListingDetailOptionsParams",
+    "LiveCSMoneyBotListingDetailParams",
+    "LiveCSMoneyBotListingsOptionsParams",
+    "LiveCSMoneyBotListingsParams",
+    "LiveCSMoneyBotOverstockOptionsParams",
+    "LiveCSMoneyBotOverstockParams",
+    "LiveCSMoneyListingDetailOptionsParams",
+    "LiveCSMoneyListingDetailParams",
+    "LiveCSMoneyListingsOptionsParams",
+    "LiveCSMoneyListingsParams",
     "LiveCapabilitiesParams",
     "LiveListingRef",
     "LiveSort",
@@ -57,6 +67,8 @@ __all__ = [
     "LiveYoupinBuyOrdersParams",
     "LiveYoupinFloatRankOptionsParams",
     "LiveYoupinFloatRankParams",
+    "LiveYoupinInspectLinksOptionsParams",
+    "LiveYoupinInspectLinksParams",
     "LiveYoupinListingDetailOptionsParams",
     "LiveYoupinListingDetailParams",
     "LiveYoupinListingsOptionsParams",
@@ -68,6 +80,7 @@ __all__ = [
     "MarketLatestParams",
     "PricesHistoryParams",
     "SalesParams",
+    "SteamFXHistoryParams",
     "SteamHistoryParams",
 ]
 
@@ -104,11 +117,12 @@ class ArchiveCSFloatParams(_ArchiveCSFloatParamsRequired, total=False):
 class _ArchiveHistoryParamsRequired(TypedDict):
     #: List of `market_hash_name` values (max 100).
     items: Sequence[str]
-    #: Start date/time as YYYY-MM-DD or RFC3339, inclusive.
-    start: str
 
 
 class ArchiveHistoryParams(_ArchiveHistoryParamsRequired, total=False):
+    #: Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request covers 365 days
+    #: back from `end` on `1h`, or all history on `1d`.
+    start: str
     #: End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now.
     end: str
     #: Filter to specific sources. Defaults to `aggregate` only.
@@ -122,13 +136,14 @@ class ArchiveHistoryParams(_ArchiveHistoryParamsRequired, total=False):
 class _ArchiveSteamParamsRequired(TypedDict):
     #: List of regular `market_hash_name` values (max 100). Variants are not supported.
     items: Sequence[str]
-    #: Start date/time as YYYY-MM-DD or RFC3339, inclusive.
-    start: str
     #: Native Steam bucket interval. Both intervals are unlimited in range.
     interval: SteamInterval
 
 
 class ArchiveSteamParams(_ArchiveSteamParamsRequired, total=False):
+    #: Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request covers 365 days
+    #: back from `end` on `1h`, or all history on `1d`.
+    start: str
     #: End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now.
     end: str
     #: Currency for every price in the response.
@@ -153,11 +168,12 @@ class ArchiveYoupinParams(_ArchiveYoupinParamsRequired, total=False):
 class _BuffHistoryParamsRequired(TypedDict):
     #: List of `market_hash_name` values (max 100).
     items: Sequence[str]
-    #: Start date/time as YYYY-MM-DD or RFC3339, inclusive.
-    start: str
 
 
 class BuffHistoryParams(_BuffHistoryParamsRequired, total=False):
+    #: Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request covers the
+    #: interval's maximum range back from `end`, or all history on `1d`.
+    start: str
     #: End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now.
     end: str
     #: Bucket interval. `30m` is limited to 90 days, `1h` to 365 days; `1d` is unlimited.
@@ -365,10 +381,197 @@ class LiveCSFloatStoreParams(TypedDict, total=False):
     sort: LiveSort
 
 
-class LiveCapabilitiesParams(TypedDict, total=False):
-    """Optional filters; each takes one value."""
+class LiveCSMoneyBotListingDetailOptionsParams(TypedDict, total=False):
+    """Body for POST /v1/live/csmoney/bot_listing_detail/options. Every field is optional here
+    because {cursor} alone is also a valid body; the server enforces required_fields and
+    required_any_of.
+    """
 
+    #: Case-insensitive text narrowing the choice labels.
+    contains: str
+    #: A previous page's next_cursor. Sent alone; any other field is then omitted.
+    cursor: str
+    #: Request field path whose choices to list, such as filters.weapon.
+    field: str
+    listing: LiveListingRef
+
+
+class LiveCSMoneyBotListingDetailParams(TypedDict, total=False):
+    """Body for POST /v1/live/csmoney/bot_listing_detail. Every field is optional here because
+    {cursor} alone is also a valid body; the server enforces required_fields and
+    required_any_of.
+    """
+
+    #: A previous page's next_cursor. Sent alone; any other field is then omitted.
+    cursor: str
+    listing: LiveListingRef
+
+
+class LiveCSMoneyBotListingsOptionsParams(TypedDict, total=False):
+    """Body for POST /v1/live/csmoney/bot_listings/options. Every field is optional here because
+    {cursor} alone is also a valid body; the server enforces required_fields and
+    required_any_of.
+    """
+
+    #: Case-insensitive text narrowing the choice labels.
+    contains: str
+    #: A previous page's next_cursor. Sent alone; any other field is then omitted.
+    cursor: str
+    #: Request field path whose choices to list, such as filters.weapon.
+    field: str
+    #: Readable predicates; see the operation's request_schema.
+    filters: Mapping[str, Any]
+    #: Full readable item name. Where the operation accepts it (CSFloat listings), also a list of
+    #: 1-50 readable selections.
+    market_hash_name: str
+    #: Advanced native controls; see the operation's request_schema.
+    market_parameters: Mapping[str, Any]
+    #: CS.MONEY's own word search, sent as its name parameter: case-insensitive, each word matches
+    #: as a prefix, StatTrak and Souvenir rows included. Never an exact-name fallback; exclusive
+    #: with market_hash_name.
+    search: str
+    #: Choose a ranking field; direction defaults to that field's documented direction. Item and
+    #: listing-type restrictions apply.
+    sort: LiveSort
+
+
+class LiveCSMoneyBotListingsParams(TypedDict, total=False):
+    """Body for POST /v1/live/csmoney/bot_listings. Every field is optional here because
+    {cursor} alone is also a valid body; the server enforces required_fields and
+    required_any_of.
+    """
+
+    #: A previous page's next_cursor. Sent alone; any other field is then omitted.
+    cursor: str
+    #: Readable predicates; see the operation's request_schema.
+    filters: Mapping[str, Any]
+    #: Full readable item name. Where the operation accepts it (CSFloat listings), also a list of
+    #: 1-50 readable selections.
+    market_hash_name: str
+    #: Advanced native controls; see the operation's request_schema.
+    market_parameters: Mapping[str, Any]
+    #: CS.MONEY's own word search, sent as its name parameter: case-insensitive, each word matches
+    #: as a prefix, StatTrak and Souvenir rows included. Never an exact-name fallback; exclusive
+    #: with market_hash_name.
+    search: str
+    #: Choose a ranking field; direction defaults to that field's documented direction. Item and
+    #: listing-type restrictions apply.
+    sort: LiveSort
+
+
+class LiveCSMoneyBotOverstockOptionsParams(TypedDict, total=False):
+    """Body for POST /v1/live/csmoney/bot_overstock/options. Every field is optional here
+    because {cursor} alone is also a valid body; the server enforces required_fields and
+    required_any_of.
+    """
+
+    #: Case-insensitive text narrowing the choice labels.
+    contains: str
+    #: A previous page's next_cursor. Sent alone; any other field is then omitted.
+    cursor: str
+    #: Request field path whose choices to list, such as filters.weapon.
+    field: str
+    #: Full readable item name. Where the operation accepts it (CSFloat listings), also a list of
+    #: 1-50 readable selections.
+    market_hash_name: str
+
+
+class LiveCSMoneyBotOverstockParams(TypedDict, total=False):
+    """Body for POST /v1/live/csmoney/bot_overstock. Every field is optional here because
+    {cursor} alone is also a valid body; the server enforces required_fields and
+    required_any_of.
+    """
+
+    #: A previous page's next_cursor. Sent alone; any other field is then omitted.
+    cursor: str
+    #: Full readable item name. Where the operation accepts it (CSFloat listings), also a list of
+    #: 1-50 readable selections.
+    market_hash_name: str
+
+
+class LiveCSMoneyListingDetailOptionsParams(TypedDict, total=False):
+    """Body for POST /v1/live/csmoney/listing_detail/options. Every field is optional here
+    because {cursor} alone is also a valid body; the server enforces required_fields and
+    required_any_of.
+    """
+
+    #: Case-insensitive text narrowing the choice labels.
+    contains: str
+    #: A previous page's next_cursor. Sent alone; any other field is then omitted.
+    cursor: str
+    #: Request field path whose choices to list, such as filters.weapon.
+    field: str
+    listing: LiveListingRef
+
+
+class LiveCSMoneyListingDetailParams(TypedDict, total=False):
+    """Body for POST /v1/live/csmoney/listing_detail. Every field is optional here because
+    {cursor} alone is also a valid body; the server enforces required_fields and
+    required_any_of.
+    """
+
+    #: A previous page's next_cursor. Sent alone; any other field is then omitted.
+    cursor: str
+    listing: LiveListingRef
+
+
+class LiveCSMoneyListingsOptionsParams(TypedDict, total=False):
+    """Body for POST /v1/live/csmoney/listings/options. Every field is optional here because
+    {cursor} alone is also a valid body; the server enforces required_fields and
+    required_any_of.
+    """
+
+    #: Case-insensitive text narrowing the choice labels.
+    contains: str
+    #: A previous page's next_cursor. Sent alone; any other field is then omitted.
+    cursor: str
+    #: Request field path whose choices to list, such as filters.weapon.
+    field: str
+    #: Readable predicates; see the operation's request_schema.
+    filters: Mapping[str, Any]
+    #: Full readable item name. Where the operation accepts it (CSFloat listings), also a list of
+    #: 1-50 readable selections.
+    market_hash_name: str
+    #: Advanced native controls; see the operation's request_schema.
+    market_parameters: Mapping[str, Any]
+    #: CS.MONEY's own word search, sent as its name parameter: case-insensitive, each word matches
+    #: as a prefix, StatTrak and Souvenir rows included. Never an exact-name fallback; exclusive
+    #: with market_hash_name.
+    search: str
+    #: Choose a ranking field; direction defaults to that field's documented direction. Item and
+    #: listing-type restrictions apply.
+    sort: LiveSort
+
+
+class LiveCSMoneyListingsParams(TypedDict, total=False):
+    """Body for POST /v1/live/csmoney/listings. Every field is optional here because {cursor}
+    alone is also a valid body; the server enforces required_fields and required_any_of.
+    """
+
+    #: A previous page's next_cursor. Sent alone; any other field is then omitted.
+    cursor: str
+    #: Readable predicates; see the operation's request_schema.
+    filters: Mapping[str, Any]
+    #: Full readable item name. Where the operation accepts it (CSFloat listings), also a list of
+    #: 1-50 readable selections.
+    market_hash_name: str
+    #: Advanced native controls; see the operation's request_schema.
+    market_parameters: Mapping[str, Any]
+    #: CS.MONEY's own word search, sent as its name parameter: case-insensitive, each word matches
+    #: as a prefix, StatTrak and Souvenir rows included. Never an exact-name fallback; exclusive
+    #: with market_hash_name.
+    search: str
+    #: Choose a ranking field; direction defaults to that field's documented direction. Item and
+    #: listing-type restrictions apply.
+    sort: LiveSort
+
+
+class LiveCapabilitiesParams(TypedDict, total=False):
+    """Query parameters for Get the JSON schemas of every live operation."""
+
+    #: Return one marketplace only: `youpin`, `csfloat`, `steam`, or `csmoney`.
     market: LiveMarket
+    #: Return one operation only, such as `listings`.
     operation: LiveOperation
 
 
@@ -608,6 +811,34 @@ class LiveYoupinFloatRankParams(TypedDict, total=False):
     sort: LiveSort
 
 
+class LiveYoupinInspectLinksOptionsParams(TypedDict, total=False):
+    """Body for POST /v1/live/youpin/inspect_links/options. Every field is optional here because
+    {cursor} alone is also a valid body; the server enforces required_fields and
+    required_any_of.
+    """
+
+    #: Case-insensitive text narrowing the choice labels.
+    contains: str
+    #: A previous page's next_cursor. Sent alone; any other field is then omitted.
+    cursor: str
+    #: Request field path whose choices to list, such as filters.weapon.
+    field: str
+    #: 1 to 100 Youpin listing IDs, each a listings row's id.
+    listing_ids: Sequence[str]
+
+
+class LiveYoupinInspectLinksParams(TypedDict, total=False):
+    """Body for POST /v1/live/youpin/inspect_links. Every field is optional here because
+    {cursor} alone is also a valid body; the server enforces required_fields and
+    required_any_of.
+    """
+
+    #: A previous page's next_cursor. Sent alone; any other field is then omitted.
+    cursor: str
+    #: 1 to 100 Youpin listing IDs, each a listings row's id.
+    listing_ids: Sequence[str]
+
+
 class LiveYoupinListingDetailOptionsParams(TypedDict, total=False):
     """Body for POST /v1/live/youpin/listing_detail/options. Every field is optional here
     because {cursor} alone is also a valid body; the server enforces required_fields and
@@ -805,11 +1036,12 @@ class MarketLatestParams(TypedDict, total=False):
 class _PricesHistoryParamsRequired(TypedDict):
     #: List of `market_hash_name` values (max 100).
     items: Sequence[str]
-    #: Start date/time as YYYY-MM-DD or RFC3339, inclusive.
-    start: str
 
 
 class PricesHistoryParams(_PricesHistoryParamsRequired, total=False):
+    #: Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request covers the
+    #: interval's maximum range back from `end`, or all history on `1d`.
+    start: str
     #: End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now.
     end: str
     #: Filter to specific sources. Defaults to all sources.
@@ -822,31 +1054,42 @@ class PricesHistoryParams(_PricesHistoryParamsRequired, total=False):
 
 
 class SalesParams(TypedDict, total=False):
-    """First page: market_hash_name with optional start, end, currency. Later pages: cursor
-    alone.
-    """
+    """Request body for `POST /v1/sales/csfloat`."""
 
-    #: Required on a first request.
+    #: One item's full `market_hash_name`, required on the first request. A variant name, such as
+    #: one ending in ` | Phase 2`, returns only that variant's sales.
     market_hash_name: str
-    #: UTC date or RFC 3339 timestamp; inclusive.
+    #: Start of the window, inclusive, as a UTC date such as `2026-11-01` or an RFC 3339 timestamp.
+    #: Without it, the window starts 7 days before `end`.
     start: str
-    #: UTC date or RFC 3339 timestamp; exclusive.
+    #: End of the window, exclusive, in the same forms as `start`. It can't be in the future.
+    #: Without it, the window ends now.
     end: str
+    #: The currency for `price`. Without it, `price` is.
     currency: Currency
-    #: A previous page's next_cursor; send alone.
+    #: The `page.next_cursor` from the previous page, sent as the only field.
     cursor: str
+
+
+class SteamFXHistoryParams(TypedDict, total=False):
+    #: Start date/time as YYYY-MM-DD or RFC3339. The response begins with the rates in effect at
+    #: that time. Without it, the request covers all history.
+    start: str
+    #: End date/time as YYYY-MM-DD or RFC3339, inclusive. Defaults to now.
+    end: str
 
 
 class _SteamHistoryParamsRequired(TypedDict):
     #: List of regular `market_hash_name` values (max 100). Variants are not supported.
     items: Sequence[str]
-    #: Start date/time as YYYY-MM-DD or RFC3339, inclusive.
-    start: str
     #: Bucket interval. `1h` is limited to 90 days; `1d` is unlimited.
     interval: SteamInterval
 
 
 class SteamHistoryParams(_SteamHistoryParamsRequired, total=False):
+    #: Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request covers the
+    #: interval's maximum range back from `end`, or all history on `1d`.
+    start: str
     #: End date/time as YYYY-MM-DD or RFC3339, exclusive. Defaults to now.
     end: str
     #: Currency for every price in the response.

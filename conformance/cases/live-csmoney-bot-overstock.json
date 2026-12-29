@@ -1,0 +1,57 @@
+{
+  "id": "live-csmoney-bot-overstock",
+  "description": "live.csmoney.bot_overstock returns the item's trade status.",
+  "operation": "live.csmoney.bot_overstock",
+  "depends_on_unreleased": false,
+  "params": {
+    "market_hash_name": "Sticker | biguzera | Budapest 2025"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-csmoney-bot-overstock.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/csmoney/bot_overstock",
+        "json": {
+          "market_hash_name": "Sticker | biguzera | Budapest 2025",
+          "raw_response": false
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "operation"
+        ],
+        "equals": "bot_overstock"
+      },
+      {
+        "path": [
+          "data",
+          "overstock",
+          "status"
+        ],
+        "equals": "overstock"
+      },
+      {
+        "path": [
+          "data",
+          "overstock",
+          "overstock_difference"
+        ],
+        "equals": -425
+      },
+      {
+        "path": [
+          "page"
+        ],
+        "equals": null
+      }
+    ]
+  }
+}

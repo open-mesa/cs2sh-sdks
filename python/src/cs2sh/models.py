@@ -20,6 +20,7 @@ from pydantic import Field
 from ._base import _ABSENT, _Model, _Response
 
 __all__ = [
+    "AccountDemo",
     "AccountEndpoint",
     "AccountKey",
     "AccountLimits",
@@ -74,6 +75,8 @@ __all__ = [
     "CSFloatSalesResponse",
     "CSFloatSourcePrice",
     "CSFloatStickerCondition",
+    "CSMoneySourcePrice",
+    "CSMoneyTradeSourcePrice",
     "ErrorResponse",
     "FXResponse",
     "HealthResponse",
@@ -87,6 +90,7 @@ __all__ = [
     "ItemLiquidityItem",
     "ItemLiquidityResponse",
     "ItemLiquidityVariant",
+    "LISSkinsSourcePrice",
     "LatestPricesResponse",
     "LiveAuction",
     "LiveBuyOrder",
@@ -98,6 +102,10 @@ __all__ = [
     "LiveFloatRankData",
     "LiveFloatRankResponse",
     "LiveFollowQuery",
+    "LiveInspectLinksData",
+    "LiveInspectLinksResponse",
+    "LiveInspectedItem",
+    "LiveInspectedListing",
     "LiveItem",
     "LiveListing",
     "LiveListingDetailData",
@@ -112,7 +120,12 @@ __all__ = [
     "LiveOption",
     "LiveOptionsMetadata",
     "LiveOptionsResponse",
+    "LiveOverstock",
+    "LiveOverstockData",
+    "LiveOverstockResponse",
     "LivePatch",
+    "LivePlacedCharm",
+    "LivePlacedSticker",
     "LivePreSale",
     "LivePriceLevel",
     "LiveRankedListing",
@@ -125,6 +138,7 @@ __all__ = [
     "LiveSteamBuyOrdersData",
     "LiveSteamBuyOrdersResponse",
     "LiveSticker",
+    "LiveTrade",
     "LiveWarning",
     "LiveYoupinSearchData",
     "LiveYoupinSearchResponse",
@@ -147,6 +161,9 @@ __all__ = [
     "SkinportSourcePrice",
     "SourceHealth",
     "SourceOHLC",
+    "SteamFXHistoryResponse",
+    "SteamFXRates",
+    "SteamFXResponse",
     "SteamOrderbookDepth",
     "SteamOrderbookDepthSide",
     "SteamOrderbookHistoryItem",
@@ -161,52 +178,116 @@ __all__ = [
 ]
 
 
+class AccountDemo(_Model):
+    """A demo key's requests and limits on every endpoint except live. Present only on a demo
+    key.
+    """
+
+    limit: int = _ABSENT
+    """Requests a demo key gets in total, on every endpoint except live."""
+
+    remaining: Optional[int] = None
+    """Requests the demo key has left. Absent when cs2.sh can't read it."""
+
+    max_items_per_request: int = _ABSENT
+    """The most items a demo key can send in one `items` list."""
+
+    history_days: int = _ABSENT
+    """How many days back a demo key can read history."""
+
+    earliest_start: str = _ABSENT
+    """The earliest `start` a demo key can send today, as `YYYY-MM-DD`."""
+
+
 class AccountEndpoint(_Model):
     method: str = _ABSENT
+    """The HTTP method."""
+
     path: str = _ABSENT
+    """The endpoint path."""
+
     available: bool = _ABSENT
+    """Whether the key's plan includes the endpoint. A demo key shows every endpoint as
+    available, even with no requests or live requests left.
+    """
+
     plan: Optional[str] = None
-    """The lowest paid plan that could call it; only when unavailable."""
+    """The lowest plan that includes the endpoint. Present only when `available` is `false`."""
 
 
 class AccountKey(_Model):
+    """The API key that made the request."""
+
     type: str = _ABSENT
+    """`demo` for a free 24-hour demo key, otherwise `paid`."""
+
     expires_at: Optional[str] = None
+    """When a demo key expires. `null` for a paid key."""
 
 
 class AccountLimits(_Model):
+    """Your account's request limits."""
+
     requests_per_second: Optional[float] = None
-    """Ordinary request rate; absent when unlimited."""
+    """Requests per second, shared by every key on your account. Live requests don't count
+    toward it.
+    """
 
     live_requests_per_minute: Optional[dict[str, float]] = None
+    """Each live operation's per-minute limit, keyed by `<market>/<operation>`, such as
+    `csfloat/listings`. `<market>/options` is the one limit that marketplace's `/options`
+    paths share. Absent on a demo key.
+    """
 
 
 class AccountLiveAllowance(_Model):
     remaining: int = _ABSENT
+    """Requests you can send now."""
+
     resets_at: str = _ABSENT
+    """When the limit is full again. Limits refill continuously."""
 
 
 class AccountLiveDemo(_Model):
+    """A demo key's live requests. Present only on a demo key."""
+
     limit: int = _ABSENT
+    """Live requests a demo key gets in total."""
+
     remaining: int = _ABSENT
+    """Live requests the demo key has left."""
+
     requests_per_minute: float = _ABSENT
+    """Live requests a demo key can send per minute."""
 
 
 class AccountResponse(_Response):
-    """What the calling key can do."""
+    """The calling API key's plan, limits, and endpoint access."""
 
     plan: str = _ABSENT
-    """The key's plan id (developer, scale, enterprise, DEMO)."""
+    """The key's plan. A demo key's plan is `DEMO`."""
 
     key: AccountKey = _ABSENT
+    """The API key that made the request."""
+
     limits: AccountLimits = _ABSENT
+    """Your account's request limits."""
+
     live: Optional[dict[str, AccountLiveAllowance]] = None
-    """Live allowance per market/operation (options paths share market/options)."""
+    """What's left of each live limit now, with the same keys as
+    `limits.live_requests_per_minute`. Absent on a demo key.
+    """
+
+    demo: Optional[AccountDemo] = None
+    """A demo key's requests and limits on every endpoint except live. Present only on a demo
+    key.
+    """
 
     live_demo: Optional[AccountLiveDemo] = None
-    """The demo key's lifetime live allowance."""
+    """A demo key's live requests. Present only on a demo key."""
 
     endpoints: list[AccountEndpoint] = Field(default_factory=list)
+    """Every `/v1` endpoint, with each live operation as its own path."""
 
 
 class ArchiveBuffPoint(_Model):
@@ -516,7 +597,7 @@ class ArchiveSteamBucket(_Model):
     """Steam purchase count."""
 
     raw_price: Optional[float] = None
-    """Steam's own price at its native precision; price is this rounded to cents."""
+    """`price` before rounding to the cent, as Steam reports it."""
 
 
 class ArchiveSteamItem(_Model):
@@ -901,7 +982,7 @@ class BuffMarketLatestResponse(_Response):
     """All-items BUFF float and fade range snapshot. Returned by `GET /v1/market/buff/latest`."""
 
     response_time: str = _ABSENT
-    """When the response was generated."""
+    """When cs2.sh built the snapshot the response comes from."""
 
     currency: str = _ABSENT
     """Currency code for every price in the response. Matches the requested `currency`; defaults
@@ -955,7 +1036,7 @@ class C5gameSourcePrice(_Model):
     """Highest buy-order price."""
 
     bid_volume: Optional[int] = None
-    """Units requested across C5game buy orders."""
+    """Number of active buy orders."""
 
 
 class CSFloatKeychainCondition(_Model):
@@ -1178,7 +1259,7 @@ class CSFloatBuyOrdersLatestResponse(_Response):
     """
 
     response_time: str = _ABSENT
-    """When this snapshot response was generated."""
+    """When cs2.sh built the snapshot the response comes from."""
 
     currency: str = _ABSENT
     """Currency code for every price in the response. Matches the requested `currency`; defaults
@@ -1190,80 +1271,162 @@ class CSFloatBuyOrdersLatestResponse(_Response):
 
 
 class SaleCharm(_Model):
+    """An attached charm."""
+
     name: Optional[str] = None
+    """The charm's name."""
+
     slot: Optional[int] = None
+    """The slot it occupies. `null` when the marketplace doesn't report it."""
+
     pattern: Optional[int] = None
+    """The charm's pattern."""
 
 
 class SalePatch(_Model):
+    """An applied patch."""
+
     name: Optional[str] = None
+    """The patch's name."""
+
     slot: Optional[int] = None
+    """The slot it occupies. `null` when the marketplace doesn't report it."""
 
 
 class SaleSticker(_Model):
+    """An applied sticker on a sold item."""
+
     name: Optional[str] = None
+    """The sticker's name, as the marketplace labels it."""
+
     slot: Optional[int] = None
+    """The slot the sticker is applied to. Slots can repeat."""
+
     wear: Optional[float] = None
+    """The sticker's wear, from 0 to 1. CSFloat reports no wear for an unscraped sticker, so
+    `wear` is `null` for it and never `0`.
+    """
+
     offset_x: Optional[float] = None
+    """The sticker's horizontal placement. Present only when CSFloat reports a placement."""
+
     offset_y: Optional[float] = None
+    """The sticker's vertical placement. Present only when CSFloat reports a placement."""
+
     rotation: Optional[float] = None
+    """The sticker's rotation. Present only when CSFloat reports a placement."""
 
 
 class SaleItem(_Model):
+    """The item in a sale. A value the marketplace didn't report is `null`."""
+
     asset_id: Optional[str] = None
+    """The item's Steam asset ID."""
+
     float_: Optional[float] = Field(default=None, alias="float")
+    """The item's float."""
+
     paint_seed: Optional[int] = None
+    """The paint seed, which identifies the pattern."""
+
     paint_index: Optional[int] = None
+    """The paint index, which identifies the finish."""
+
     variant: Optional[str] = None
+    """The variant that sold, such as `Phase 2`."""
+
     stickers: Optional[list[SaleSticker]] = Field(default_factory=list)
-    """null when not reported; [] when none."""
+    """Applied stickers, or `null` when the item has none."""
 
     charms: Optional[list[SaleCharm]] = Field(default_factory=list)
-    """null when not reported; [] when none."""
+    """Attached charms. `[]` when the item has none, and `null` when the marketplace didn't say."""
 
     patches: Optional[list[SalePatch]] = Field(default_factory=list)
-    """null when not reported; [] when none."""
+    """Applied patches. `[]` when the item has none, and `null` when the marketplace didn't say."""
 
 
 class CSFloatSale(_Model):
+    """One completed sale."""
+
     sale_id: str = _ABSENT
+    """The marketplace's ID for the sale. On CSFloat it's the ID of the listing that sold."""
+
     time: str = _ABSENT
+    """When the item sold, in UTC."""
+
     price: Optional[float] = None
-    """In the response's currency; null when no FX rate converts it."""
+    """The sale price in the response `currency`. `null` when cs2.sh has no exchange rate for
+    the sale's day.
+    """
 
     item: SaleItem = _ABSENT
+    """The item that sold."""
+
     listing_type: Optional[str] = None
+    """How the item was listed, `buy_now` or `auction`."""
+
     listed_at: Optional[str] = None
+    """When the item was listed, in UTC."""
 
 
 class Page(_Model):
-    """Continuation state of a paginated response. Send next_cursor alone as {cursor} to the
-    same path.
-    """
+    """Paging for live and individual-sales responses."""
 
     page_size: Optional[int] = None
-    """Rows per page; fixed by the server."""
+    """Rows in a full page, fixed for each operation. A page can hold fewer."""
 
     has_next: bool = _ABSENT
+    """`true` when another page exists."""
+
     next_cursor: Optional[str] = None
-    """Opaque continuation; null on the last page."""
+    """The cursor for the next page. Send it as `cursor`, alone, to the same path. `null` on the
+    last page.
+    """
 
     cursor_expires_at: Optional[str] = None
-    """Fixed expiry of the whole cursor chain; null on the last page."""
+    """When `next_cursor` stops working, the same on every page. After that, send the original
+    request again.
+    """
 
     total_count: Optional[int] = None
+    """The total number of results, when the marketplace reports one."""
+
     total_exact: Optional[bool] = None
+    """`true` when `total_count` is exact. When it's `false`, follow `has_next` instead of
+    `total_count`.
+    """
 
 
 class CSFloatSalesResponse(_Response):
+    """Individual sales for one item, newest first."""
+
     market: str = _ABSENT
+    """The marketplace: `csfloat`."""
+
     market_hash_name: str = _ABSENT
+    """The item you requested."""
+
     currency: str = _ABSENT
+    """The currency of every `price`."""
+
     start: str = _ABSENT
+    """Start of the window searched, in UTC, as you sent it or as defaulted."""
+
     end: str = _ABSENT
+    """End of the window searched, in UTC, as you sent it or as defaulted."""
+
     sales: list[CSFloatSale] = Field(default_factory=list)
+    """Up to 100 sales, newest first. `[]` means cs2.sh collected no sales in the window, not
+    that nothing sold.
+    """
+
     page: Page = _ABSENT
+    """Paging for the next request. `page_size` is always 100, `total_count` is always `null`,
+    and `total_exact` is always `false`.
+    """
+
     response_time: str = _ABSENT
+    """When cs2.sh sent the response (UTC)."""
 
 
 class CSFloatSourcePrice(_Model):
@@ -1283,6 +1446,49 @@ class CSFloatSourcePrice(_Model):
 
     bid: Optional[float] = None
     """Highest buy-order price."""
+
+
+class CSMoneySourcePrice(_Model):
+    """Price data from the CS.MONEY P2P Market. `bid` is the Instant Sell price, not a buy
+    order. A base Doppler or Gamma Doppler item has no `bid`. An item with no Market listing
+    can have a `bid` and no `ask`.
+    """
+
+    updated_at: Optional[str] = None
+    """When cs2.sh read this price. CS.MONEY has no per-item update time."""
+
+    collected_at: Optional[str] = None
+    """When cs2.sh collected this price."""
+
+    ask: Optional[float] = None
+    """Lowest Market listing price."""
+
+    ask_volume: Optional[int] = None
+    """Number of Market listings."""
+
+    bid: Optional[float] = None
+    """Instant Sell price, what CS.MONEY pays in cash."""
+
+
+class CSMoneyTradeSourcePrice(_Model):
+    """Price data from the CS.MONEY Trade store. Prices are CS.MONEY trade balance, not cash,
+    and run above Market prices.
+    """
+
+    updated_at: Optional[str] = None
+    """When cs2.sh read this price. CS.MONEY has no per-item update time."""
+
+    collected_at: Optional[str] = None
+    """When cs2.sh collected this price."""
+
+    ask: Optional[float] = None
+    """Trade store price in trade balance."""
+
+    ask_volume: Optional[int] = None
+    """Number of items in stock in the Trade store."""
+
+    bid: Optional[float] = None
+    """Trade-in value in trade balance. `null` when CS.MONEY offers none."""
 
 
 class ErrorResponse(_Model):
@@ -1359,14 +1565,16 @@ class HealthResponse(_Response):
     """Whether the item schema is available."""
 
     sources: dict[str, SourceHealth] = Field(default_factory=dict)
-    """Marketplace health keyed by source."""
+    """Marketplace health keyed by source, such as `buff` or `lisskins`."""
 
     variants: dict[str, SourceHealth] = Field(default_factory=dict)
     """Variant-price health keyed by source collector."""
 
     endpoints: dict[str, SourceHealth] = Field(default_factory=dict)
     """Dataset health keyed by endpoint name. `fx` reports the exchange rates used for currency
-    conversion.
+    conversion, and `fx/steam` reports Steam's exchange rates. `live/youpin`, `live/csfloat`,
+    `live/steam`, and `live/csmoney` report whether live requests to that marketplace are
+    working, and don't affect the top-level `status`.
     """
 
     stats: HealthStats = _ABSENT
@@ -1436,6 +1644,9 @@ class HistoryBucket(_Model):
     skinport: Optional[SourceOHLC] = None
     c5game: Optional[SourceOHLC] = None
     steam: Optional[SourceOHLC] = None
+    csmoney: Optional[SourceOHLC] = None
+    csmoney_trade: Optional[SourceOHLC] = None
+    lisskins: Optional[SourceOHLC] = None
 
 
 class HistoryVariant(_Model):
@@ -1505,6 +1716,25 @@ class HistoryResponse(_Response):
 
     errors: Optional[list[ItemError]] = None
     """Per-item failures alongside successful results (partial success)."""
+
+
+class LISSkinsSourcePrice(_Model):
+    """The lowest LIS-SKINS listing price and the number of listings. LIS-SKINS has no buy
+    orders. For Doppler and Gamma Doppler items, read prices by phase under `variants`. All
+    fields on the base item are `null`.
+    """
+
+    updated_at: Optional[str] = None
+    """When cs2.sh read this price. LIS-SKINS has no per-item update time."""
+
+    collected_at: Optional[str] = None
+    """When cs2.sh collected this price."""
+
+    ask: Optional[float] = None
+    """Lowest ask price."""
+
+    ask_volume: Optional[int] = None
+    """Number of items listed for sale."""
 
 
 class SkinportPriceWindow(_Model):
@@ -1605,7 +1835,8 @@ class YoupinSourcePrice(_Model):
 class Variant(_Model):
     """A variant of an item (Doppler or Gamma Doppler phase or Case Hardened tier). `youpin`
     includes `ask`, `bid`, and `bid_volume` on every Doppler and Gamma Doppler phase, with
-    `ask_volume` on most items.
+    `ask_volume` on most items. Case Hardened tiers have no `steam`, `csmoney`,
+    `csmoney_trade`, or `lisskins` price.
     """
 
     market_hash_name: str = _ABSENT
@@ -1628,6 +1859,9 @@ class Variant(_Model):
     skinport: Optional[SkinportSourcePrice] = None
     c5game: Optional[C5gameSourcePrice] = None
     steam: Optional[SteamSourcePrice] = None
+    csmoney: Optional[CSMoneySourcePrice] = None
+    csmoney_trade: Optional[CSMoneyTradeSourcePrice] = None
+    lisskins: Optional[LISSkinsSourcePrice] = None
 
 
 class Item(_Model):
@@ -1644,6 +1878,9 @@ class Item(_Model):
     skinport: Optional[SkinportSourcePrice] = None
     c5game: Optional[C5gameSourcePrice] = None
     steam: Optional[SteamSourcePrice] = None
+    csmoney: Optional[CSMoneySourcePrice] = None
+    csmoney_trade: Optional[CSMoneyTradeSourcePrice] = None
+    lisskins: Optional[LISSkinsSourcePrice] = None
     variants: Optional[dict[str, Variant]] = None
     """Per-variant price data for items with Doppler and Gamma Doppler phases or Case Hardened
     tiers. Keyed by display name.
@@ -1709,7 +1946,7 @@ class LatestPricesResponse(_Response):
     """All-items snapshot. Returned by `GET /v1/prices/latest` with shared response metadata."""
 
     response_time: str = _ABSENT
-    """When the response was generated."""
+    """When cs2.sh built the snapshot the response comes from."""
 
     currency: str = _ABSENT
     """Currency code for every price in the response. Matches the requested `currency`; defaults
@@ -1928,6 +2165,95 @@ class LiveFloatRankResponse(_Response):
     """Notes about the request itself (for example unknown_item)."""
 
 
+class LivePlacedCharm(_Model):
+    name: Optional[str] = None
+    """Readable name, as accepted by filters"""
+
+    offset_x: Optional[float] = None
+    """Position on the weapon"""
+
+    offset_y: Optional[float] = None
+    """Position on the weapon"""
+
+    offset_z: Optional[float] = None
+    """Position on the weapon"""
+
+    pattern: Optional[int] = None
+    slot: Optional[int] = None
+
+
+class LivePlacedSticker(_Model):
+    name: Optional[str] = None
+    """Readable name, as accepted by filters"""
+
+    offset_x: Optional[float] = None
+    """Horizontal offset from the slot's default position"""
+
+    offset_y: Optional[float] = None
+    """Vertical offset from the slot's default position"""
+
+    rotation: Optional[float] = None
+    """Degrees"""
+
+    slot: Optional[int] = None
+    wear: Optional[float] = None
+    """Scrape amount 0-1 where reported"""
+
+
+class LiveInspectedItem(_Model):
+    asset_id: Optional[str] = None
+    charms: Optional[list[LivePlacedCharm]] = Field(default_factory=list)
+    """null when not reported; [] when confirmed absent"""
+
+    float_: Optional[float] = Field(default=None, alias="float")
+    inspect_link: Optional[str] = None
+    """Opens the item in CS2"""
+
+    market_hash_name: Optional[str] = None
+    """English Steam name without a variant suffix"""
+
+    name_tag: Optional[str] = None
+    paint_index: Optional[int] = None
+    paint_seed: Optional[int] = None
+    patches: Optional[list[LivePatch]] = Field(default_factory=list)
+    """null when not reported; [] when confirmed absent"""
+
+    stickers: Optional[list[LivePlacedSticker]] = Field(default_factory=list)
+    """null when not reported; [] when confirmed absent"""
+
+    variant: Optional[str] = None
+    """Phase, gem or tier, such as Phase 2 or Ruby"""
+
+
+class LiveInspectedListing(_Model):
+    id: str = _ABSENT
+    """The requested listing ID"""
+
+    item: Optional[LiveInspectedItem] = None
+    """null when the listing has ended or has no inspect data"""
+
+
+class LiveInspectLinksData(_Model):
+    """Structured data for youpin/inspect_links."""
+
+    listings: list[LiveInspectedListing] = Field(default_factory=list)
+    warnings: list[LiveWarning] = Field(default_factory=list)
+
+
+class LiveInspectLinksResponse(_Response):
+    """Live data response with structured data (LiveInspectLinksData)."""
+
+    market: str = _ABSENT
+    operation: str = _ABSENT
+    data: LiveInspectLinksData = _ABSENT
+    page: Optional[Page] = None
+    """null for operations that do not paginate."""
+
+    response_time: str = _ABSENT
+    warnings: Optional[list[LiveRequestWarning]] = None
+    """Notes about the request itself (for example unknown_item)."""
+
+
 class LivePreSale(_Model):
     compensation: Optional[float] = None
     delivery_time: Optional[str] = None
@@ -1939,6 +2265,23 @@ class LiveRental(_Model):
     long_daily_rent: Optional[float] = None
     max_days: Optional[int] = None
     short_daily_rent: Optional[float] = None
+
+
+class LiveTrade(_Model):
+    base_price: Optional[float] = None
+    """The bot's base trade price before its markup"""
+
+    bot_steam_id: Optional[str] = None
+    """SteamID64 of the bot holding the item"""
+
+    lock_expires_at: Optional[str] = None
+    """When the trade lock ends; null when not locked"""
+
+    markup: Optional[float] = None
+    """The markup the marketplace adds to the base price"""
+
+    overpay: Optional[float] = None
+    """Premiums for float, stickers, charms or pattern; null when none"""
 
 
 class LiveListing(_Model):
@@ -1962,9 +2305,13 @@ class LiveListing(_Model):
     store_query: Optional[LiveFollowQuery] = None
     """Ready-to-send store request: POST body to path; null when unavailable"""
 
+    trade: Optional[LiveTrade] = None
+
 
 class LiveListingDetailData(_Model):
-    """Structured data (raw_response:false) for csfloat/listing_detail, youpin/listing_detail."""
+    """Structured data (raw_response:false) for csfloat/listing_detail,
+    csmoney/bot_listing_detail, csmoney/listing_detail, youpin/listing_detail.
+    """
 
     listing: LiveListing = _ABSENT
     warnings: list[LiveWarning] = Field(default_factory=list)
@@ -1985,8 +2332,8 @@ class LiveListingDetailResponse(_Response):
 
 
 class LiveListingsData(_Model):
-    """Structured data (raw_response:false) for csfloat/listings, csfloat/store, steam/listings,
-    youpin/listings, youpin/store.
+    """Structured data (raw_response:false) for csfloat/listings, csfloat/store,
+    csmoney/bot_listings, csmoney/listings, steam/listings, youpin/listings, youpin/store.
     """
 
     listings: list[LiveListing] = Field(default_factory=list)
@@ -2064,13 +2411,52 @@ class LiveOptionsResponse(_Response):
     response_time: str = _ABSENT
 
 
+class LiveOverstock(_Model):
+    high_demand: Optional[bool] = None
+    limited: Optional[bool] = None
+    """Whether the item is on the limited list"""
+
+    market_hash_name: Optional[str] = None
+    """The requested item without a variant suffix"""
+
+    overstock_difference: Optional[int] = None
+    """How many more the bots take; 0 or below means none"""
+
+    status: Optional[str] = None
+    """Whether the marketplace's bots take the item in trade now; null when the code is unknown"""
+
+    variant: Optional[str] = None
+    """The requested phase, such as Phase 2"""
+
+
+class LiveOverstockData(_Model):
+    """Structured data (raw_response:false) for csmoney/bot_overstock."""
+
+    overstock: LiveOverstock = _ABSENT
+    warnings: list[LiveWarning] = Field(default_factory=list)
+
+
+class LiveOverstockResponse(_Response):
+    """Live data response with structured data (LiveOverstockData)."""
+
+    market: str = _ABSENT
+    operation: str = _ABSENT
+    data: LiveOverstockData = _ABSENT
+    page: Optional[Page] = None
+    """null for operations that do not paginate."""
+
+    response_time: str = _ABSENT
+    warnings: Optional[list[LiveRequestWarning]] = None
+    """Notes about the request itself (for example unknown_item)."""
+
+
 class LivePriceLevel(_Model):
     price: Optional[float] = None
     quantity: Optional[int] = None
 
 
 class LiveRawResponse(_Response):
-    """A live data response. data is the marketplace payload, unmodified."""
+    """A live data response. data contains the marketplace payload."""
 
     market: str = _ABSENT
     operation: str = _ABSENT
@@ -2394,6 +2780,88 @@ class SchemaResponse(_Response):
     """Item records keyed by `market_hash_name`."""
 
 
+class SteamFXRates(_Model):
+    """One set of Steam exchange rates. Each set applies from its `updated_at` until the next
+    set's `updated_at`.
+    """
+
+    updated_at: str = _ABSENT
+    """When cs2.sh first saw Steam use these rates."""
+
+    collected_at: str = _ABSENT
+    """When cs2.sh last confirmed that Steam still used them."""
+
+    rates: dict[str, float] = Field(default_factory=dict)
+    """Units of each currency per 1 USD, keyed by currency code."""
+
+    rates_low: dict[str, float] = Field(default_factory=dict)
+    """The lowest rate Steam can be using for each currency, keyed by currency code."""
+
+    rates_high: dict[str, float] = Field(default_factory=dict)
+    """The highest rate Steam can be using for each currency, keyed by currency code."""
+
+    exact: list[str] = Field(default_factory=list)
+    """The currencies whose `rates` value is Steam's exact rate. For any other currency, `rates`
+    is an estimate between `rates_low` and `rates_high`.
+    """
+
+
+class SteamFXHistoryResponse(_Response):
+    """Response shape for `POST /v1/fx/steam/history`. `data` is empty when the range ends
+    before history starts.
+    """
+
+    response_time: str = _ABSENT
+    """When the response was generated."""
+
+    base: str = _ABSENT
+    """Base currency (always `USD`)."""
+
+    start: str = _ABSENT
+    """Start of the queried range."""
+
+    end: str = _ABSENT
+    """End of the queried range."""
+
+    count: int = _ABSENT
+    """Number of sets of rates in `data`."""
+
+    data: list[SteamFXRates] = Field(default_factory=list)
+    """Each set of rates Steam used in the range, oldest first."""
+
+
+class SteamFXResponse(_Response):
+    """Steam's current exchange rates. Returned by `GET /v1/fx/steam`."""
+
+    base: str = _ABSENT
+    """Base currency (always `USD`)."""
+
+    updated_at: str = _ABSENT
+    """When cs2.sh first saw Steam use these rates."""
+
+    collected_at: str = _ABSENT
+    """When cs2.sh last confirmed that Steam still uses them."""
+
+    fresh: bool = _ABSENT
+    """`false` when the rates were last confirmed more than 45 minutes ago. The endpoint keeps
+    returning them for up to 24 hours.
+    """
+
+    rates: dict[str, float] = Field(default_factory=dict)
+    """Units of each currency per 1 USD, keyed by currency code."""
+
+    rates_low: dict[str, float] = Field(default_factory=dict)
+    """The lowest rate Steam can be using for each currency, keyed by currency code."""
+
+    rates_high: dict[str, float] = Field(default_factory=dict)
+    """The highest rate Steam can be using for each currency, keyed by currency code."""
+
+    exact: list[str] = Field(default_factory=list)
+    """The currencies whose `rates` value is Steam's exact rate. For any other currency, `rates`
+    is an estimate between `rates_low` and `rates_high`.
+    """
+
+
 class SteamOrderbookDepthSide(_Model):
     """One side of the orderbook ladder in columnar form. `prices[i]` pairs with `volumes[i]`;
     each `volume` is the quantity available at that exact price, not cumulative.
@@ -2513,7 +2981,7 @@ class SteamOrderbookLatestResponse(_Response):
     """
 
     response_time: str = _ABSENT
-    """When this snapshot response was generated."""
+    """When cs2.sh built the snapshot the response comes from."""
 
     currency: str = _ABSENT
     """Currency code for every price in the response. Matches the requested `currency`; defaults

@@ -1,0 +1,52 @@
+{
+  "id": "rows-history-csmoney",
+  "description": "Export CS.MONEY cash and trade prices in separate columns.",
+  "operation": "prices.history",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "AK-47 | Redline (Field-Tested)"
+    ],
+    "sources": [
+      "csmoney",
+      "csmoney_trade"
+    ],
+    "start": "2026-12-26",
+    "end": "2026-12-27",
+    "interval": "1d"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "history-csmoney.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/history",
+        "json": {
+          "items": [
+            "AK-47 | Redline (Field-Tested)"
+          ],
+          "sources": [
+            "csmoney",
+            "csmoney_trade"
+          ],
+          "start": "2026-12-26",
+          "end": "2026-12-27",
+          "interval": "1d"
+        }
+      }
+    ],
+    "sleeps": [],
+    "rows": {
+      "count": 1,
+      "lines": {
+        "1": "AK-47 | Redline (Field-Tested),,,,,USD,1,2026-12-26T00:00:00Z,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,24.76,24.76,23.96,23.96,1388,21.48,21.77,20.11,21.66,,1440,2026-12-26T00:00:54.107Z,2026-12-26T23:59:54.105Z,26.83,26.94,26.18,26.8,688,24.24,24.56,23.88,24.44,,1440,2026-12-26T00:00:55.565Z,2026-12-26T23:59:55.565Z,,,,,,,,,,,,,"
+      }
+    }
+  },
+  "mode": "rows"
+}

@@ -288,9 +288,12 @@ below is the choice made for phase 1, marked *(chosen)*.
   returns the structured type; `live.<market>.<op>_raw` sends the params only
   (the server defaults to raw) and returns data untyped;
   `live.<market>.<op>_options` sends the params (`field`, `contains`, context)
-  to the `/options` path.
+  to the `/options` path. An operation whose request takes no `raw_response`
+  (`youpin.inspect_links`) has one format: its call sends the params only, and
+  it has no `_raw` call.
 - **R27** `live.follow({path, body})` POSTs `body` to `path`. For a live data
-  path it adds `raw_response:false` (unless the body holds `cursor`, R25) and
+  path it adds `raw_response:false` (unless the body holds `cursor`, R25, or
+  the operation has one format, R26) and
   returns that operation's structured type; for an `/options` path it sends
   the body unchanged and returns the options type. Any other path is a `usage`
   error before any I/O *(chosen)*.

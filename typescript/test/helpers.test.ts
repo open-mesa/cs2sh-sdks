@@ -41,6 +41,27 @@ function rawPriceSets(raw: JsonObject): JsonObject[] {
   return sets;
 }
 
+it("keeps CS.MONEY Trade opt-in and includes LIS-SKINS asks on variants", () => {
+  const name = "AK-47 | Redline (Field-Tested)";
+  const item = loadFixture<LatestPricesResponse>("latest-csmoney").items[name];
+  const raw = objectAt(fixtureJson("latest-csmoney"), `items.${name}`);
+  expectNumberAt(bestBid(item), raw, "csmoney.bid");
+  expectNumberAt(bestAsk(item), raw, "csmoney.ask");
+  expectNumberAt(bestBid(item, "csmoney_trade"), raw, "csmoney_trade.bid");
+  expectNumberAt(bestAsk(item, "csmoney_trade"), raw, "csmoney_trade.ask");
+  const trade = { csmoney_trade: item.csmoney_trade };
+  expect(bestAsk(trade)).toBeNull();
+  expect(bestBid(trade)).toBeNull();
+  const lis = loadFixture<LatestPricesResponse>("latest-lisskins").items;
+  const knife = "★ Bayonet | Doppler (Factory New)";
+  const phase = getVariant(lis[knife], "p2");
+  if (!phase) throw new Error("missing Phase 2");
+  const data = fixtureJson("latest-lisskins");
+  expectNumberAt(bestAsk(phase), data, `items.${knife}.variants.Phase 2.lisskins.ask`);
+  expectNumberAt(bestAsk(lis[name]), data, `items.${name}.lisskins.ask`);
+  expect(bestBid(lis[name], "lisskins")).toBeNull();
+});
+
 describe("bestAsk", () => {
   it("returns the lowest non-null ask across every source present", () => {
     const want = expectedBest(rawItem(AWP), "ask");
@@ -70,7 +91,7 @@ describe("bestBid", () => {
     expect(bestBid(latest.items[AWP])).toBe(want?.price);
   });
 
-  it("ignores skinport, the one ask-only source, even when asked explicitly", () => {
+  it("ignores skinport, an ask-only source, even when asked explicitly", () => {
     expect(bestBid(latest.items[AWP], "skinport")).toBeNull();
     expect(bestBidEntry(latest.items[AWP], "skinport")).toBeNull();
   });

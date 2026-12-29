@@ -8,9 +8,15 @@
     "archive-steam-1d.json": "archive.steam",
     "archive-steam-1h.json": "archive.steam",
     "archive-youpin.json": "archive.youpin",
+    "fx-steam-history.json": "steam_fx_history",
+    "fx-steam.json": "steam_fx",
     "fx.json": "fx",
     "health.json": "health",
     "history-1d.json": "prices.history",
+    "history-csmoney.json": "prices.history",
+    "history-lisskins.json": "prices.history",
+    "latest-csmoney.json": "prices.latest",
+    "latest-lisskins.json": "prices.latest",
     "latest-prices-eur.json": "prices.latest",
     "latest-prices-partial.json": "prices.latest",
     "latest-prices.json": "prices.latest",
@@ -21,8 +27,14 @@
     "live-csfloat-listings-page2.json": "live.csfloat.listings",
     "live-csfloat-listings-raw.json": "live.csfloat.listings_raw",
     "live-csfloat-listings.json": "live.csfloat.listings",
+    "live-csmoney-bot-listing-detail.json": "live.csmoney.bot_listing_detail",
+    "live-csmoney-bot-listings.json": "live.csmoney.bot_listings",
+    "live-csmoney-bot-overstock.json": "live.csmoney.bot_overstock",
+    "live-csmoney-listing-detail.json": "live.csmoney.listing_detail",
+    "live-csmoney-listings.json": "live.csmoney.listings",
     "live-steam-buy-orders-raw.json": "live.steam.buy_orders_raw",
     "live-steam-buy-orders.json": "live.steam.buy_orders",
+    "live-youpin-inspect-links.json": "live.youpin.inspect_links",
     "live-youpin-listings-raw.json": "live.youpin.listings_raw",
     "live-youpin-listings.json": "live.youpin.listings",
     "market-buff-history-1d.json": "market.buff.history",
@@ -40,15 +52,15 @@
   "inputs": {
     "live_capabilities": {
       "path": "spec/live-capabilities.json",
-      "sha256": "df4af1fb00936afed015dc73838e8093d6d8279a7050d0a180a2c6056ee0c8f5"
+      "sha256": "20a8a0ed27c98fb18a0eae90a8710f865226465b87cd11d45b2a2c9528a578b9"
     },
     "overlay": {
       "path": "spec/overlay.yaml",
-      "sha256": "dfb3db60892d133c5d457796d2bc6f5d866ad1eba485e8ed5c890f643aa2d9ec"
+      "sha256": "a7088e43357cbb5df1a74368c3f0d9d8e2d15baea1c4d96e26e19e78d785380a"
     },
     "public_openapi": {
       "path": "spec/public-openapi.yaml",
-      "sha256": "74f79a0264870e8763527665d36c43afc4f11a8ce4f99867bb7d1856730d2259"
+      "sha256": "c703cd68ea4cc2cf6e849a0a72204c08ebd7176509cb4d67ef7b6bce4d56cb4b"
     }
   },
   "ir_version": 1,
@@ -60,11 +72,13 @@
       "c5game": "C5game",
       "capabilities": "Capabilities",
       "csfloat": "CSFloat",
+      "csmoney": "CSMoney",
       "fx": "FX",
       "health": "Health",
       "id": "ID",
       "ids": "IDs",
       "liquidity": "Liquidity",
+      "lisskins": "LISSkins",
       "live": "Live",
       "market": "Market",
       "prices": "Prices",
@@ -81,13 +95,13 @@
       "auth": "bearer",
       "body_constants": {},
       "chunking": null,
-      "doc": "What the calling key can do. Charges nothing; takes no query and no body.",
+      "doc": "Get your API key's plan, limits, and endpoint access",
       "http_method": "GET",
       "id": "account",
       "live": null,
       "name": "account",
       "namespace": [],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "getAccount",
       "pagination": null,
       "params": null,
       "params_in": null,
@@ -100,7 +114,7 @@
       ],
       "query_encoding": {},
       "response": "AccountResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -337,7 +351,7 @@
       "auth": "bearer",
       "body_constants": {},
       "chunking": null,
-      "doc": "Generated schemas and examples for every live market and operation.",
+      "doc": "Get the JSON schemas of every live operation",
       "http_method": "GET",
       "id": "live.capabilities",
       "live": null,
@@ -345,7 +359,7 @@
       "namespace": [
         "live"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "getLiveCapabilities",
       "pagination": null,
       "params": "LiveCapabilitiesParams",
       "params_in": "query",
@@ -358,7 +372,7 @@
       ],
       "query_encoding": {},
       "response": "LiveCapabilitiesResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -396,7 +410,7 @@
         "live",
         "csfloat"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveCSFloatBuyOrders",
       "pagination": null,
       "params": "LiveCSFloatBuyOrdersParams",
       "params_in": "body",
@@ -409,7 +423,7 @@
       ],
       "query_encoding": {},
       "response": "LiveBuyOrdersResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -445,7 +459,7 @@
         "live",
         "csfloat"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveCSFloatBuyOrdersOptions",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -468,13 +482,13 @@
       ],
       "query_encoding": {},
       "response": "LiveOptionsResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
       "body_constants": {},
       "chunking": null,
-      "doc": "Live csfloat buy_orders, the marketplace payload unmodified in data (raw_response omitted, server default true).",
+      "doc": "Live csfloat buy_orders, marketplace data in the raw response envelope (raw_response omitted, server default true).",
       "http_method": "POST",
       "id": "live.csfloat.buy_orders_raw",
       "live": {
@@ -504,7 +518,7 @@
         "live",
         "csfloat"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveCSFloatBuyOrders",
       "pagination": null,
       "params": "LiveCSFloatBuyOrdersParams",
       "params_in": "body",
@@ -517,7 +531,7 @@
       ],
       "query_encoding": {},
       "response": "LiveRawResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -552,7 +566,7 @@
         "live",
         "csfloat"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveCSFloatListingDetail",
       "pagination": null,
       "params": "LiveCSFloatListingDetailParams",
       "params_in": "body",
@@ -565,7 +579,7 @@
       ],
       "query_encoding": {},
       "response": "LiveListingDetailResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -598,7 +612,7 @@
         "live",
         "csfloat"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveCSFloatListingDetailOptions",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -621,13 +635,13 @@
       ],
       "query_encoding": {},
       "response": "LiveOptionsResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
       "body_constants": {},
       "chunking": null,
-      "doc": "Live csfloat listing_detail, the marketplace payload unmodified in data (raw_response omitted, server default true).",
+      "doc": "Live csfloat listing_detail, marketplace data in the raw response envelope (raw_response omitted, server default true).",
       "http_method": "POST",
       "id": "live.csfloat.listing_detail_raw",
       "live": {
@@ -654,7 +668,7 @@
         "live",
         "csfloat"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveCSFloatListingDetail",
       "pagination": null,
       "params": "LiveCSFloatListingDetailParams",
       "params_in": "body",
@@ -667,7 +681,7 @@
       ],
       "query_encoding": {},
       "response": "LiveRawResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -716,7 +730,7 @@
         "live",
         "csfloat"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveCSFloatListings",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -740,7 +754,7 @@
       ],
       "query_encoding": {},
       "response": "LiveListingsResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -787,7 +801,7 @@
         "live",
         "csfloat"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveCSFloatListingsOptions",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -810,13 +824,13 @@
       ],
       "query_encoding": {},
       "response": "LiveOptionsResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
       "body_constants": {},
       "chunking": null,
-      "doc": "Live csfloat listings, the marketplace payload unmodified in data (raw_response omitted, server default true).",
+      "doc": "Live csfloat listings, marketplace data in the raw response envelope (raw_response omitted, server default true).",
       "http_method": "POST",
       "id": "live.csfloat.listings_raw",
       "live": {
@@ -857,7 +871,7 @@
         "live",
         "csfloat"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveCSFloatListings",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -878,7 +892,7 @@
       ],
       "query_encoding": {},
       "response": "LiveRawResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -924,7 +938,7 @@
         "live",
         "csfloat"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveCSFloatStore",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -948,7 +962,7 @@
       ],
       "query_encoding": {},
       "response": "LiveListingsResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -992,7 +1006,7 @@
         "live",
         "csfloat"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveCSFloatStoreOptions",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -1015,13 +1029,13 @@
       ],
       "query_encoding": {},
       "response": "LiveOptionsResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
       "body_constants": {},
       "chunking": null,
-      "doc": "Live csfloat store, the marketplace payload unmodified in data (raw_response omitted, server default true).",
+      "doc": "Live csfloat store, marketplace data in the raw response envelope (raw_response omitted, server default true).",
       "http_method": "POST",
       "id": "live.csfloat.store_raw",
       "live": {
@@ -1059,7 +1073,7 @@
         "live",
         "csfloat"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveCSFloatStore",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -1080,7 +1094,807 @@
       ],
       "query_encoding": {},
       "response": "LiveRawResponse",
-      "status": "unreleased"
+      "status": "public"
+    },
+    {
+      "auth": "bearer",
+      "body_constants": {
+        "raw_response": false
+      },
+      "chunking": null,
+      "doc": "Live csmoney bot_listing_detail, structured rows (raw_response:false).",
+      "http_method": "POST",
+      "id": "live.csmoney.bot_listing_detail",
+      "live": {
+        "currency": "USD",
+        "data_path": "/v1/live/csmoney/bot_listing_detail",
+        "default_listing_type": null,
+        "listing_modes": {},
+        "market": "csmoney",
+        "operation": "bot_listing_detail",
+        "options_op": "live.csmoney.bot_listing_detail_options",
+        "options_path": "/v1/live/csmoney/bot_listing_detail/options",
+        "page_size": null,
+        "raw_op": "live.csmoney.bot_listing_detail_raw",
+        "required_any_of": [],
+        "required_fields": [
+          "listing"
+        ],
+        "sort_fields": [],
+        "structured_op": "live.csmoney.bot_listing_detail",
+        "variant": "structured"
+      },
+      "name": "bot_listing_detail",
+      "namespace": [
+        "live",
+        "csmoney"
+      ],
+      "openapi_operation_id": "liveCSMoneyBotListingDetail",
+      "pagination": null,
+      "params": "LiveCSMoneyBotListingDetailParams",
+      "params_in": "body",
+      "path": "/v1/live/csmoney/bot_listing_detail",
+      "plans": [
+        "demo",
+        "developer",
+        "scale",
+        "enterprise"
+      ],
+      "query_encoding": {},
+      "response": "LiveListingDetailResponse",
+      "status": "public"
+    },
+    {
+      "auth": "bearer",
+      "body_constants": {},
+      "chunking": null,
+      "doc": "Catalog choices for one request field of live csmoney bot_listing_detail.",
+      "http_method": "POST",
+      "id": "live.csmoney.bot_listing_detail_options",
+      "live": {
+        "currency": "USD",
+        "data_path": "/v1/live/csmoney/bot_listing_detail",
+        "default_listing_type": null,
+        "listing_modes": {},
+        "market": "csmoney",
+        "operation": "bot_listing_detail",
+        "options_op": "live.csmoney.bot_listing_detail_options",
+        "options_path": "/v1/live/csmoney/bot_listing_detail/options",
+        "page_size": null,
+        "raw_op": "live.csmoney.bot_listing_detail_raw",
+        "required_any_of": [],
+        "required_fields": [
+          "listing"
+        ],
+        "sort_fields": [],
+        "structured_op": "live.csmoney.bot_listing_detail",
+        "variant": "options"
+      },
+      "name": "bot_listing_detail_options",
+      "namespace": [
+        "live",
+        "csmoney"
+      ],
+      "openapi_operation_id": "liveCSMoneyBotListingDetailOptions",
+      "pagination": {
+        "continuation": "cursor_only",
+        "cursor_field": "cursor",
+        "next_cursor_path": [
+          "page",
+          "next_cursor"
+        ],
+        "rows_path": [
+          "options"
+        ]
+      },
+      "params": "LiveCSMoneyBotListingDetailOptionsParams",
+      "params_in": "body",
+      "path": "/v1/live/csmoney/bot_listing_detail/options",
+      "plans": [
+        "demo",
+        "developer",
+        "scale",
+        "enterprise"
+      ],
+      "query_encoding": {},
+      "response": "LiveOptionsResponse",
+      "status": "public"
+    },
+    {
+      "auth": "bearer",
+      "body_constants": {},
+      "chunking": null,
+      "doc": "Live csmoney bot_listing_detail, marketplace data in the raw response envelope (raw_response omitted, server default true).",
+      "http_method": "POST",
+      "id": "live.csmoney.bot_listing_detail_raw",
+      "live": {
+        "currency": "USD",
+        "data_path": "/v1/live/csmoney/bot_listing_detail",
+        "default_listing_type": null,
+        "listing_modes": {},
+        "market": "csmoney",
+        "operation": "bot_listing_detail",
+        "options_op": "live.csmoney.bot_listing_detail_options",
+        "options_path": "/v1/live/csmoney/bot_listing_detail/options",
+        "page_size": null,
+        "raw_op": "live.csmoney.bot_listing_detail_raw",
+        "required_any_of": [],
+        "required_fields": [
+          "listing"
+        ],
+        "sort_fields": [],
+        "structured_op": "live.csmoney.bot_listing_detail",
+        "variant": "raw"
+      },
+      "name": "bot_listing_detail_raw",
+      "namespace": [
+        "live",
+        "csmoney"
+      ],
+      "openapi_operation_id": "liveCSMoneyBotListingDetail",
+      "pagination": null,
+      "params": "LiveCSMoneyBotListingDetailParams",
+      "params_in": "body",
+      "path": "/v1/live/csmoney/bot_listing_detail",
+      "plans": [
+        "demo",
+        "developer",
+        "scale",
+        "enterprise"
+      ],
+      "query_encoding": {},
+      "response": "LiveRawResponse",
+      "status": "public"
+    },
+    {
+      "auth": "bearer",
+      "body_constants": {
+        "raw_response": false
+      },
+      "chunking": null,
+      "doc": "Live csmoney bot_listings, structured rows (raw_response:false).",
+      "http_method": "POST",
+      "id": "live.csmoney.bot_listings",
+      "live": {
+        "currency": "USD",
+        "data_path": "/v1/live/csmoney/bot_listings",
+        "default_listing_type": null,
+        "listing_modes": {},
+        "market": "csmoney",
+        "operation": "bot_listings",
+        "options_op": "live.csmoney.bot_listings_options",
+        "options_path": "/v1/live/csmoney/bot_listings/options",
+        "page_size": 60,
+        "raw_op": "live.csmoney.bot_listings_raw",
+        "required_any_of": [],
+        "required_fields": [],
+        "sort_fields": [
+          "float",
+          "price"
+        ],
+        "structured_op": "live.csmoney.bot_listings",
+        "variant": "structured"
+      },
+      "name": "bot_listings",
+      "namespace": [
+        "live",
+        "csmoney"
+      ],
+      "openapi_operation_id": "liveCSMoneyBotListings",
+      "pagination": {
+        "continuation": "cursor_only",
+        "cursor_field": "cursor",
+        "next_cursor_path": [
+          "page",
+          "next_cursor"
+        ],
+        "rows_path": [
+          "data",
+          "listings"
+        ]
+      },
+      "params": "LiveCSMoneyBotListingsParams",
+      "params_in": "body",
+      "path": "/v1/live/csmoney/bot_listings",
+      "plans": [
+        "demo",
+        "developer",
+        "scale",
+        "enterprise"
+      ],
+      "query_encoding": {},
+      "response": "LiveListingsResponse",
+      "status": "public"
+    },
+    {
+      "auth": "bearer",
+      "body_constants": {},
+      "chunking": null,
+      "doc": "Catalog choices for one request field of live csmoney bot_listings.",
+      "http_method": "POST",
+      "id": "live.csmoney.bot_listings_options",
+      "live": {
+        "currency": "USD",
+        "data_path": "/v1/live/csmoney/bot_listings",
+        "default_listing_type": null,
+        "listing_modes": {},
+        "market": "csmoney",
+        "operation": "bot_listings",
+        "options_op": "live.csmoney.bot_listings_options",
+        "options_path": "/v1/live/csmoney/bot_listings/options",
+        "page_size": 60,
+        "raw_op": "live.csmoney.bot_listings_raw",
+        "required_any_of": [],
+        "required_fields": [],
+        "sort_fields": [
+          "float",
+          "price"
+        ],
+        "structured_op": "live.csmoney.bot_listings",
+        "variant": "options"
+      },
+      "name": "bot_listings_options",
+      "namespace": [
+        "live",
+        "csmoney"
+      ],
+      "openapi_operation_id": "liveCSMoneyBotListingsOptions",
+      "pagination": {
+        "continuation": "cursor_only",
+        "cursor_field": "cursor",
+        "next_cursor_path": [
+          "page",
+          "next_cursor"
+        ],
+        "rows_path": [
+          "options"
+        ]
+      },
+      "params": "LiveCSMoneyBotListingsOptionsParams",
+      "params_in": "body",
+      "path": "/v1/live/csmoney/bot_listings/options",
+      "plans": [
+        "demo",
+        "developer",
+        "scale",
+        "enterprise"
+      ],
+      "query_encoding": {},
+      "response": "LiveOptionsResponse",
+      "status": "public"
+    },
+    {
+      "auth": "bearer",
+      "body_constants": {},
+      "chunking": null,
+      "doc": "Live csmoney bot_listings, marketplace data in the raw response envelope (raw_response omitted, server default true).",
+      "http_method": "POST",
+      "id": "live.csmoney.bot_listings_raw",
+      "live": {
+        "currency": "USD",
+        "data_path": "/v1/live/csmoney/bot_listings",
+        "default_listing_type": null,
+        "listing_modes": {},
+        "market": "csmoney",
+        "operation": "bot_listings",
+        "options_op": "live.csmoney.bot_listings_options",
+        "options_path": "/v1/live/csmoney/bot_listings/options",
+        "page_size": 60,
+        "raw_op": "live.csmoney.bot_listings_raw",
+        "required_any_of": [],
+        "required_fields": [],
+        "sort_fields": [
+          "float",
+          "price"
+        ],
+        "structured_op": "live.csmoney.bot_listings",
+        "variant": "raw"
+      },
+      "name": "bot_listings_raw",
+      "namespace": [
+        "live",
+        "csmoney"
+      ],
+      "openapi_operation_id": "liveCSMoneyBotListings",
+      "pagination": {
+        "continuation": "cursor_only",
+        "cursor_field": "cursor",
+        "next_cursor_path": [
+          "page",
+          "next_cursor"
+        ],
+        "rows_path": null
+      },
+      "params": "LiveCSMoneyBotListingsParams",
+      "params_in": "body",
+      "path": "/v1/live/csmoney/bot_listings",
+      "plans": [
+        "demo",
+        "developer",
+        "scale",
+        "enterprise"
+      ],
+      "query_encoding": {},
+      "response": "LiveRawResponse",
+      "status": "public"
+    },
+    {
+      "auth": "bearer",
+      "body_constants": {
+        "raw_response": false
+      },
+      "chunking": null,
+      "doc": "Live csmoney bot_overstock, structured rows (raw_response:false).",
+      "http_method": "POST",
+      "id": "live.csmoney.bot_overstock",
+      "live": {
+        "currency": "USD",
+        "data_path": "/v1/live/csmoney/bot_overstock",
+        "default_listing_type": null,
+        "listing_modes": {},
+        "market": "csmoney",
+        "operation": "bot_overstock",
+        "options_op": "live.csmoney.bot_overstock_options",
+        "options_path": "/v1/live/csmoney/bot_overstock/options",
+        "page_size": null,
+        "raw_op": "live.csmoney.bot_overstock_raw",
+        "required_any_of": [],
+        "required_fields": [
+          "market_hash_name"
+        ],
+        "sort_fields": [],
+        "structured_op": "live.csmoney.bot_overstock",
+        "variant": "structured"
+      },
+      "name": "bot_overstock",
+      "namespace": [
+        "live",
+        "csmoney"
+      ],
+      "openapi_operation_id": "liveCSMoneyBotOverstock",
+      "pagination": null,
+      "params": "LiveCSMoneyBotOverstockParams",
+      "params_in": "body",
+      "path": "/v1/live/csmoney/bot_overstock",
+      "plans": [
+        "demo",
+        "developer",
+        "scale",
+        "enterprise"
+      ],
+      "query_encoding": {},
+      "response": "LiveOverstockResponse",
+      "status": "public"
+    },
+    {
+      "auth": "bearer",
+      "body_constants": {},
+      "chunking": null,
+      "doc": "Catalog choices for one request field of live csmoney bot_overstock.",
+      "http_method": "POST",
+      "id": "live.csmoney.bot_overstock_options",
+      "live": {
+        "currency": "USD",
+        "data_path": "/v1/live/csmoney/bot_overstock",
+        "default_listing_type": null,
+        "listing_modes": {},
+        "market": "csmoney",
+        "operation": "bot_overstock",
+        "options_op": "live.csmoney.bot_overstock_options",
+        "options_path": "/v1/live/csmoney/bot_overstock/options",
+        "page_size": null,
+        "raw_op": "live.csmoney.bot_overstock_raw",
+        "required_any_of": [],
+        "required_fields": [
+          "market_hash_name"
+        ],
+        "sort_fields": [],
+        "structured_op": "live.csmoney.bot_overstock",
+        "variant": "options"
+      },
+      "name": "bot_overstock_options",
+      "namespace": [
+        "live",
+        "csmoney"
+      ],
+      "openapi_operation_id": "liveCSMoneyBotOverstockOptions",
+      "pagination": {
+        "continuation": "cursor_only",
+        "cursor_field": "cursor",
+        "next_cursor_path": [
+          "page",
+          "next_cursor"
+        ],
+        "rows_path": [
+          "options"
+        ]
+      },
+      "params": "LiveCSMoneyBotOverstockOptionsParams",
+      "params_in": "body",
+      "path": "/v1/live/csmoney/bot_overstock/options",
+      "plans": [
+        "demo",
+        "developer",
+        "scale",
+        "enterprise"
+      ],
+      "query_encoding": {},
+      "response": "LiveOptionsResponse",
+      "status": "public"
+    },
+    {
+      "auth": "bearer",
+      "body_constants": {},
+      "chunking": null,
+      "doc": "Live csmoney bot_overstock, marketplace data in the raw response envelope (raw_response omitted, server default true).",
+      "http_method": "POST",
+      "id": "live.csmoney.bot_overstock_raw",
+      "live": {
+        "currency": "USD",
+        "data_path": "/v1/live/csmoney/bot_overstock",
+        "default_listing_type": null,
+        "listing_modes": {},
+        "market": "csmoney",
+        "operation": "bot_overstock",
+        "options_op": "live.csmoney.bot_overstock_options",
+        "options_path": "/v1/live/csmoney/bot_overstock/options",
+        "page_size": null,
+        "raw_op": "live.csmoney.bot_overstock_raw",
+        "required_any_of": [],
+        "required_fields": [
+          "market_hash_name"
+        ],
+        "sort_fields": [],
+        "structured_op": "live.csmoney.bot_overstock",
+        "variant": "raw"
+      },
+      "name": "bot_overstock_raw",
+      "namespace": [
+        "live",
+        "csmoney"
+      ],
+      "openapi_operation_id": "liveCSMoneyBotOverstock",
+      "pagination": null,
+      "params": "LiveCSMoneyBotOverstockParams",
+      "params_in": "body",
+      "path": "/v1/live/csmoney/bot_overstock",
+      "plans": [
+        "demo",
+        "developer",
+        "scale",
+        "enterprise"
+      ],
+      "query_encoding": {},
+      "response": "LiveRawResponse",
+      "status": "public"
+    },
+    {
+      "auth": "bearer",
+      "body_constants": {
+        "raw_response": false
+      },
+      "chunking": null,
+      "doc": "Live csmoney listing_detail, structured rows (raw_response:false).",
+      "http_method": "POST",
+      "id": "live.csmoney.listing_detail",
+      "live": {
+        "currency": "USD",
+        "data_path": "/v1/live/csmoney/listing_detail",
+        "default_listing_type": null,
+        "listing_modes": {},
+        "market": "csmoney",
+        "operation": "listing_detail",
+        "options_op": "live.csmoney.listing_detail_options",
+        "options_path": "/v1/live/csmoney/listing_detail/options",
+        "page_size": null,
+        "raw_op": "live.csmoney.listing_detail_raw",
+        "required_any_of": [],
+        "required_fields": [
+          "listing"
+        ],
+        "sort_fields": [],
+        "structured_op": "live.csmoney.listing_detail",
+        "variant": "structured"
+      },
+      "name": "listing_detail",
+      "namespace": [
+        "live",
+        "csmoney"
+      ],
+      "openapi_operation_id": "liveCSMoneyListingDetail",
+      "pagination": null,
+      "params": "LiveCSMoneyListingDetailParams",
+      "params_in": "body",
+      "path": "/v1/live/csmoney/listing_detail",
+      "plans": [
+        "demo",
+        "developer",
+        "scale",
+        "enterprise"
+      ],
+      "query_encoding": {},
+      "response": "LiveListingDetailResponse",
+      "status": "public"
+    },
+    {
+      "auth": "bearer",
+      "body_constants": {},
+      "chunking": null,
+      "doc": "Catalog choices for one request field of live csmoney listing_detail.",
+      "http_method": "POST",
+      "id": "live.csmoney.listing_detail_options",
+      "live": {
+        "currency": "USD",
+        "data_path": "/v1/live/csmoney/listing_detail",
+        "default_listing_type": null,
+        "listing_modes": {},
+        "market": "csmoney",
+        "operation": "listing_detail",
+        "options_op": "live.csmoney.listing_detail_options",
+        "options_path": "/v1/live/csmoney/listing_detail/options",
+        "page_size": null,
+        "raw_op": "live.csmoney.listing_detail_raw",
+        "required_any_of": [],
+        "required_fields": [
+          "listing"
+        ],
+        "sort_fields": [],
+        "structured_op": "live.csmoney.listing_detail",
+        "variant": "options"
+      },
+      "name": "listing_detail_options",
+      "namespace": [
+        "live",
+        "csmoney"
+      ],
+      "openapi_operation_id": "liveCSMoneyListingDetailOptions",
+      "pagination": {
+        "continuation": "cursor_only",
+        "cursor_field": "cursor",
+        "next_cursor_path": [
+          "page",
+          "next_cursor"
+        ],
+        "rows_path": [
+          "options"
+        ]
+      },
+      "params": "LiveCSMoneyListingDetailOptionsParams",
+      "params_in": "body",
+      "path": "/v1/live/csmoney/listing_detail/options",
+      "plans": [
+        "demo",
+        "developer",
+        "scale",
+        "enterprise"
+      ],
+      "query_encoding": {},
+      "response": "LiveOptionsResponse",
+      "status": "public"
+    },
+    {
+      "auth": "bearer",
+      "body_constants": {},
+      "chunking": null,
+      "doc": "Live csmoney listing_detail, marketplace data in the raw response envelope (raw_response omitted, server default true).",
+      "http_method": "POST",
+      "id": "live.csmoney.listing_detail_raw",
+      "live": {
+        "currency": "USD",
+        "data_path": "/v1/live/csmoney/listing_detail",
+        "default_listing_type": null,
+        "listing_modes": {},
+        "market": "csmoney",
+        "operation": "listing_detail",
+        "options_op": "live.csmoney.listing_detail_options",
+        "options_path": "/v1/live/csmoney/listing_detail/options",
+        "page_size": null,
+        "raw_op": "live.csmoney.listing_detail_raw",
+        "required_any_of": [],
+        "required_fields": [
+          "listing"
+        ],
+        "sort_fields": [],
+        "structured_op": "live.csmoney.listing_detail",
+        "variant": "raw"
+      },
+      "name": "listing_detail_raw",
+      "namespace": [
+        "live",
+        "csmoney"
+      ],
+      "openapi_operation_id": "liveCSMoneyListingDetail",
+      "pagination": null,
+      "params": "LiveCSMoneyListingDetailParams",
+      "params_in": "body",
+      "path": "/v1/live/csmoney/listing_detail",
+      "plans": [
+        "demo",
+        "developer",
+        "scale",
+        "enterprise"
+      ],
+      "query_encoding": {},
+      "response": "LiveRawResponse",
+      "status": "public"
+    },
+    {
+      "auth": "bearer",
+      "body_constants": {
+        "raw_response": false
+      },
+      "chunking": null,
+      "doc": "Live csmoney listings, structured rows (raw_response:false).",
+      "http_method": "POST",
+      "id": "live.csmoney.listings",
+      "live": {
+        "currency": "USD",
+        "data_path": "/v1/live/csmoney/listings",
+        "default_listing_type": null,
+        "listing_modes": {},
+        "market": "csmoney",
+        "operation": "listings",
+        "options_op": "live.csmoney.listings_options",
+        "options_path": "/v1/live/csmoney/listings/options",
+        "page_size": 60,
+        "raw_op": "live.csmoney.listings_raw",
+        "required_any_of": [],
+        "required_fields": [],
+        "sort_fields": [
+          "created_at",
+          "discount",
+          "float",
+          "price"
+        ],
+        "structured_op": "live.csmoney.listings",
+        "variant": "structured"
+      },
+      "name": "listings",
+      "namespace": [
+        "live",
+        "csmoney"
+      ],
+      "openapi_operation_id": "liveCSMoneyListings",
+      "pagination": {
+        "continuation": "cursor_only",
+        "cursor_field": "cursor",
+        "next_cursor_path": [
+          "page",
+          "next_cursor"
+        ],
+        "rows_path": [
+          "data",
+          "listings"
+        ]
+      },
+      "params": "LiveCSMoneyListingsParams",
+      "params_in": "body",
+      "path": "/v1/live/csmoney/listings",
+      "plans": [
+        "demo",
+        "developer",
+        "scale",
+        "enterprise"
+      ],
+      "query_encoding": {},
+      "response": "LiveListingsResponse",
+      "status": "public"
+    },
+    {
+      "auth": "bearer",
+      "body_constants": {},
+      "chunking": null,
+      "doc": "Catalog choices for one request field of live csmoney listings.",
+      "http_method": "POST",
+      "id": "live.csmoney.listings_options",
+      "live": {
+        "currency": "USD",
+        "data_path": "/v1/live/csmoney/listings",
+        "default_listing_type": null,
+        "listing_modes": {},
+        "market": "csmoney",
+        "operation": "listings",
+        "options_op": "live.csmoney.listings_options",
+        "options_path": "/v1/live/csmoney/listings/options",
+        "page_size": 60,
+        "raw_op": "live.csmoney.listings_raw",
+        "required_any_of": [],
+        "required_fields": [],
+        "sort_fields": [
+          "created_at",
+          "discount",
+          "float",
+          "price"
+        ],
+        "structured_op": "live.csmoney.listings",
+        "variant": "options"
+      },
+      "name": "listings_options",
+      "namespace": [
+        "live",
+        "csmoney"
+      ],
+      "openapi_operation_id": "liveCSMoneyListingsOptions",
+      "pagination": {
+        "continuation": "cursor_only",
+        "cursor_field": "cursor",
+        "next_cursor_path": [
+          "page",
+          "next_cursor"
+        ],
+        "rows_path": [
+          "options"
+        ]
+      },
+      "params": "LiveCSMoneyListingsOptionsParams",
+      "params_in": "body",
+      "path": "/v1/live/csmoney/listings/options",
+      "plans": [
+        "demo",
+        "developer",
+        "scale",
+        "enterprise"
+      ],
+      "query_encoding": {},
+      "response": "LiveOptionsResponse",
+      "status": "public"
+    },
+    {
+      "auth": "bearer",
+      "body_constants": {},
+      "chunking": null,
+      "doc": "Live csmoney listings, marketplace data in the raw response envelope (raw_response omitted, server default true).",
+      "http_method": "POST",
+      "id": "live.csmoney.listings_raw",
+      "live": {
+        "currency": "USD",
+        "data_path": "/v1/live/csmoney/listings",
+        "default_listing_type": null,
+        "listing_modes": {},
+        "market": "csmoney",
+        "operation": "listings",
+        "options_op": "live.csmoney.listings_options",
+        "options_path": "/v1/live/csmoney/listings/options",
+        "page_size": 60,
+        "raw_op": "live.csmoney.listings_raw",
+        "required_any_of": [],
+        "required_fields": [],
+        "sort_fields": [
+          "created_at",
+          "discount",
+          "float",
+          "price"
+        ],
+        "structured_op": "live.csmoney.listings",
+        "variant": "raw"
+      },
+      "name": "listings_raw",
+      "namespace": [
+        "live",
+        "csmoney"
+      ],
+      "openapi_operation_id": "liveCSMoneyListings",
+      "pagination": {
+        "continuation": "cursor_only",
+        "cursor_field": "cursor",
+        "next_cursor_path": [
+          "page",
+          "next_cursor"
+        ],
+        "rows_path": null
+      },
+      "params": "LiveCSMoneyListingsParams",
+      "params_in": "body",
+      "path": "/v1/live/csmoney/listings",
+      "plans": [
+        "demo",
+        "developer",
+        "scale",
+        "enterprise"
+      ],
+      "query_encoding": {},
+      "response": "LiveRawResponse",
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -1115,7 +1929,7 @@
         "live",
         "steam"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveSteamBuyOrders",
       "pagination": null,
       "params": "LiveSteamBuyOrdersParams",
       "params_in": "body",
@@ -1128,7 +1942,7 @@
       ],
       "query_encoding": {},
       "response": "LiveSteamBuyOrdersResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -1161,7 +1975,7 @@
         "live",
         "steam"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveSteamBuyOrdersOptions",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -1184,13 +1998,13 @@
       ],
       "query_encoding": {},
       "response": "LiveOptionsResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
       "body_constants": {},
       "chunking": null,
-      "doc": "Live steam buy_orders, the marketplace payload unmodified in data (raw_response omitted, server default true).",
+      "doc": "Live steam buy_orders, marketplace data in the raw response envelope (raw_response omitted, server default true).",
       "http_method": "POST",
       "id": "live.steam.buy_orders_raw",
       "live": {
@@ -1217,7 +2031,7 @@
         "live",
         "steam"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveSteamBuyOrders",
       "pagination": null,
       "params": "LiveSteamBuyOrdersParams",
       "params_in": "body",
@@ -1230,7 +2044,7 @@
       ],
       "query_encoding": {},
       "response": "LiveRawResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -1273,7 +2087,7 @@
         "live",
         "steam"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveSteamListings",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -1297,7 +2111,7 @@
       ],
       "query_encoding": {},
       "response": "LiveListingsResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -1338,7 +2152,7 @@
         "live",
         "steam"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveSteamListingsOptions",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -1361,13 +2175,13 @@
       ],
       "query_encoding": {},
       "response": "LiveOptionsResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
       "body_constants": {},
       "chunking": null,
-      "doc": "Live steam listings, the marketplace payload unmodified in data (raw_response omitted, server default true).",
+      "doc": "Live steam listings, marketplace data in the raw response envelope (raw_response omitted, server default true).",
       "http_method": "POST",
       "id": "live.steam.listings_raw",
       "live": {
@@ -1402,7 +2216,7 @@
         "live",
         "steam"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveSteamListings",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -1423,7 +2237,7 @@
       ],
       "query_encoding": {},
       "response": "LiveRawResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -1461,7 +2275,7 @@
         "live",
         "steam"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveSteamSearch",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -1485,7 +2299,7 @@
       ],
       "query_encoding": {},
       "response": "LiveSearchResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -1521,7 +2335,7 @@
         "live",
         "steam"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveSteamSearchOptions",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -1544,13 +2358,13 @@
       ],
       "query_encoding": {},
       "response": "LiveOptionsResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
       "body_constants": {},
       "chunking": null,
-      "doc": "Live steam search, the marketplace payload unmodified in data (raw_response omitted, server default true).",
+      "doc": "Live steam search, marketplace data in the raw response envelope (raw_response omitted, server default true).",
       "http_method": "POST",
       "id": "live.steam.search_raw",
       "live": {
@@ -1580,7 +2394,7 @@
         "live",
         "steam"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveSteamSearch",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -1601,7 +2415,7 @@
       ],
       "query_encoding": {},
       "response": "LiveRawResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -1639,7 +2453,7 @@
         "live",
         "youpin"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveYoupinBuyOrders",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -1663,7 +2477,7 @@
       ],
       "query_encoding": {},
       "response": "LiveBuyOrdersResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -1699,7 +2513,7 @@
         "live",
         "youpin"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveYoupinBuyOrdersOptions",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -1722,13 +2536,13 @@
       ],
       "query_encoding": {},
       "response": "LiveOptionsResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
       "body_constants": {},
       "chunking": null,
-      "doc": "Live youpin buy_orders, the marketplace payload unmodified in data (raw_response omitted, server default true).",
+      "doc": "Live youpin buy_orders, marketplace data in the raw response envelope (raw_response omitted, server default true).",
       "http_method": "POST",
       "id": "live.youpin.buy_orders_raw",
       "live": {
@@ -1758,7 +2572,7 @@
         "live",
         "youpin"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveYoupinBuyOrders",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -1779,7 +2593,7 @@
       ],
       "query_encoding": {},
       "response": "LiveRawResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -1819,7 +2633,7 @@
         "live",
         "youpin"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveYoupinFloatRank",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -1843,7 +2657,7 @@
       ],
       "query_encoding": {},
       "response": "LiveFloatRankResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -1881,7 +2695,7 @@
         "live",
         "youpin"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveYoupinFloatRankOptions",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -1904,13 +2718,13 @@
       ],
       "query_encoding": {},
       "response": "LiveOptionsResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
       "body_constants": {},
       "chunking": null,
-      "doc": "Live youpin float_rank, the marketplace payload unmodified in data (raw_response omitted, server default true).",
+      "doc": "Live youpin float_rank, marketplace data in the raw response envelope (raw_response omitted, server default true).",
       "http_method": "POST",
       "id": "live.youpin.float_rank_raw",
       "live": {
@@ -1942,7 +2756,7 @@
         "live",
         "youpin"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveYoupinFloatRank",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -1963,7 +2777,109 @@
       ],
       "query_encoding": {},
       "response": "LiveRawResponse",
-      "status": "unreleased"
+      "status": "public"
+    },
+    {
+      "auth": "bearer",
+      "body_constants": {},
+      "chunking": null,
+      "doc": "Live youpin inspect_links, structured rows.",
+      "http_method": "POST",
+      "id": "live.youpin.inspect_links",
+      "live": {
+        "currency": "CNY",
+        "data_path": "/v1/live/youpin/inspect_links",
+        "default_listing_type": null,
+        "listing_modes": {},
+        "market": "youpin",
+        "operation": "inspect_links",
+        "options_op": "live.youpin.inspect_links_options",
+        "options_path": "/v1/live/youpin/inspect_links/options",
+        "page_size": null,
+        "raw_op": null,
+        "required_any_of": [],
+        "required_fields": [
+          "listing_ids"
+        ],
+        "sort_fields": [],
+        "structured_op": "live.youpin.inspect_links",
+        "variant": "structured"
+      },
+      "name": "inspect_links",
+      "namespace": [
+        "live",
+        "youpin"
+      ],
+      "openapi_operation_id": "liveYoupinInspectLinks",
+      "pagination": null,
+      "params": "LiveYoupinInspectLinksParams",
+      "params_in": "body",
+      "path": "/v1/live/youpin/inspect_links",
+      "plans": [
+        "demo",
+        "developer",
+        "scale",
+        "enterprise"
+      ],
+      "query_encoding": {},
+      "response": "LiveInspectLinksResponse",
+      "status": "public"
+    },
+    {
+      "auth": "bearer",
+      "body_constants": {},
+      "chunking": null,
+      "doc": "Catalog choices for one request field of live youpin inspect_links.",
+      "http_method": "POST",
+      "id": "live.youpin.inspect_links_options",
+      "live": {
+        "currency": "CNY",
+        "data_path": "/v1/live/youpin/inspect_links",
+        "default_listing_type": null,
+        "listing_modes": {},
+        "market": "youpin",
+        "operation": "inspect_links",
+        "options_op": "live.youpin.inspect_links_options",
+        "options_path": "/v1/live/youpin/inspect_links/options",
+        "page_size": null,
+        "raw_op": null,
+        "required_any_of": [],
+        "required_fields": [
+          "listing_ids"
+        ],
+        "sort_fields": [],
+        "structured_op": "live.youpin.inspect_links",
+        "variant": "options"
+      },
+      "name": "inspect_links_options",
+      "namespace": [
+        "live",
+        "youpin"
+      ],
+      "openapi_operation_id": "liveYoupinInspectLinksOptions",
+      "pagination": {
+        "continuation": "cursor_only",
+        "cursor_field": "cursor",
+        "next_cursor_path": [
+          "page",
+          "next_cursor"
+        ],
+        "rows_path": [
+          "options"
+        ]
+      },
+      "params": "LiveYoupinInspectLinksOptionsParams",
+      "params_in": "body",
+      "path": "/v1/live/youpin/inspect_links/options",
+      "plans": [
+        "demo",
+        "developer",
+        "scale",
+        "enterprise"
+      ],
+      "query_encoding": {},
+      "response": "LiveOptionsResponse",
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -1998,7 +2914,7 @@
         "live",
         "youpin"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveYoupinListingDetail",
       "pagination": null,
       "params": "LiveYoupinListingDetailParams",
       "params_in": "body",
@@ -2011,7 +2927,7 @@
       ],
       "query_encoding": {},
       "response": "LiveListingDetailResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -2044,7 +2960,7 @@
         "live",
         "youpin"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveYoupinListingDetailOptions",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -2067,13 +2983,13 @@
       ],
       "query_encoding": {},
       "response": "LiveOptionsResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
       "body_constants": {},
       "chunking": null,
-      "doc": "Live youpin listing_detail, the marketplace payload unmodified in data (raw_response omitted, server default true).",
+      "doc": "Live youpin listing_detail, marketplace data in the raw response envelope (raw_response omitted, server default true).",
       "http_method": "POST",
       "id": "live.youpin.listing_detail_raw",
       "live": {
@@ -2100,7 +3016,7 @@
         "live",
         "youpin"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveYoupinListingDetail",
       "pagination": null,
       "params": "LiveYoupinListingDetailParams",
       "params_in": "body",
@@ -2113,7 +3029,7 @@
       ],
       "query_encoding": {},
       "response": "LiveRawResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -2177,7 +3093,7 @@
         "live",
         "youpin"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveYoupinListings",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -2201,7 +3117,7 @@
       ],
       "query_encoding": {},
       "response": "LiveListingsResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -2263,7 +3179,7 @@
         "live",
         "youpin"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveYoupinListingsOptions",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -2286,13 +3202,13 @@
       ],
       "query_encoding": {},
       "response": "LiveOptionsResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
       "body_constants": {},
       "chunking": null,
-      "doc": "Live youpin listings, the marketplace payload unmodified in data (raw_response omitted, server default true).",
+      "doc": "Live youpin listings, marketplace data in the raw response envelope (raw_response omitted, server default true).",
       "http_method": "POST",
       "id": "live.youpin.listings_raw",
       "live": {
@@ -2348,7 +3264,7 @@
         "live",
         "youpin"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveYoupinListings",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -2369,7 +3285,7 @@
       ],
       "query_encoding": {},
       "response": "LiveRawResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -2421,7 +3337,7 @@
         "live",
         "youpin"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveYoupinSearch",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -2442,7 +3358,7 @@
       ],
       "query_encoding": {},
       "response": "LiveYoupinSearchResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -2492,7 +3408,7 @@
         "live",
         "youpin"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveYoupinSearchOptions",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -2515,13 +3431,13 @@
       ],
       "query_encoding": {},
       "response": "LiveOptionsResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
       "body_constants": {},
       "chunking": null,
-      "doc": "Live youpin search, the marketplace payload unmodified in data (raw_response omitted, server default true).",
+      "doc": "Live youpin search, marketplace data in the raw response envelope (raw_response omitted, server default true).",
       "http_method": "POST",
       "id": "live.youpin.search_raw",
       "live": {
@@ -2565,7 +3481,7 @@
         "live",
         "youpin"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveYoupinSearch",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -2586,7 +3502,7 @@
       ],
       "query_encoding": {},
       "response": "LiveRawResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -2636,7 +3552,7 @@
         "live",
         "youpin"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveYoupinStore",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -2660,7 +3576,7 @@
       ],
       "query_encoding": {},
       "response": "LiveListingsResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -2708,7 +3624,7 @@
         "live",
         "youpin"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveYoupinStoreOptions",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -2731,13 +3647,13 @@
       ],
       "query_encoding": {},
       "response": "LiveOptionsResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
       "body_constants": {},
       "chunking": null,
-      "doc": "Live youpin store, the marketplace payload unmodified in data (raw_response omitted, server default true).",
+      "doc": "Live youpin store, marketplace data in the raw response envelope (raw_response omitted, server default true).",
       "http_method": "POST",
       "id": "live.youpin.store_raw",
       "live": {
@@ -2779,7 +3695,7 @@
         "live",
         "youpin"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "liveYoupinStore",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -2800,7 +3716,7 @@
       ],
       "query_encoding": {},
       "response": "LiveRawResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -3080,7 +3996,7 @@
       "auth": "bearer",
       "body_constants": {},
       "chunking": null,
-      "doc": "One page (up to 100) of recent CSFloat sales for one item, newest first.",
+      "doc": "List an item's individual CSFloat sales",
       "http_method": "POST",
       "id": "sales.csfloat",
       "live": null,
@@ -3088,7 +4004,7 @@
       "namespace": [
         "sales"
       ],
-      "openapi_operation_id": null,
+      "openapi_operation_id": "getSalesCSFloat",
       "pagination": {
         "continuation": "cursor_only",
         "cursor_field": "cursor",
@@ -3109,7 +4025,7 @@
       ],
       "query_encoding": {},
       "response": "CSFloatSalesResponse",
-      "status": "unreleased"
+      "status": "public"
     },
     {
       "auth": "bearer",
@@ -3134,6 +4050,56 @@
       ],
       "query_encoding": {},
       "response": "SchemaResponse",
+      "status": "public"
+    },
+    {
+      "auth": "bearer",
+      "body_constants": {},
+      "chunking": null,
+      "doc": "Get Steam's exchange rates",
+      "http_method": "GET",
+      "id": "steam_fx",
+      "live": null,
+      "name": "steam_fx",
+      "namespace": [],
+      "openapi_operation_id": "getSteamFX",
+      "pagination": null,
+      "params": null,
+      "params_in": null,
+      "path": "/v1/fx/steam",
+      "plans": [
+        "demo",
+        "developer",
+        "scale",
+        "enterprise"
+      ],
+      "query_encoding": {},
+      "response": "SteamFXResponse",
+      "status": "public"
+    },
+    {
+      "auth": "bearer",
+      "body_constants": {},
+      "chunking": null,
+      "doc": "Get Steam's exchange rate history",
+      "http_method": "POST",
+      "id": "steam_fx_history",
+      "live": null,
+      "name": "steam_fx_history",
+      "namespace": [],
+      "openapi_operation_id": "getSteamFXHistory",
+      "pagination": null,
+      "params": "SteamFXHistoryParams",
+      "params_in": "body",
+      "path": "/v1/fx/steam/history",
+      "plans": [
+        "demo",
+        "developer",
+        "scale",
+        "enterprise"
+      ],
+      "query_encoding": {},
+      "response": "SteamFXHistoryResponse",
       "status": "public"
     }
   ],
@@ -5415,6 +6381,357 @@
             "steam",
             "close_time"
           ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_open_ask",
+          "path": [
+            "csmoney",
+            "open_ask"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_high_ask",
+          "path": [
+            "csmoney",
+            "high_ask"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_low_ask",
+          "path": [
+            "csmoney",
+            "low_ask"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_close_ask",
+          "path": [
+            "csmoney",
+            "close_ask"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_ask_volume",
+          "path": [
+            "csmoney",
+            "ask_volume"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_open_bid",
+          "path": [
+            "csmoney",
+            "open_bid"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_high_bid",
+          "path": [
+            "csmoney",
+            "high_bid"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_low_bid",
+          "path": [
+            "csmoney",
+            "low_bid"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_close_bid",
+          "path": [
+            "csmoney",
+            "close_bid"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_bid_volume",
+          "path": [
+            "csmoney",
+            "bid_volume"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_sample_count",
+          "path": [
+            "csmoney",
+            "sample_count"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_open_time",
+          "path": [
+            "csmoney",
+            "open_time"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_close_time",
+          "path": [
+            "csmoney",
+            "close_time"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_trade_open_ask",
+          "path": [
+            "csmoney_trade",
+            "open_ask"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_trade_high_ask",
+          "path": [
+            "csmoney_trade",
+            "high_ask"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_trade_low_ask",
+          "path": [
+            "csmoney_trade",
+            "low_ask"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_trade_close_ask",
+          "path": [
+            "csmoney_trade",
+            "close_ask"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_trade_ask_volume",
+          "path": [
+            "csmoney_trade",
+            "ask_volume"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_trade_open_bid",
+          "path": [
+            "csmoney_trade",
+            "open_bid"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_trade_high_bid",
+          "path": [
+            "csmoney_trade",
+            "high_bid"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_trade_low_bid",
+          "path": [
+            "csmoney_trade",
+            "low_bid"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_trade_close_bid",
+          "path": [
+            "csmoney_trade",
+            "close_bid"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_trade_bid_volume",
+          "path": [
+            "csmoney_trade",
+            "bid_volume"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_trade_sample_count",
+          "path": [
+            "csmoney_trade",
+            "sample_count"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_trade_open_time",
+          "path": [
+            "csmoney_trade",
+            "open_time"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "csmoney_trade_close_time",
+          "path": [
+            "csmoney_trade",
+            "close_time"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "lisskins_open_ask",
+          "path": [
+            "lisskins",
+            "open_ask"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "lisskins_high_ask",
+          "path": [
+            "lisskins",
+            "high_ask"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "lisskins_low_ask",
+          "path": [
+            "lisskins",
+            "low_ask"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "lisskins_close_ask",
+          "path": [
+            "lisskins",
+            "close_ask"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "lisskins_ask_volume",
+          "path": [
+            "lisskins",
+            "ask_volume"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "lisskins_open_bid",
+          "path": [
+            "lisskins",
+            "open_bid"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "lisskins_high_bid",
+          "path": [
+            "lisskins",
+            "high_bid"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "lisskins_low_bid",
+          "path": [
+            "lisskins",
+            "low_bid"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "lisskins_close_bid",
+          "path": [
+            "lisskins",
+            "close_bid"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "lisskins_bid_volume",
+          "path": [
+            "lisskins",
+            "bid_volume"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "lisskins_sample_count",
+          "path": [
+            "lisskins",
+            "sample_count"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "lisskins_open_time",
+          "path": [
+            "lisskins",
+            "open_time"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 1,
+          "name": "lisskins_close_time",
+          "path": [
+            "lisskins",
+            "close_time"
+          ]
         }
       ],
       "levels": [
@@ -6045,6 +7362,132 @@
             "steam",
             "bid_volume"
           ]
+        },
+        {
+          "from": "level",
+          "level": 0,
+          "name": "csmoney_updated_at",
+          "path": [
+            "csmoney",
+            "updated_at"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 0,
+          "name": "csmoney_collected_at",
+          "path": [
+            "csmoney",
+            "collected_at"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 0,
+          "name": "csmoney_ask",
+          "path": [
+            "csmoney",
+            "ask"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 0,
+          "name": "csmoney_ask_volume",
+          "path": [
+            "csmoney",
+            "ask_volume"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 0,
+          "name": "csmoney_bid",
+          "path": [
+            "csmoney",
+            "bid"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 0,
+          "name": "csmoney_trade_updated_at",
+          "path": [
+            "csmoney_trade",
+            "updated_at"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 0,
+          "name": "csmoney_trade_collected_at",
+          "path": [
+            "csmoney_trade",
+            "collected_at"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 0,
+          "name": "csmoney_trade_ask",
+          "path": [
+            "csmoney_trade",
+            "ask"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 0,
+          "name": "csmoney_trade_ask_volume",
+          "path": [
+            "csmoney_trade",
+            "ask_volume"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 0,
+          "name": "csmoney_trade_bid",
+          "path": [
+            "csmoney_trade",
+            "bid"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 0,
+          "name": "lisskins_updated_at",
+          "path": [
+            "lisskins",
+            "updated_at"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 0,
+          "name": "lisskins_collected_at",
+          "path": [
+            "lisskins",
+            "collected_at"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 0,
+          "name": "lisskins_ask",
+          "path": [
+            "lisskins",
+            "ask"
+          ]
+        },
+        {
+          "from": "level",
+          "level": 0,
+          "name": "lisskins_ask_volume",
+          "path": [
+            "lisskins",
+            "ask_volume"
+          ]
         }
       ],
       "levels": [],
@@ -6554,11 +7997,70 @@
     "timeout_seconds": 30
   },
   "types": {
+    "AccountDemo": {
+      "doc": "A demo key's requests and limits on every endpoint except live. Present only on a demo key.",
+      "fields": [
+        {
+          "doc": "Requests a demo key gets in total, on every endpoint except live.",
+          "name": "limit",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "doc": "Requests the demo key has left. Absent when cs2.sh can't read it.",
+          "name": "remaining",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "doc": "The most items a demo key can send in one `items` list.",
+          "name": "max_items_per_request",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "doc": "How many days back a demo key can read history.",
+          "name": "history_days",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "doc": "The earliest `start` a demo key can send today, as `YYYY-MM-DD`.",
+          "name": "earliest_start",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "format": "date",
+            "kind": "string"
+          }
+        }
+      ],
+      "kind": "object",
+      "name": "AccountDemo",
+      "roles": [
+        "response"
+      ],
+      "sources": [
+        "openapi:AccountResponse.demo"
+      ]
+    },
     "AccountEndpoint": {
       "doc": "",
       "fields": [
         {
-          "doc": "",
+          "doc": "The HTTP method.",
           "name": "method",
           "nullable": false,
           "required": true,
@@ -6567,7 +8069,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "The endpoint path.",
           "name": "path",
           "nullable": false,
           "required": true,
@@ -6576,7 +8078,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "Whether the key's plan includes the endpoint. A demo key shows every endpoint as available, even with no requests or live requests left.",
           "name": "available",
           "nullable": false,
           "required": true,
@@ -6585,7 +8087,7 @@
           }
         },
         {
-          "doc": "The lowest paid plan that could call it; only when unavailable.",
+          "doc": "The lowest plan that includes the endpoint. Present only when `available` is `false`.",
           "name": "plan",
           "nullable": false,
           "required": false,
@@ -6600,14 +8102,14 @@
         "response"
       ],
       "sources": [
-        "overlay"
+        "openapi:AccountResponse.endpoints[]"
       ]
     },
     "AccountKey": {
-      "doc": "",
+      "doc": "The API key that made the request.",
       "fields": [
         {
-          "doc": "",
+          "doc": "`demo` for a free 24-hour demo key, otherwise `paid`.",
           "name": "type",
           "nullable": false,
           "required": true,
@@ -6617,7 +8119,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "When a demo key expires. `null` for a paid key.",
           "name": "expires_at",
           "nullable": true,
           "required": true,
@@ -6633,7 +8135,7 @@
         "response"
       ],
       "sources": [
-        "overlay"
+        "openapi:AccountResponse.key"
       ]
     },
     "AccountKeyType": {
@@ -6644,19 +8146,19 @@
         "response"
       ],
       "sources": [
-        "overlay"
+        "openapi:AccountResponse.key.type"
       ],
       "strict": false,
       "values": [
-        "paid",
-        "demo"
+        "demo",
+        "paid"
       ]
     },
     "AccountLimits": {
-      "doc": "",
+      "doc": "Your account's request limits.",
       "fields": [
         {
-          "doc": "Ordinary request rate; absent when unlimited.",
+          "doc": "Requests per second, shared by every key on your account. Live requests don't count toward it.",
           "name": "requests_per_second",
           "nullable": false,
           "required": false,
@@ -6665,7 +8167,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "Each live operation's per-minute limit, keyed by `<market>/<operation>`, such as `csfloat/listings`. `<market>/options` is the one limit that marketplace's `/options` paths share. Absent on a demo key.",
           "name": "live_requests_per_minute",
           "nullable": false,
           "required": false,
@@ -6683,14 +8185,14 @@
         "response"
       ],
       "sources": [
-        "overlay"
+        "openapi:AccountResponse.limits"
       ]
     },
     "AccountLiveAllowance": {
       "doc": "",
       "fields": [
         {
-          "doc": "",
+          "doc": "Requests you can send now.",
           "name": "remaining",
           "nullable": false,
           "required": true,
@@ -6699,7 +8201,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "When the limit is full again. Limits refill continuously.",
           "name": "resets_at",
           "nullable": false,
           "required": true,
@@ -6715,14 +8217,14 @@
         "response"
       ],
       "sources": [
-        "overlay"
+        "openapi:AccountResponse.live{}"
       ]
     },
     "AccountLiveDemo": {
-      "doc": "",
+      "doc": "A demo key's live requests. Present only on a demo key.",
       "fields": [
         {
-          "doc": "",
+          "doc": "Live requests a demo key gets in total.",
           "name": "limit",
           "nullable": false,
           "required": true,
@@ -6731,7 +8233,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "Live requests the demo key has left.",
           "name": "remaining",
           "nullable": false,
           "required": true,
@@ -6740,7 +8242,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "Live requests a demo key can send per minute.",
           "name": "requests_per_minute",
           "nullable": false,
           "required": true,
@@ -6755,14 +8257,14 @@
         "response"
       ],
       "sources": [
-        "overlay"
+        "openapi:AccountResponse.live_demo"
       ]
     },
     "AccountResponse": {
-      "doc": "What the calling key can do.",
+      "doc": "The calling API key's plan, limits, and endpoint access.",
       "fields": [
         {
-          "doc": "The key's plan id (developer, scale, enterprise, DEMO).",
+          "doc": "The key's plan. A demo key's plan is `DEMO`.",
           "name": "plan",
           "nullable": false,
           "required": true,
@@ -6771,7 +8273,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "The API key that made the request.",
           "name": "key",
           "nullable": false,
           "required": true,
@@ -6781,7 +8283,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "Your account's request limits.",
           "name": "limits",
           "nullable": false,
           "required": true,
@@ -6791,7 +8293,7 @@
           }
         },
         {
-          "doc": "Live allowance per market/operation (options paths share market/options).",
+          "doc": "What's left of each live limit now, with the same keys as `limits.live_requests_per_minute`. Absent on a demo key.",
           "name": "live",
           "nullable": false,
           "required": false,
@@ -6804,7 +8306,17 @@
           }
         },
         {
-          "doc": "The demo key's lifetime live allowance.",
+          "doc": "A demo key's requests and limits on every endpoint except live. Present only on a demo key.",
+          "name": "demo",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "named",
+            "name": "AccountDemo"
+          }
+        },
+        {
+          "doc": "A demo key's live requests. Present only on a demo key.",
           "name": "live_demo",
           "nullable": false,
           "required": false,
@@ -6814,7 +8326,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "Every `/v1` endpoint, with each live operation as its own path.",
           "name": "endpoints",
           "nullable": false,
           "required": true,
@@ -6833,6 +8345,7 @@
         "response"
       ],
       "sources": [
+        "openapi:#/components/schemas/AccountResponse",
         "overlay"
       ]
     },
@@ -7571,10 +9084,10 @@
           }
         },
         {
-          "doc": "Start date/time as YYYY-MM-DD or RFC3339, inclusive.",
+          "doc": "Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request covers 365 days back from `end` on `1h`, or all history on `1d`.",
           "name": "start",
           "nullable": false,
-          "required": true,
+          "required": false,
           "type": {
             "kind": "string"
           }
@@ -7944,7 +9457,7 @@
           }
         },
         {
-          "doc": "Steam's own price at its native precision; price is this rounded to cents.",
+          "doc": "`price` before rounding to the cent, as Steam reports it.",
           "name": "raw_price",
           "nullable": true,
           "required": false,
@@ -8023,10 +9536,10 @@
           }
         },
         {
-          "doc": "Start date/time as YYYY-MM-DD or RFC3339, inclusive.",
+          "doc": "Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request covers 365 days back from `end` on `1h`, or all history on `1d`.",
           "name": "start",
           "nullable": false,
-          "required": true,
+          "required": false,
           "type": {
             "kind": "string"
           }
@@ -8549,10 +10062,10 @@
           }
         },
         {
-          "doc": "Start date/time as YYYY-MM-DD or RFC3339, inclusive.",
+          "doc": "Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request covers the interval's maximum range back from `end`, or all history on `1d`.",
           "name": "start",
           "nullable": false,
-          "required": true,
+          "required": false,
           "type": {
             "kind": "string"
           }
@@ -9236,7 +10749,7 @@
       "doc": "All-items BUFF float and fade range snapshot. Returned by `GET /v1/market/buff/latest`.",
       "fields": [
         {
-          "doc": "When the response was generated.",
+          "doc": "When cs2.sh built the snapshot the response comes from.",
           "name": "response_time",
           "nullable": false,
           "required": true,
@@ -9491,7 +11004,7 @@
           }
         },
         {
-          "doc": "Units requested across C5game buy orders.",
+          "doc": "Number of active buy orders.",
           "name": "bid_volume",
           "nullable": true,
           "required": false,
@@ -10019,7 +11532,7 @@
       "doc": "Current CSFloat buy-order books for every item with standing orders. Returned by `GET /v1/market/csfloat/latest`. A book expires 12 hours after its observation time, the same window as `bid` on `/v1/prices/latest`.",
       "fields": [
         {
-          "doc": "When this snapshot response was generated.",
+          "doc": "When cs2.sh built the snapshot the response comes from.",
           "name": "response_time",
           "nullable": false,
           "required": true,
@@ -10277,10 +11790,10 @@
       ]
     },
     "CSFloatSale": {
-      "doc": "",
+      "doc": "One completed sale.",
       "fields": [
         {
-          "doc": "",
+          "doc": "The marketplace's ID for the sale. On CSFloat it's the ID of the listing that sold.",
           "name": "sale_id",
           "nullable": false,
           "required": true,
@@ -10289,7 +11802,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "When the item sold, in UTC.",
           "name": "time",
           "nullable": false,
           "required": true,
@@ -10299,7 +11812,7 @@
           }
         },
         {
-          "doc": "In the response's currency; null when no FX rate converts it.",
+          "doc": "The sale price in the response `currency`. `null` when cs2.sh has no exchange rate for the sale's day.",
           "name": "price",
           "nullable": true,
           "required": true,
@@ -10308,7 +11821,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "The item that sold.",
           "name": "item",
           "nullable": false,
           "required": true,
@@ -10318,7 +11831,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "How the item was listed, `buy_now` or `auction`.",
           "name": "listing_type",
           "nullable": true,
           "required": true,
@@ -10327,7 +11840,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "When the item was listed, in UTC.",
           "name": "listed_at",
           "nullable": true,
           "required": true,
@@ -10343,14 +11856,15 @@
         "response"
       ],
       "sources": [
+        "openapi:#/components/schemas/Sale",
         "overlay"
       ]
     },
     "CSFloatSalesResponse": {
-      "doc": "",
+      "doc": "Individual sales for one item, newest first.",
       "fields": [
         {
-          "doc": "",
+          "doc": "The marketplace: `csfloat`.",
           "name": "market",
           "nullable": false,
           "required": true,
@@ -10359,7 +11873,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "The item you requested.",
           "name": "market_hash_name",
           "nullable": false,
           "required": true,
@@ -10368,7 +11882,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "The currency of every `price`.",
           "name": "currency",
           "nullable": false,
           "required": true,
@@ -10377,7 +11891,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "Start of the window searched, in UTC, as you sent it or as defaulted.",
           "name": "start",
           "nullable": false,
           "required": true,
@@ -10387,7 +11901,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "End of the window searched, in UTC, as you sent it or as defaulted.",
           "name": "end",
           "nullable": false,
           "required": true,
@@ -10397,7 +11911,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "Up to 100 sales, newest first. `[]` means cs2.sh collected no sales in the window, not that nothing sold.",
           "name": "sales",
           "nullable": false,
           "required": true,
@@ -10410,7 +11924,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "Paging for the next request. `page_size` is always 100, `total_count` is always `null`, and `total_exact` is always `false`.",
           "name": "page",
           "nullable": false,
           "required": true,
@@ -10420,7 +11934,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "When cs2.sh sent the response (UTC).",
           "name": "response_time",
           "nullable": false,
           "required": true,
@@ -10436,6 +11950,7 @@
         "response"
       ],
       "sources": [
+        "openapi:#/components/schemas/SalesResponse",
         "overlay"
       ]
     },
@@ -10529,6 +12044,128 @@
       ],
       "sources": [
         "openapi:#/components/schemas/CSFloatStickerCondition"
+      ]
+    },
+    "CSMoneySourcePrice": {
+      "doc": "Price data from the CS.MONEY P2P Market. `bid` is the Instant Sell price, not a buy order. A base Doppler or Gamma Doppler item has no `bid`. An item with no Market listing can have a `bid` and no `ask`.",
+      "fields": [
+        {
+          "doc": "When cs2.sh read this price. CS.MONEY has no per-item update time.",
+          "name": "updated_at",
+          "nullable": true,
+          "required": false,
+          "type": {
+            "format": "date-time",
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "When cs2.sh collected this price.",
+          "name": "collected_at",
+          "nullable": true,
+          "required": false,
+          "type": {
+            "format": "date-time",
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Lowest Market listing price.",
+          "name": "ask",
+          "nullable": true,
+          "required": false,
+          "type": {
+            "kind": "number"
+          }
+        },
+        {
+          "doc": "Number of Market listings.",
+          "name": "ask_volume",
+          "nullable": true,
+          "required": false,
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "doc": "Instant Sell price, what CS.MONEY pays in cash.",
+          "name": "bid",
+          "nullable": true,
+          "required": false,
+          "type": {
+            "kind": "number"
+          }
+        }
+      ],
+      "kind": "object",
+      "name": "CSMoneySourcePrice",
+      "roles": [
+        "response"
+      ],
+      "sources": [
+        "openapi:#/components/schemas/CsmoneySourceData",
+        "overlay"
+      ]
+    },
+    "CSMoneyTradeSourcePrice": {
+      "doc": "Price data from the CS.MONEY Trade store. Prices are CS.MONEY trade balance, not cash, and run above Market prices.",
+      "fields": [
+        {
+          "doc": "When cs2.sh read this price. CS.MONEY has no per-item update time.",
+          "name": "updated_at",
+          "nullable": true,
+          "required": false,
+          "type": {
+            "format": "date-time",
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "When cs2.sh collected this price.",
+          "name": "collected_at",
+          "nullable": true,
+          "required": false,
+          "type": {
+            "format": "date-time",
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Trade store price in trade balance.",
+          "name": "ask",
+          "nullable": true,
+          "required": false,
+          "type": {
+            "kind": "number"
+          }
+        },
+        {
+          "doc": "Number of items in stock in the Trade store.",
+          "name": "ask_volume",
+          "nullable": true,
+          "required": false,
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "doc": "Trade-in value in trade balance. `null` when CS.MONEY offers none.",
+          "name": "bid",
+          "nullable": true,
+          "required": false,
+          "type": {
+            "kind": "number"
+          }
+        }
+      ],
+      "kind": "object",
+      "name": "CSMoneyTradeSourcePrice",
+      "roles": [
+        "response"
+      ],
+      "sources": [
+        "openapi:#/components/schemas/CsmoneyTradeSourceData",
+        "overlay"
       ]
     },
     "Currency": {
@@ -10747,7 +12384,7 @@
           }
         },
         {
-          "doc": "Marketplace health keyed by source.",
+          "doc": "Marketplace health keyed by source, such as `buff` or `lisskins`.",
           "name": "sources",
           "nullable": false,
           "required": true,
@@ -10773,7 +12410,7 @@
           }
         },
         {
-          "doc": "Dataset health keyed by endpoint name. `fx` reports the exchange rates used for currency conversion.",
+          "doc": "Dataset health keyed by endpoint name. `fx` reports the exchange rates used for currency conversion, and `fx/steam` reports Steam's exchange rates. `live/youpin`, `live/csfloat`, `live/steam`, and `live/csmoney` report whether live requests to that marketplace are working, and don't affect the top-level `status`.",
           "name": "endpoints",
           "nullable": false,
           "required": true,
@@ -10929,6 +12566,36 @@
         {
           "doc": "",
           "name": "steam",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "named",
+            "name": "SourceOHLC"
+          }
+        },
+        {
+          "doc": "",
+          "name": "csmoney",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "named",
+            "name": "SourceOHLC"
+          }
+        },
+        {
+          "doc": "",
+          "name": "csmoney_trade",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "named",
+            "name": "SourceOHLC"
+          }
+        },
+        {
+          "doc": "",
+          "name": "lisskins",
           "nullable": false,
           "required": false,
           "type": {
@@ -11235,6 +12902,36 @@
           }
         },
         {
+          "doc": "",
+          "name": "csmoney",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "named",
+            "name": "CSMoneySourcePrice"
+          }
+        },
+        {
+          "doc": "",
+          "name": "csmoney_trade",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "named",
+            "name": "CSMoneyTradeSourcePrice"
+          }
+        },
+        {
+          "doc": "",
+          "name": "lisskins",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "named",
+            "name": "LISSkinsSourcePrice"
+          }
+        },
+        {
           "doc": "Per-variant price data for items with Doppler and Gamma Doppler phases or Case Hardened tiers. Keyed by display name.",
           "name": "variants",
           "nullable": false,
@@ -11488,6 +13185,58 @@
         "openapi:#/components/schemas/ItemLiquidityVariant"
       ]
     },
+    "LISSkinsSourcePrice": {
+      "doc": "The lowest LIS-SKINS listing price and the number of listings. LIS-SKINS has no buy orders. For Doppler and Gamma Doppler items, read prices by phase under `variants`. All fields on the base item are `null`.",
+      "fields": [
+        {
+          "doc": "When cs2.sh read this price. LIS-SKINS has no per-item update time.",
+          "name": "updated_at",
+          "nullable": true,
+          "required": false,
+          "type": {
+            "format": "date-time",
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "When cs2.sh collected this price.",
+          "name": "collected_at",
+          "nullable": true,
+          "required": false,
+          "type": {
+            "format": "date-time",
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Lowest ask price.",
+          "name": "ask",
+          "nullable": true,
+          "required": false,
+          "type": {
+            "kind": "number"
+          }
+        },
+        {
+          "doc": "Number of items listed for sale.",
+          "name": "ask_volume",
+          "nullable": true,
+          "required": false,
+          "type": {
+            "kind": "integer"
+          }
+        }
+      ],
+      "kind": "object",
+      "name": "LISSkinsSourcePrice",
+      "roles": [
+        "response"
+      ],
+      "sources": [
+        "openapi:#/components/schemas/LisskinsSourceData",
+        "overlay"
+      ]
+    },
     "LatestAllParams": {
       "doc": "Query parameters for Get all latest prices.",
       "fields": [
@@ -11576,7 +13325,7 @@
       "doc": "All-items snapshot. Returned by `GET /v1/prices/latest` with shared response metadata.",
       "fields": [
         {
-          "doc": "When the response was generated.",
+          "doc": "When cs2.sh built the snapshot the response comes from.",
           "name": "response_time",
           "nullable": false,
           "required": true,
@@ -12610,11 +14359,597 @@
         "live_capabilities:csfloat/store.request_schema"
       ]
     },
-    "LiveCapabilitiesParams": {
-      "doc": "Optional filters; each takes one value.",
+    "LiveCSMoneyBotListingDetailOptionsParams": {
+      "doc": "Body for POST /v1/live/csmoney/bot_listing_detail/options. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of.",
       "fields": [
         {
+          "doc": "Case-insensitive text narrowing the choice labels.",
+          "name": "contains",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "A previous page's next_cursor. Sent alone; any other field is then omitted.",
+          "name": "cursor",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Request field path whose choices to list, such as filters.weapon.",
+          "name": "field",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
           "doc": "",
+          "name": "listing",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "named",
+            "name": "LiveListingRef"
+          }
+        }
+      ],
+      "kind": "object",
+      "live_body": "options",
+      "name": "LiveCSMoneyBotListingDetailOptionsParams",
+      "roles": [
+        "request"
+      ],
+      "sources": [
+        "live_capabilities:csmoney/bot_listing_detail.options_schema"
+      ]
+    },
+    "LiveCSMoneyBotListingDetailParams": {
+      "doc": "Body for POST /v1/live/csmoney/bot_listing_detail. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of.",
+      "fields": [
+        {
+          "doc": "A previous page's next_cursor. Sent alone; any other field is then omitted.",
+          "name": "cursor",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "",
+          "name": "listing",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "named",
+            "name": "LiveListingRef"
+          }
+        }
+      ],
+      "kind": "object",
+      "live_body": "data",
+      "name": "LiveCSMoneyBotListingDetailParams",
+      "roles": [
+        "request"
+      ],
+      "sources": [
+        "live_capabilities:csmoney/bot_listing_detail.request_schema"
+      ]
+    },
+    "LiveCSMoneyBotListingsOptionsParams": {
+      "doc": "Body for POST /v1/live/csmoney/bot_listings/options. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of.",
+      "fields": [
+        {
+          "doc": "Case-insensitive text narrowing the choice labels.",
+          "name": "contains",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "A previous page's next_cursor. Sent alone; any other field is then omitted.",
+          "name": "cursor",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Request field path whose choices to list, such as filters.weapon.",
+          "name": "field",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Readable predicates; see the operation's request_schema.",
+          "name": "filters",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "map",
+            "values": {
+              "kind": "any"
+            }
+          }
+        },
+        {
+          "doc": "Full readable item name. Where the operation accepts it (CSFloat listings), also a list of 1-50 readable selections.",
+          "name": "market_hash_name",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Advanced native controls; see the operation's request_schema.",
+          "name": "market_parameters",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "map",
+            "values": {
+              "kind": "any"
+            }
+          }
+        },
+        {
+          "doc": "CS.MONEY's own word search, sent as its name parameter: case-insensitive, each word matches as a prefix, StatTrak and Souvenir rows included. Never an exact-name fallback; exclusive with market_hash_name.",
+          "name": "search",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Choose a ranking field; direction defaults to that field's documented direction. Item and listing-type restrictions apply.",
+          "name": "sort",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "named",
+            "name": "LiveSort"
+          }
+        }
+      ],
+      "kind": "object",
+      "live_body": "options",
+      "name": "LiveCSMoneyBotListingsOptionsParams",
+      "roles": [
+        "request"
+      ],
+      "sources": [
+        "live_capabilities:csmoney/bot_listings.options_schema"
+      ]
+    },
+    "LiveCSMoneyBotListingsParams": {
+      "doc": "Body for POST /v1/live/csmoney/bot_listings. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of.",
+      "fields": [
+        {
+          "doc": "A previous page's next_cursor. Sent alone; any other field is then omitted.",
+          "name": "cursor",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Readable predicates; see the operation's request_schema.",
+          "name": "filters",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "map",
+            "values": {
+              "kind": "any"
+            }
+          }
+        },
+        {
+          "doc": "Full readable item name. Where the operation accepts it (CSFloat listings), also a list of 1-50 readable selections.",
+          "name": "market_hash_name",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Advanced native controls; see the operation's request_schema.",
+          "name": "market_parameters",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "map",
+            "values": {
+              "kind": "any"
+            }
+          }
+        },
+        {
+          "doc": "CS.MONEY's own word search, sent as its name parameter: case-insensitive, each word matches as a prefix, StatTrak and Souvenir rows included. Never an exact-name fallback; exclusive with market_hash_name.",
+          "name": "search",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Choose a ranking field; direction defaults to that field's documented direction. Item and listing-type restrictions apply.",
+          "name": "sort",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "named",
+            "name": "LiveSort"
+          }
+        }
+      ],
+      "kind": "object",
+      "live_body": "data",
+      "name": "LiveCSMoneyBotListingsParams",
+      "roles": [
+        "request"
+      ],
+      "sources": [
+        "live_capabilities:csmoney/bot_listings.request_schema"
+      ]
+    },
+    "LiveCSMoneyBotOverstockOptionsParams": {
+      "doc": "Body for POST /v1/live/csmoney/bot_overstock/options. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of.",
+      "fields": [
+        {
+          "doc": "Case-insensitive text narrowing the choice labels.",
+          "name": "contains",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "A previous page's next_cursor. Sent alone; any other field is then omitted.",
+          "name": "cursor",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Request field path whose choices to list, such as filters.weapon.",
+          "name": "field",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Full readable item name. Where the operation accepts it (CSFloat listings), also a list of 1-50 readable selections.",
+          "name": "market_hash_name",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        }
+      ],
+      "kind": "object",
+      "live_body": "options",
+      "name": "LiveCSMoneyBotOverstockOptionsParams",
+      "roles": [
+        "request"
+      ],
+      "sources": [
+        "live_capabilities:csmoney/bot_overstock.options_schema"
+      ]
+    },
+    "LiveCSMoneyBotOverstockParams": {
+      "doc": "Body for POST /v1/live/csmoney/bot_overstock. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of.",
+      "fields": [
+        {
+          "doc": "A previous page's next_cursor. Sent alone; any other field is then omitted.",
+          "name": "cursor",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Full readable item name. Where the operation accepts it (CSFloat listings), also a list of 1-50 readable selections.",
+          "name": "market_hash_name",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        }
+      ],
+      "kind": "object",
+      "live_body": "data",
+      "name": "LiveCSMoneyBotOverstockParams",
+      "roles": [
+        "request"
+      ],
+      "sources": [
+        "live_capabilities:csmoney/bot_overstock.request_schema"
+      ]
+    },
+    "LiveCSMoneyListingDetailOptionsParams": {
+      "doc": "Body for POST /v1/live/csmoney/listing_detail/options. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of.",
+      "fields": [
+        {
+          "doc": "Case-insensitive text narrowing the choice labels.",
+          "name": "contains",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "A previous page's next_cursor. Sent alone; any other field is then omitted.",
+          "name": "cursor",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Request field path whose choices to list, such as filters.weapon.",
+          "name": "field",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "",
+          "name": "listing",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "named",
+            "name": "LiveListingRef"
+          }
+        }
+      ],
+      "kind": "object",
+      "live_body": "options",
+      "name": "LiveCSMoneyListingDetailOptionsParams",
+      "roles": [
+        "request"
+      ],
+      "sources": [
+        "live_capabilities:csmoney/listing_detail.options_schema"
+      ]
+    },
+    "LiveCSMoneyListingDetailParams": {
+      "doc": "Body for POST /v1/live/csmoney/listing_detail. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of.",
+      "fields": [
+        {
+          "doc": "A previous page's next_cursor. Sent alone; any other field is then omitted.",
+          "name": "cursor",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "",
+          "name": "listing",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "named",
+            "name": "LiveListingRef"
+          }
+        }
+      ],
+      "kind": "object",
+      "live_body": "data",
+      "name": "LiveCSMoneyListingDetailParams",
+      "roles": [
+        "request"
+      ],
+      "sources": [
+        "live_capabilities:csmoney/listing_detail.request_schema"
+      ]
+    },
+    "LiveCSMoneyListingsOptionsParams": {
+      "doc": "Body for POST /v1/live/csmoney/listings/options. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of.",
+      "fields": [
+        {
+          "doc": "Case-insensitive text narrowing the choice labels.",
+          "name": "contains",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "A previous page's next_cursor. Sent alone; any other field is then omitted.",
+          "name": "cursor",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Request field path whose choices to list, such as filters.weapon.",
+          "name": "field",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Readable predicates; see the operation's request_schema.",
+          "name": "filters",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "map",
+            "values": {
+              "kind": "any"
+            }
+          }
+        },
+        {
+          "doc": "Full readable item name. Where the operation accepts it (CSFloat listings), also a list of 1-50 readable selections.",
+          "name": "market_hash_name",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Advanced native controls; see the operation's request_schema.",
+          "name": "market_parameters",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "map",
+            "values": {
+              "kind": "any"
+            }
+          }
+        },
+        {
+          "doc": "CS.MONEY's own word search, sent as its name parameter: case-insensitive, each word matches as a prefix, StatTrak and Souvenir rows included. Never an exact-name fallback; exclusive with market_hash_name.",
+          "name": "search",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Choose a ranking field; direction defaults to that field's documented direction. Item and listing-type restrictions apply.",
+          "name": "sort",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "named",
+            "name": "LiveSort"
+          }
+        }
+      ],
+      "kind": "object",
+      "live_body": "options",
+      "name": "LiveCSMoneyListingsOptionsParams",
+      "roles": [
+        "request"
+      ],
+      "sources": [
+        "live_capabilities:csmoney/listings.options_schema"
+      ]
+    },
+    "LiveCSMoneyListingsParams": {
+      "doc": "Body for POST /v1/live/csmoney/listings. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of.",
+      "fields": [
+        {
+          "doc": "A previous page's next_cursor. Sent alone; any other field is then omitted.",
+          "name": "cursor",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Readable predicates; see the operation's request_schema.",
+          "name": "filters",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "map",
+            "values": {
+              "kind": "any"
+            }
+          }
+        },
+        {
+          "doc": "Full readable item name. Where the operation accepts it (CSFloat listings), also a list of 1-50 readable selections.",
+          "name": "market_hash_name",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Advanced native controls; see the operation's request_schema.",
+          "name": "market_parameters",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "map",
+            "values": {
+              "kind": "any"
+            }
+          }
+        },
+        {
+          "doc": "CS.MONEY's own word search, sent as its name parameter: case-insensitive, each word matches as a prefix, StatTrak and Souvenir rows included. Never an exact-name fallback; exclusive with market_hash_name.",
+          "name": "search",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Choose a ranking field; direction defaults to that field's documented direction. Item and listing-type restrictions apply.",
+          "name": "sort",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "named",
+            "name": "LiveSort"
+          }
+        }
+      ],
+      "kind": "object",
+      "live_body": "data",
+      "name": "LiveCSMoneyListingsParams",
+      "roles": [
+        "request"
+      ],
+      "sources": [
+        "live_capabilities:csmoney/listings.request_schema"
+      ]
+    },
+    "LiveCapabilitiesParams": {
+      "doc": "Query parameters for Get the JSON schemas of every live operation.",
+      "fields": [
+        {
+          "doc": "Return one marketplace only: `youpin`, `csfloat`, `steam`, or `csmoney`.",
           "name": "market",
           "nullable": false,
           "required": false,
@@ -12624,7 +14959,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "Return one operation only, such as `listings`.",
           "name": "operation",
           "nullable": false,
           "required": false,
@@ -12640,7 +14975,7 @@
         "request"
       ],
       "sources": [
-        "overlay"
+        "openapi:getLiveCapabilities.parameters"
       ]
     },
     "LiveCapabilitiesResponse": {
@@ -12889,6 +15224,276 @@
         "live_capabilities:steam/search.response_schema#/$defs/market_item.listings_query",
         "live_capabilities:youpin/float_rank.response_schema#/$defs/ranked_listing.detail_query",
         "overlay"
+      ]
+    },
+    "LiveInspectLinksData": {
+      "doc": "Structured data for youpin/inspect_links.",
+      "fields": [
+        {
+          "doc": "",
+          "name": "listings",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "items": {
+              "kind": "named",
+              "name": "LiveInspectedListing"
+            },
+            "kind": "array"
+          }
+        },
+        {
+          "doc": "",
+          "name": "warnings",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "items": {
+              "kind": "named",
+              "name": "LiveWarning"
+            },
+            "kind": "array"
+          }
+        }
+      ],
+      "kind": "object",
+      "name": "LiveInspectLinksData",
+      "roles": [
+        "response"
+      ],
+      "sources": [
+        "live_capabilities:youpin/inspect_links.response_schema"
+      ]
+    },
+    "LiveInspectLinksResponse": {
+      "doc": "Live data response with structured data (LiveInspectLinksData).",
+      "fields": [
+        {
+          "doc": "",
+          "name": "market",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "",
+          "name": "operation",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "",
+          "name": "data",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "named",
+            "name": "LiveInspectLinksData"
+          }
+        },
+        {
+          "doc": "null for operations that do not paginate.",
+          "name": "page",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "named",
+            "name": "Page"
+          }
+        },
+        {
+          "doc": "",
+          "name": "response_time",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "format": "date-time",
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Notes about the request itself (for example unknown_item).",
+          "name": "warnings",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "items": {
+              "kind": "named",
+              "name": "LiveRequestWarning"
+            },
+            "kind": "array"
+          }
+        }
+      ],
+      "kind": "object",
+      "name": "LiveInspectLinksResponse",
+      "roles": [
+        "response"
+      ],
+      "sources": [
+        "live_capabilities",
+        "overlay"
+      ]
+    },
+    "LiveInspectedItem": {
+      "doc": "",
+      "fields": [
+        {
+          "doc": "",
+          "name": "asset_id",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "null when not reported; [] when confirmed absent",
+          "name": "charms",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "items": {
+              "kind": "named",
+              "name": "LivePlacedCharm"
+            },
+            "kind": "array"
+          }
+        },
+        {
+          "doc": "",
+          "name": "float",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "number"
+          }
+        },
+        {
+          "doc": "Opens the item in CS2",
+          "name": "inspect_link",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "English Steam name without a variant suffix",
+          "name": "market_hash_name",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "",
+          "name": "name_tag",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "",
+          "name": "paint_index",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "doc": "",
+          "name": "paint_seed",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "doc": "null when not reported; [] when confirmed absent",
+          "name": "patches",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "items": {
+              "kind": "named",
+              "name": "LivePatch"
+            },
+            "kind": "array"
+          }
+        },
+        {
+          "doc": "null when not reported; [] when confirmed absent",
+          "name": "stickers",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "items": {
+              "kind": "named",
+              "name": "LivePlacedSticker"
+            },
+            "kind": "array"
+          }
+        },
+        {
+          "doc": "Phase, gem or tier, such as Phase 2 or Ruby",
+          "name": "variant",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      ],
+      "kind": "object",
+      "name": "LiveInspectedItem",
+      "roles": [
+        "response"
+      ],
+      "sources": [
+        "live_capabilities:youpin/inspect_links.response_schema#/$defs/inspected_item"
+      ]
+    },
+    "LiveInspectedListing": {
+      "doc": "",
+      "fields": [
+        {
+          "doc": "The requested listing ID",
+          "name": "id",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "null when the listing has ended or has no inspect data",
+          "name": "item",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "named",
+            "name": "LiveInspectedItem"
+          }
+        }
+      ],
+      "kind": "object",
+      "name": "LiveInspectedListing",
+      "roles": [
+        "response"
+      ],
+      "sources": [
+        "live_capabilities:youpin/inspect_links.response_schema#/$defs/inspected_listing"
       ]
     },
     "LiveItem": {
@@ -13142,6 +15747,16 @@
             "kind": "named",
             "name": "LiveFollowQuery"
           }
+        },
+        {
+          "doc": "",
+          "name": "trade",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "named",
+            "name": "LiveTrade"
+          }
         }
       ],
       "kind": "object",
@@ -13154,7 +15769,7 @@
       ]
     },
     "LiveListingDetailData": {
-      "doc": "Structured data (raw_response:false) for csfloat/listing_detail, youpin/listing_detail.",
+      "doc": "Structured data (raw_response:false) for csfloat/listing_detail, csmoney/bot_listing_detail, csmoney/listing_detail, youpin/listing_detail.",
       "fields": [
         {
           "doc": "",
@@ -13318,7 +15933,7 @@
       ]
     },
     "LiveListingType": {
-      "doc": "A native listing mode. Each operation accepts its own subset (listing_modes).",
+      "doc": "A listing's mode. A request's listing_type takes only its operation's listing_modes; trade appears only on rows (CS.MONEY trade-bot items), never in a request.",
       "kind": "enum",
       "name": "LiveListingType",
       "roles": [
@@ -13334,11 +15949,12 @@
         "buy_now",
         "auction",
         "pre_sale",
-        "rental"
+        "rental",
+        "trade"
       ]
     },
     "LiveListingsData": {
-      "doc": "Structured data (raw_response:false) for csfloat/listings, csfloat/store, steam/listings, youpin/listings, youpin/store.",
+      "doc": "Structured data (raw_response:false) for csfloat/listings, csfloat/store, csmoney/bot_listings, csmoney/listings, steam/listings, youpin/listings, youpin/store.",
       "fields": [
         {
           "doc": "",
@@ -13459,13 +16075,14 @@
         "request"
       ],
       "sources": [
-        "overlay"
+        "openapi:param:market"
       ],
       "strict": true,
       "values": [
+        "youpin",
         "csfloat",
         "steam",
-        "youpin"
+        "csmoney"
       ]
     },
     "LiveMarketCapabilities": {
@@ -13665,7 +16282,7 @@
         "request"
       ],
       "sources": [
-        "overlay"
+        "openapi:param:operation"
       ],
       "strict": true,
       "values": [
@@ -13674,7 +16291,11 @@
         "buy_orders",
         "float_rank",
         "listing_detail",
-        "store"
+        "inspect_links",
+        "store",
+        "bot_listings",
+        "bot_listing_detail",
+        "bot_overstock"
       ]
     },
     "LiveOperationCapabilities": {
@@ -14057,6 +16678,207 @@
         "overlay"
       ]
     },
+    "LiveOverstock": {
+      "doc": "",
+      "fields": [
+        {
+          "doc": "",
+          "name": "high_demand",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "doc": "Whether the item is on the limited list",
+          "name": "limited",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "doc": "The requested item without a variant suffix",
+          "name": "market_hash_name",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "How many more the bots take; 0 or below means none",
+          "name": "overstock_difference",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "doc": "Whether the marketplace's bots take the item in trade now; null when the code is unknown",
+          "name": "status",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "named",
+            "name": "LiveOverstockStatus"
+          }
+        },
+        {
+          "doc": "The requested phase, such as Phase 2",
+          "name": "variant",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      ],
+      "kind": "object",
+      "name": "LiveOverstock",
+      "roles": [
+        "response"
+      ],
+      "sources": [
+        "live_capabilities:csmoney/bot_overstock.response_schema#/$defs/overstock"
+      ]
+    },
+    "LiveOverstockData": {
+      "doc": "Structured data (raw_response:false) for csmoney/bot_overstock.",
+      "fields": [
+        {
+          "doc": "",
+          "name": "overstock",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "named",
+            "name": "LiveOverstock"
+          }
+        },
+        {
+          "doc": "",
+          "name": "warnings",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "items": {
+              "kind": "named",
+              "name": "LiveWarning"
+            },
+            "kind": "array"
+          }
+        }
+      ],
+      "kind": "object",
+      "name": "LiveOverstockData",
+      "roles": [
+        "response"
+      ],
+      "sources": [
+        "live_capabilities:csmoney/bot_overstock.response_schema"
+      ]
+    },
+    "LiveOverstockResponse": {
+      "doc": "Live data response with structured data (LiveOverstockData).",
+      "fields": [
+        {
+          "doc": "",
+          "name": "market",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "",
+          "name": "operation",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "",
+          "name": "data",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "named",
+            "name": "LiveOverstockData"
+          }
+        },
+        {
+          "doc": "null for operations that do not paginate.",
+          "name": "page",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "named",
+            "name": "Page"
+          }
+        },
+        {
+          "doc": "",
+          "name": "response_time",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "format": "date-time",
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Notes about the request itself (for example unknown_item).",
+          "name": "warnings",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "items": {
+              "kind": "named",
+              "name": "LiveRequestWarning"
+            },
+            "kind": "array"
+          }
+        }
+      ],
+      "kind": "object",
+      "name": "LiveOverstockResponse",
+      "roles": [
+        "response"
+      ],
+      "sources": [
+        "live_capabilities",
+        "overlay"
+      ]
+    },
+    "LiveOverstockStatus": {
+      "doc": "Whether the marketplace's trade bots take an item now.",
+      "kind": "enum",
+      "name": "LiveOverstockStatus",
+      "roles": [
+        "response"
+      ],
+      "sources": [
+        "live_capabilities"
+      ],
+      "strict": false,
+      "values": [
+        "unavailable",
+        "overstock",
+        "untradable",
+        "tradable",
+        "high_demand",
+        "gone",
+        "inaccessible",
+        "reserved"
+      ]
+    },
     "LivePatch": {
       "doc": "",
       "fields": [
@@ -14086,6 +16908,140 @@
       ],
       "sources": [
         "live_capabilities:csfloat/listing_detail.response_schema#/$defs/patch"
+      ]
+    },
+    "LivePlacedCharm": {
+      "doc": "",
+      "fields": [
+        {
+          "doc": "Readable name, as accepted by filters",
+          "name": "name",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Position on the weapon",
+          "name": "offset_x",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "number"
+          }
+        },
+        {
+          "doc": "Position on the weapon",
+          "name": "offset_y",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "number"
+          }
+        },
+        {
+          "doc": "Position on the weapon",
+          "name": "offset_z",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "number"
+          }
+        },
+        {
+          "doc": "",
+          "name": "pattern",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "doc": "",
+          "name": "slot",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "integer"
+          }
+        }
+      ],
+      "kind": "object",
+      "name": "LivePlacedCharm",
+      "roles": [
+        "response"
+      ],
+      "sources": [
+        "live_capabilities:youpin/inspect_links.response_schema#/$defs/placed_charm"
+      ]
+    },
+    "LivePlacedSticker": {
+      "doc": "",
+      "fields": [
+        {
+          "doc": "Readable name, as accepted by filters",
+          "name": "name",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Horizontal offset from the slot's default position",
+          "name": "offset_x",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "number"
+          }
+        },
+        {
+          "doc": "Vertical offset from the slot's default position",
+          "name": "offset_y",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "number"
+          }
+        },
+        {
+          "doc": "Degrees",
+          "name": "rotation",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "number"
+          }
+        },
+        {
+          "doc": "",
+          "name": "slot",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "doc": "Scrape amount 0-1 where reported",
+          "name": "wear",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "number"
+          }
+        }
+      ],
+      "kind": "object",
+      "name": "LivePlacedSticker",
+      "roles": [
+        "response"
+      ],
+      "sources": [
+        "live_capabilities:youpin/inspect_links.response_schema#/$defs/placed_sticker"
       ]
     },
     "LivePreSale": {
@@ -14244,7 +17200,7 @@
       ]
     },
     "LiveRawResponse": {
-      "doc": "A live data response. data is the marketplace payload, unmodified.",
+      "doc": "A live data response. data contains the marketplace payload.",
       "fields": [
         {
           "doc": "",
@@ -15296,6 +18252,65 @@
         "live_capabilities:csfloat/buy_orders.response_schema#/$defs/sticker"
       ]
     },
+    "LiveTrade": {
+      "doc": "",
+      "fields": [
+        {
+          "doc": "The bot's base trade price before its markup",
+          "name": "base_price",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "number"
+          }
+        },
+        {
+          "doc": "SteamID64 of the bot holding the item",
+          "name": "bot_steam_id",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "When the trade lock ends; null when not locked",
+          "name": "lock_expires_at",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "format": "date-time",
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "The markup the marketplace adds to the base price",
+          "name": "markup",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "number"
+          }
+        },
+        {
+          "doc": "Premiums for float, stickers, charms or pattern; null when none",
+          "name": "overpay",
+          "nullable": true,
+          "required": true,
+          "type": {
+            "kind": "number"
+          }
+        }
+      ],
+      "kind": "object",
+      "name": "LiveTrade",
+      "roles": [
+        "response"
+      ],
+      "sources": [
+        "live_capabilities:csfloat/listing_detail.response_schema#/$defs/trade"
+      ]
+    },
     "LiveWarning": {
       "doc": "",
       "fields": [
@@ -15670,6 +18685,94 @@
       ],
       "sources": [
         "live_capabilities:youpin/float_rank.request_schema"
+      ]
+    },
+    "LiveYoupinInspectLinksOptionsParams": {
+      "doc": "Body for POST /v1/live/youpin/inspect_links/options. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of.",
+      "fields": [
+        {
+          "doc": "Case-insensitive text narrowing the choice labels.",
+          "name": "contains",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "A previous page's next_cursor. Sent alone; any other field is then omitted.",
+          "name": "cursor",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Request field path whose choices to list, such as filters.weapon.",
+          "name": "field",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "1 to 100 Youpin listing IDs, each a listings row's id.",
+          "name": "listing_ids",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "items": {
+              "kind": "string"
+            },
+            "kind": "array"
+          }
+        }
+      ],
+      "kind": "object",
+      "live_body": "options",
+      "name": "LiveYoupinInspectLinksOptionsParams",
+      "roles": [
+        "request"
+      ],
+      "sources": [
+        "live_capabilities:youpin/inspect_links.options_schema"
+      ]
+    },
+    "LiveYoupinInspectLinksParams": {
+      "doc": "Body for POST /v1/live/youpin/inspect_links. Every field is optional here because {cursor} alone is also a valid body; the server enforces required_fields and required_any_of.",
+      "fields": [
+        {
+          "doc": "A previous page's next_cursor. Sent alone; any other field is then omitted.",
+          "name": "cursor",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "1 to 100 Youpin listing IDs, each a listings row's id.",
+          "name": "listing_ids",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "items": {
+              "kind": "string"
+            },
+            "kind": "array"
+          }
+        }
+      ],
+      "kind": "object",
+      "live_body": "data",
+      "name": "LiveYoupinInspectLinksParams",
+      "roles": [
+        "request"
+      ],
+      "sources": [
+        "live_capabilities:youpin/inspect_links.request_schema"
       ]
     },
     "LiveYoupinListingDetailOptionsParams": {
@@ -16551,10 +19654,10 @@
       ]
     },
     "Page": {
-      "doc": "Continuation state of a paginated response. Send next_cursor alone as {cursor} to the same path.",
+      "doc": "Paging for live and individual-sales responses.",
       "fields": [
         {
-          "doc": "Rows per page; fixed by the server.",
+          "doc": "Rows in a full page, fixed for each operation. A page can hold fewer.",
           "name": "page_size",
           "nullable": true,
           "required": true,
@@ -16563,7 +19666,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "`true` when another page exists.",
           "name": "has_next",
           "nullable": false,
           "required": true,
@@ -16572,7 +19675,7 @@
           }
         },
         {
-          "doc": "Opaque continuation; null on the last page.",
+          "doc": "The cursor for the next page. Send it as `cursor`, alone, to the same path. `null` on the last page.",
           "name": "next_cursor",
           "nullable": true,
           "required": true,
@@ -16581,7 +19684,7 @@
           }
         },
         {
-          "doc": "Fixed expiry of the whole cursor chain; null on the last page.",
+          "doc": "When `next_cursor` stops working, the same on every page. After that, send the original request again.",
           "name": "cursor_expires_at",
           "nullable": true,
           "required": true,
@@ -16591,7 +19694,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "The total number of results, when the marketplace reports one.",
           "name": "total_count",
           "nullable": true,
           "required": true,
@@ -16600,7 +19703,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "`true` when `total_count` is exact. When it's `false`, follow `has_next` instead of `total_count`.",
           "name": "total_exact",
           "nullable": true,
           "required": true,
@@ -16615,6 +19718,7 @@
         "response"
       ],
       "sources": [
+        "openapi:#/components/schemas/LivePage",
         "overlay"
       ]
     },
@@ -16634,10 +19738,10 @@
           }
         },
         {
-          "doc": "Start date/time as YYYY-MM-DD or RFC3339, inclusive.",
+          "doc": "Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request covers the interval's maximum range back from `end`, or all history on `1d`.",
           "name": "start",
           "nullable": false,
-          "required": true,
+          "required": false,
           "type": {
             "kind": "string"
           }
@@ -16715,10 +19819,10 @@
       ]
     },
     "SaleCharm": {
-      "doc": "",
+      "doc": "An attached charm.",
       "fields": [
         {
-          "doc": "",
+          "doc": "The charm's name.",
           "name": "name",
           "nullable": true,
           "required": true,
@@ -16727,7 +19831,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "The slot it occupies. `null` when the marketplace doesn't report it.",
           "name": "slot",
           "nullable": true,
           "required": true,
@@ -16736,7 +19840,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "The charm's pattern.",
           "name": "pattern",
           "nullable": true,
           "required": true,
@@ -16751,14 +19855,15 @@
         "response"
       ],
       "sources": [
+        "openapi:#/components/schemas/LiveCharm",
         "overlay"
       ]
     },
     "SaleItem": {
-      "doc": "",
+      "doc": "The item in a sale. A value the marketplace didn't report is `null`.",
       "fields": [
         {
-          "doc": "",
+          "doc": "The item's Steam asset ID.",
           "name": "asset_id",
           "nullable": true,
           "required": true,
@@ -16767,7 +19872,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "The item's float.",
           "name": "float",
           "nullable": true,
           "required": true,
@@ -16776,7 +19881,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "The paint seed, which identifies the pattern.",
           "name": "paint_seed",
           "nullable": true,
           "required": true,
@@ -16785,7 +19890,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "The paint index, which identifies the finish.",
           "name": "paint_index",
           "nullable": true,
           "required": true,
@@ -16794,7 +19899,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "The variant that sold, such as `Phase 2`.",
           "name": "variant",
           "nullable": true,
           "required": true,
@@ -16803,7 +19908,7 @@
           }
         },
         {
-          "doc": "null when not reported; [] when none.",
+          "doc": "Applied stickers, or `null` when the item has none.",
           "name": "stickers",
           "nullable": true,
           "required": true,
@@ -16816,7 +19921,7 @@
           }
         },
         {
-          "doc": "null when not reported; [] when none.",
+          "doc": "Attached charms. `[]` when the item has none, and `null` when the marketplace didn't say.",
           "name": "charms",
           "nullable": true,
           "required": true,
@@ -16829,7 +19934,7 @@
           }
         },
         {
-          "doc": "null when not reported; [] when none.",
+          "doc": "Applied patches. `[]` when the item has none, and `null` when the marketplace didn't say.",
           "name": "patches",
           "nullable": true,
           "required": true,
@@ -16848,14 +19953,15 @@
         "response"
       ],
       "sources": [
+        "openapi:#/components/schemas/SaleItem",
         "overlay"
       ]
     },
     "SalePatch": {
-      "doc": "",
+      "doc": "An applied patch.",
       "fields": [
         {
-          "doc": "",
+          "doc": "The patch's name.",
           "name": "name",
           "nullable": true,
           "required": true,
@@ -16864,7 +19970,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "The slot it occupies. `null` when the marketplace doesn't report it.",
           "name": "slot",
           "nullable": true,
           "required": true,
@@ -16879,14 +19985,15 @@
         "response"
       ],
       "sources": [
+        "openapi:#/components/schemas/LivePatch",
         "overlay"
       ]
     },
     "SaleSticker": {
-      "doc": "",
+      "doc": "An applied sticker on a sold item.",
       "fields": [
         {
-          "doc": "",
+          "doc": "The sticker's name, as the marketplace labels it.",
           "name": "name",
           "nullable": true,
           "required": true,
@@ -16895,7 +20002,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "The slot the sticker is applied to. Slots can repeat.",
           "name": "slot",
           "nullable": true,
           "required": true,
@@ -16904,7 +20011,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "The sticker's wear, from 0 to 1. CSFloat reports no wear for an unscraped sticker, so `wear` is `null` for it and never `0`.",
           "name": "wear",
           "nullable": true,
           "required": true,
@@ -16913,7 +20020,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "The sticker's horizontal placement. Present only when CSFloat reports a placement.",
           "name": "offset_x",
           "nullable": false,
           "required": false,
@@ -16922,7 +20029,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "The sticker's vertical placement. Present only when CSFloat reports a placement.",
           "name": "offset_y",
           "nullable": false,
           "required": false,
@@ -16931,7 +20038,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "The sticker's rotation. Present only when CSFloat reports a placement.",
           "name": "rotation",
           "nullable": false,
           "required": false,
@@ -16946,14 +20053,15 @@
         "response"
       ],
       "sources": [
+        "openapi:#/components/schemas/SaleSticker",
         "overlay"
       ]
     },
     "SalesParams": {
-      "doc": "First page: market_hash_name with optional start, end, currency. Later pages: cursor alone.",
+      "doc": "Request body for `POST /v1/sales/csfloat`.",
       "fields": [
         {
-          "doc": "Required on a first request.",
+          "doc": "One item's full `market_hash_name`, required on the first request. A variant name, such as one ending in ` | Phase 2`, returns only that variant's sales.",
           "name": "market_hash_name",
           "nullable": false,
           "required": false,
@@ -16962,7 +20070,7 @@
           }
         },
         {
-          "doc": "UTC date or RFC 3339 timestamp; inclusive.",
+          "doc": "Start of the window, inclusive, as a UTC date such as `2026-11-01` or an RFC 3339 timestamp. Without it, the window starts 7 days before `end`.",
           "name": "start",
           "nullable": false,
           "required": false,
@@ -16971,7 +20079,7 @@
           }
         },
         {
-          "doc": "UTC date or RFC 3339 timestamp; exclusive.",
+          "doc": "End of the window, exclusive, in the same forms as `start`. It can't be in the future. Without it, the window ends now.",
           "name": "end",
           "nullable": false,
           "required": false,
@@ -16980,7 +20088,7 @@
           }
         },
         {
-          "doc": "",
+          "doc": "The currency for `price`. Without it, `price` is.",
           "name": "currency",
           "nullable": false,
           "required": false,
@@ -16990,7 +20098,7 @@
           }
         },
         {
-          "doc": "A previous page's next_cursor; send alone.",
+          "doc": "The `page.next_cursor` from the previous page, sent as the only field.",
           "name": "cursor",
           "nullable": false,
           "required": false,
@@ -17005,6 +20113,7 @@
         "request"
       ],
       "sources": [
+        "openapi:#/components/schemas/SalesCSFloatRequest",
         "overlay"
       ]
     },
@@ -17993,7 +21102,10 @@
         "csfloat",
         "skinport",
         "steam",
-        "c5game"
+        "c5game",
+        "csmoney",
+        "csmoney_trade",
+        "lisskins"
       ]
     },
     "SourceHealth": {
@@ -18171,10 +21283,298 @@
         "openapi:#/components/schemas/BUFFOHLCSourceData",
         "openapi:#/components/schemas/C5GameOHLCSourceData",
         "openapi:#/components/schemas/CsfloatOHLCSourceData",
+        "openapi:#/components/schemas/CsmoneyOHLCSourceData",
+        "openapi:#/components/schemas/CsmoneyTradeOHLCSourceData",
+        "openapi:#/components/schemas/LisskinsOHLCSourceData",
         "openapi:#/components/schemas/SkinportOHLCSourceData",
         "openapi:#/components/schemas/SteamOHLCSourceData",
         "openapi:#/components/schemas/YoupinOHLCSourceData",
         "overlay"
+      ]
+    },
+    "SteamFXHistoryParams": {
+      "doc": "",
+      "fields": [
+        {
+          "doc": "Start date/time as YYYY-MM-DD or RFC3339. The response begins with the rates in effect at that time. Without it, the request covers all history.",
+          "name": "start",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "End date/time as YYYY-MM-DD or RFC3339, inclusive. Defaults to now.",
+          "name": "end",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        }
+      ],
+      "kind": "object",
+      "name": "SteamFXHistoryParams",
+      "roles": [
+        "request"
+      ],
+      "sources": [
+        "openapi:#/components/schemas/SteamFXHistoryRequest"
+      ]
+    },
+    "SteamFXHistoryResponse": {
+      "doc": "Response shape for `POST /v1/fx/steam/history`. `data` is empty when the range ends before history starts.",
+      "fields": [
+        {
+          "doc": "When the response was generated.",
+          "name": "response_time",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "format": "date-time",
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Base currency (always `USD`).",
+          "name": "base",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Start of the queried range.",
+          "name": "start",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "format": "date-time",
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "End of the queried range.",
+          "name": "end",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "format": "date-time",
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Number of sets of rates in `data`.",
+          "name": "count",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "integer"
+          }
+        },
+        {
+          "doc": "Each set of rates Steam used in the range, oldest first.",
+          "name": "data",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "items": {
+              "kind": "named",
+              "name": "SteamFXRates"
+            },
+            "kind": "array"
+          }
+        }
+      ],
+      "kind": "object",
+      "name": "SteamFXHistoryResponse",
+      "roles": [
+        "response"
+      ],
+      "sources": [
+        "openapi:#/components/schemas/SteamFXHistoryResponse"
+      ]
+    },
+    "SteamFXRates": {
+      "doc": "One set of Steam exchange rates. Each set applies from its `updated_at` until the next set's `updated_at`.",
+      "fields": [
+        {
+          "doc": "When cs2.sh first saw Steam use these rates.",
+          "name": "updated_at",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "format": "date-time",
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "When cs2.sh last confirmed that Steam still used them.",
+          "name": "collected_at",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "format": "date-time",
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "Units of each currency per 1 USD, keyed by currency code.",
+          "name": "rates",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "map",
+            "values": {
+              "kind": "number"
+            }
+          }
+        },
+        {
+          "doc": "The lowest rate Steam can be using for each currency, keyed by currency code.",
+          "name": "rates_low",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "map",
+            "values": {
+              "kind": "number"
+            }
+          }
+        },
+        {
+          "doc": "The highest rate Steam can be using for each currency, keyed by currency code.",
+          "name": "rates_high",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "map",
+            "values": {
+              "kind": "number"
+            }
+          }
+        },
+        {
+          "doc": "The currencies whose `rates` value is Steam's exact rate. For any other currency, `rates` is an estimate between `rates_low` and `rates_high`.",
+          "name": "exact",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "items": {
+              "kind": "string"
+            },
+            "kind": "array"
+          }
+        }
+      ],
+      "kind": "object",
+      "name": "SteamFXRates",
+      "roles": [
+        "response"
+      ],
+      "sources": [
+        "openapi:#/components/schemas/SteamFXRates"
+      ]
+    },
+    "SteamFXResponse": {
+      "doc": "Steam's current exchange rates. Returned by `GET /v1/fx/steam`.",
+      "fields": [
+        {
+          "doc": "Base currency (always `USD`).",
+          "name": "base",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "When cs2.sh first saw Steam use these rates.",
+          "name": "updated_at",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "format": "date-time",
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "When cs2.sh last confirmed that Steam still uses them.",
+          "name": "collected_at",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "format": "date-time",
+            "kind": "string"
+          }
+        },
+        {
+          "doc": "`false` when the rates were last confirmed more than 45 minutes ago. The endpoint keeps returning them for up to 24 hours.",
+          "name": "fresh",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "doc": "Units of each currency per 1 USD, keyed by currency code.",
+          "name": "rates",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "map",
+            "values": {
+              "kind": "number"
+            }
+          }
+        },
+        {
+          "doc": "The lowest rate Steam can be using for each currency, keyed by currency code.",
+          "name": "rates_low",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "map",
+            "values": {
+              "kind": "number"
+            }
+          }
+        },
+        {
+          "doc": "The highest rate Steam can be using for each currency, keyed by currency code.",
+          "name": "rates_high",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "kind": "map",
+            "values": {
+              "kind": "number"
+            }
+          }
+        },
+        {
+          "doc": "The currencies whose `rates` value is Steam's exact rate. For any other currency, `rates` is an estimate between `rates_low` and `rates_high`.",
+          "name": "exact",
+          "nullable": false,
+          "required": true,
+          "type": {
+            "items": {
+              "kind": "string"
+            },
+            "kind": "array"
+          }
+        }
+      ],
+      "kind": "object",
+      "name": "SteamFXResponse",
+      "roles": [
+        "response"
+      ],
+      "sources": [
+        "openapi:#/components/schemas/SteamFXResponse"
       ]
     },
     "SteamHistoryParams": {
@@ -18193,10 +21593,10 @@
           }
         },
         {
-          "doc": "Start date/time as YYYY-MM-DD or RFC3339, inclusive.",
+          "doc": "Start date/time as YYYY-MM-DD or RFC3339, inclusive. Without it, the request covers the interval's maximum range back from `end`, or all history on `1d`.",
           "name": "start",
           "nullable": false,
-          "required": true,
+          "required": false,
           "type": {
             "kind": "string"
           }
@@ -18601,7 +22001,7 @@
       "doc": "Latest Steam orderbook snapshot for all tracked regular items. Returned by `GET /v1/market/steam/latest`; variants are not supported.",
       "fields": [
         {
-          "doc": "When this snapshot response was generated.",
+          "doc": "When cs2.sh built the snapshot the response comes from.",
           "name": "response_time",
           "nullable": false,
           "required": true,
@@ -18773,7 +22173,7 @@
       ]
     },
     "Variant": {
-      "doc": "A variant of an item (Doppler or Gamma Doppler phase or Case Hardened tier). `youpin` includes `ask`, `bid`, and `bid_volume` on every Doppler and Gamma Doppler phase, with `ask_volume` on most items.",
+      "doc": "A variant of an item (Doppler or Gamma Doppler phase or Case Hardened tier). `youpin` includes `ask`, `bid`, and `bid_volume` on every Doppler and Gamma Doppler phase, with `ask_volume` on most items. Case Hardened tiers have no `steam`, `csmoney`, `csmoney_trade`, or `lisskins` price.",
       "fields": [
         {
           "doc": "The base item's `market_hash_name`. The full variant name is `name`.",
@@ -18870,6 +22270,36 @@
           "type": {
             "kind": "named",
             "name": "SteamSourcePrice"
+          }
+        },
+        {
+          "doc": "",
+          "name": "csmoney",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "named",
+            "name": "CSMoneySourcePrice"
+          }
+        },
+        {
+          "doc": "",
+          "name": "csmoney_trade",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "named",
+            "name": "CSMoneyTradeSourcePrice"
+          }
+        },
+        {
+          "doc": "",
+          "name": "lisskins",
+          "nullable": false,
+          "required": false,
+          "type": {
+            "kind": "named",
+            "name": "LISSkinsSourcePrice"
           }
         }
       ],

@@ -2,7 +2,7 @@
   "id": "live-structured",
   "description": "live.csfloat.listings sends raw_response:false and returns structured rows.",
   "operation": "live.csfloat.listings",
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {
     "filters": {
       "weapon": [

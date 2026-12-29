@@ -2,7 +2,7 @@
   "id": "account-demo",
   "description": "A demo key sees its expiry and lifetime live allowance.",
   "operation": "account",
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {},
   "responses": [
     {

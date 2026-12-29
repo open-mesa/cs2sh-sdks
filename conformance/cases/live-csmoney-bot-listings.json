@@ -1,0 +1,93 @@
+{
+  "id": "live-csmoney-bot-listings",
+  "description": "live.csmoney.bot_listings returns trade rows with their trade terms.",
+  "operation": "live.csmoney.bot_listings",
+  "depends_on_unreleased": false,
+  "params": {
+    "filters": {
+      "trade_locked": true,
+      "trade_lock_days": [
+        7,
+        8
+      ]
+    },
+    "sort": {
+      "field": "price"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-csmoney-bot-listings.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/csmoney/bot_listings",
+        "json": {
+          "filters": {
+            "trade_locked": true,
+            "trade_lock_days": [
+              7,
+              8
+            ]
+          },
+          "sort": {
+            "field": "price"
+          },
+          "raw_response": false
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "data",
+          "listings"
+        ],
+        "count": 12
+      },
+      {
+        "path": [
+          "data",
+          "listings",
+          0,
+          "listing_type"
+        ],
+        "equals": "trade"
+      },
+      {
+        "path": [
+          "data",
+          "listings",
+          0,
+          "trade",
+          "base_price"
+        ],
+        "equals": 7730.39
+      },
+      {
+        "path": [
+          "data",
+          "listings",
+          0,
+          "trade",
+          "lock_expires_at"
+        ],
+        "equals": "2026-12-20T14:05:00Z"
+      },
+      {
+        "path": [
+          "data",
+          "listings",
+          0,
+          "detail_query",
+          "path"
+        ],
+        "equals": "/v1/live/csmoney/bot_listing_detail"
+      }
+    ]
+  }
+}

@@ -31,7 +31,7 @@ func main() {
 	}
 
 	fmt.Printf("%s (prices in %s)\n", item.MarketHashName, resp.Currency)
-	compareSources := []cs2sh.Source{cs2sh.SourceCSFloat, cs2sh.SourceYoupin, cs2sh.SourceBuff}
+	compareSources := []cs2sh.Source{cs2sh.SourceCSFloat, cs2sh.SourceYoupin, cs2sh.SourceBuff, cs2sh.SourceCSMoney, cs2sh.SourceLISSkins}
 	fmt.Printf("  best ask: %s\n", money(cs2sh.BestAsk(item, compareSources...)))
 	fmt.Printf("  best bid: %s\n", money(cs2sh.BestBid(item, compareSources...)))
 	for _, s := range compareSources {

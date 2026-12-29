@@ -27,11 +27,11 @@ describe("client.health", () => {
     expectSameAt(res.status, rawHealth, "status");
     expectSameAt(res.last_refreshed_at, rawHealth, "last_refreshed_at");
 
-    // The source map is keyed by the six public price sources.
+    // A deployment can report a subset of the supported price sources.
     expect(Object.keys(res.sources).sort()).toEqual(
       Object.keys(objectAt(rawHealth, "sources")).sort(),
     );
-    expect(Object.keys(res.sources).sort()).toEqual([...SOURCES].sort());
+    expect(SOURCES).toEqual(expect.arrayContaining(Object.keys(res.sources)));
     expectSameAt(res.sources.buff.status, rawHealth, "sources.buff.status");
     expectSameAt(res.sources.buff.updated_at, rawHealth, "sources.buff.updated_at");
 

@@ -1,0 +1,9 @@
+{
+  "id": "live-csfloat-store",
+  "description": "live.csfloat.store sends the structured request and propagates plan restrictions.",
+  "operation": "live.csfloat.store",
+  "depends_on_unreleased": false,
+  "params": {"seller_id": "76561198000000000"},
+  "responses": [{"status": 403, "headers": {"X-Request-ID": "f-1"}, "body": {"error": "forbidden", "message": "Your plan does not include this endpoint.", "request_id": "f-1"}}],
+  "expect": {"requests": [{"method": "POST", "path": "/v1/live/csfloat/store", "json": {"seller_id": "76561198000000000", "raw_response": false}}], "error": {"class": "forbidden", "status": 403, "code": "forbidden"}, "sleeps": []}
+}

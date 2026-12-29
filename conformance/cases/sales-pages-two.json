@@ -3,7 +3,7 @@
   "description": "pages() follows page.next_cursor with {cursor} alone to the same path until it is null.",
   "operation": "sales.csfloat",
   "mode": "pages",
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {
     "market_hash_name": "A",
     "start": "2026-10-01",

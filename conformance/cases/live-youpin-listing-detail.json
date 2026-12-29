@@ -1,0 +1,9 @@
+{
+  "id": "live-youpin-listing-detail",
+  "description": "live.youpin.listing_detail sends the structured request and propagates plan restrictions.",
+  "operation": "live.youpin.listing_detail",
+  "depends_on_unreleased": false,
+  "params": {"listing": {"listing_id": "123"}},
+  "responses": [{"status": 403, "headers": {"X-Request-ID": "f-1"}, "body": {"error": "forbidden", "message": "Your plan does not include this endpoint.", "request_id": "f-1"}}],
+  "expect": {"requests": [{"method": "POST", "path": "/v1/live/youpin/listing_detail", "json": {"listing": {"listing_id": "123"}, "raw_response": false}}], "error": {"class": "forbidden", "status": 403, "code": "forbidden"}, "sleeps": []}
+}

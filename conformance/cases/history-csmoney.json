@@ -1,0 +1,91 @@
+{
+  "id": "history-csmoney",
+  "description": "Keep cash and trade quotes separate within each price bucket.",
+  "operation": "prices.history",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "AK-47 | Redline (Field-Tested)"
+    ],
+    "sources": [
+      "csmoney",
+      "csmoney_trade"
+    ],
+    "start": "2026-12-26",
+    "end": "2026-12-27",
+    "interval": "1d"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "history-csmoney.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/history",
+        "json": {
+          "items": [
+            "AK-47 | Redline (Field-Tested)"
+          ],
+          "sources": [
+            "csmoney",
+            "csmoney_trade"
+          ],
+          "start": "2026-12-26",
+          "end": "2026-12-27",
+          "interval": "1d"
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "AK-47 | Redline (Field-Tested)",
+          "data",
+          0,
+          "csmoney",
+          "close_ask"
+        ],
+        "equals": 23.96
+      },
+      {
+        "path": [
+          "items",
+          "AK-47 | Redline (Field-Tested)",
+          "data",
+          0,
+          "csmoney",
+          "close_bid"
+        ],
+        "equals": 21.66
+      },
+      {
+        "path": [
+          "items",
+          "AK-47 | Redline (Field-Tested)",
+          "data",
+          0,
+          "csmoney_trade",
+          "close_ask"
+        ],
+        "equals": 26.8
+      },
+      {
+        "path": [
+          "items",
+          "AK-47 | Redline (Field-Tested)",
+          "data",
+          0,
+          "csmoney_trade",
+          "close_bid"
+        ],
+        "equals": 24.44
+      }
+    ],
+    "sleeps": []
+  }
+}

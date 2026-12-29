@@ -33,14 +33,18 @@ from .models import (
     LiveBuyOrdersResponse,
     LiveCapabilitiesResponse,
     LiveFloatRankResponse,
+    LiveInspectLinksResponse,
     LiveListingDetailResponse,
     LiveListingsResponse,
     LiveOptionsResponse,
+    LiveOverstockResponse,
     LiveRawResponse,
     LiveSearchResponse,
     LiveSteamBuyOrdersResponse,
     LiveYoupinSearchResponse,
     SchemaResponse,
+    SteamFXHistoryResponse,
+    SteamFXResponse,
     SteamOrderbookHistoryResponse,
     SteamOrderbookLatestResponse,
 )
@@ -96,7 +100,7 @@ ACCOUNT: Operation[AccountResponse] = Operation(
     body_constants={},
     chunking=None,
     pagination=None,
-    status="unreleased",
+    status="public",
 )
 
 ARCHIVE_BUFF: Operation[ArchiveBuffResponse] = Operation(
@@ -266,7 +270,7 @@ LIVE_CAPABILITIES: Operation[LiveCapabilitiesResponse] = Operation(
     body_constants={},
     chunking=None,
     pagination=None,
-    status="unreleased",
+    status="public",
 )
 
 LIVE_CSFLOAT_BUY_ORDERS: Operation[LiveBuyOrdersResponse] = Operation(
@@ -281,7 +285,7 @@ LIVE_CSFLOAT_BUY_ORDERS: Operation[LiveBuyOrdersResponse] = Operation(
     body_constants={"raw_response": False},
     chunking=None,
     pagination=None,
-    status="unreleased",
+    status="public",
 )
 
 LIVE_CSFLOAT_BUY_ORDERS_OPTIONS: Operation[LiveOptionsResponse] = Operation(
@@ -301,7 +305,7 @@ LIVE_CSFLOAT_BUY_ORDERS_OPTIONS: Operation[LiveOptionsResponse] = Operation(
         rows_path=("options",),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_CSFLOAT_BUY_ORDERS_RAW: Operation[LiveRawResponse] = Operation(
@@ -316,7 +320,7 @@ LIVE_CSFLOAT_BUY_ORDERS_RAW: Operation[LiveRawResponse] = Operation(
     body_constants={},
     chunking=None,
     pagination=None,
-    status="unreleased",
+    status="public",
 )
 
 LIVE_CSFLOAT_LISTING_DETAIL: Operation[LiveListingDetailResponse] = Operation(
@@ -331,7 +335,7 @@ LIVE_CSFLOAT_LISTING_DETAIL: Operation[LiveListingDetailResponse] = Operation(
     body_constants={"raw_response": False},
     chunking=None,
     pagination=None,
-    status="unreleased",
+    status="public",
 )
 
 LIVE_CSFLOAT_LISTING_DETAIL_OPTIONS: Operation[LiveOptionsResponse] = Operation(
@@ -351,7 +355,7 @@ LIVE_CSFLOAT_LISTING_DETAIL_OPTIONS: Operation[LiveOptionsResponse] = Operation(
         rows_path=("options",),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_CSFLOAT_LISTING_DETAIL_RAW: Operation[LiveRawResponse] = Operation(
@@ -366,7 +370,7 @@ LIVE_CSFLOAT_LISTING_DETAIL_RAW: Operation[LiveRawResponse] = Operation(
     body_constants={},
     chunking=None,
     pagination=None,
-    status="unreleased",
+    status="public",
 )
 
 LIVE_CSFLOAT_LISTINGS: Operation[LiveListingsResponse] = Operation(
@@ -386,7 +390,7 @@ LIVE_CSFLOAT_LISTINGS: Operation[LiveListingsResponse] = Operation(
         rows_path=("data", "listings"),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_CSFLOAT_LISTINGS_OPTIONS: Operation[LiveOptionsResponse] = Operation(
@@ -406,7 +410,7 @@ LIVE_CSFLOAT_LISTINGS_OPTIONS: Operation[LiveOptionsResponse] = Operation(
         rows_path=("options",),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_CSFLOAT_LISTINGS_RAW: Operation[LiveRawResponse] = Operation(
@@ -426,7 +430,7 @@ LIVE_CSFLOAT_LISTINGS_RAW: Operation[LiveRawResponse] = Operation(
         rows_path=None,
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_CSFLOAT_STORE: Operation[LiveListingsResponse] = Operation(
@@ -446,7 +450,7 @@ LIVE_CSFLOAT_STORE: Operation[LiveListingsResponse] = Operation(
         rows_path=("data", "listings"),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_CSFLOAT_STORE_OPTIONS: Operation[LiveOptionsResponse] = Operation(
@@ -466,7 +470,7 @@ LIVE_CSFLOAT_STORE_OPTIONS: Operation[LiveOptionsResponse] = Operation(
         rows_path=("options",),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_CSFLOAT_STORE_RAW: Operation[LiveRawResponse] = Operation(
@@ -486,7 +490,277 @@ LIVE_CSFLOAT_STORE_RAW: Operation[LiveRawResponse] = Operation(
         rows_path=None,
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
+)
+
+LIVE_CSMONEY_BOT_LISTING_DETAIL: Operation[LiveListingDetailResponse] = Operation(
+    id="live.csmoney.bot_listing_detail",
+    method="POST",
+    path="/v1/live/csmoney/bot_listing_detail",
+    response=LiveListingDetailResponse,
+    auth=True,
+    params_in="body",
+    list_params=frozenset(),
+    csv_params=frozenset(),
+    body_constants={"raw_response": False},
+    chunking=None,
+    pagination=None,
+    status="public",
+)
+
+LIVE_CSMONEY_BOT_LISTING_DETAIL_OPTIONS: Operation[LiveOptionsResponse] = Operation(
+    id="live.csmoney.bot_listing_detail_options",
+    method="POST",
+    path="/v1/live/csmoney/bot_listing_detail/options",
+    response=LiveOptionsResponse,
+    auth=True,
+    params_in="body",
+    list_params=frozenset(),
+    csv_params=frozenset(),
+    body_constants={},
+    chunking=None,
+    pagination=Pagination(
+        cursor_field="cursor",
+        next_cursor_path=("page", "next_cursor"),
+        rows_path=("options",),
+        continuation="cursor_only",
+    ),
+    status="public",
+)
+
+LIVE_CSMONEY_BOT_LISTING_DETAIL_RAW: Operation[LiveRawResponse] = Operation(
+    id="live.csmoney.bot_listing_detail_raw",
+    method="POST",
+    path="/v1/live/csmoney/bot_listing_detail",
+    response=LiveRawResponse,
+    auth=True,
+    params_in="body",
+    list_params=frozenset(),
+    csv_params=frozenset(),
+    body_constants={},
+    chunking=None,
+    pagination=None,
+    status="public",
+)
+
+LIVE_CSMONEY_BOT_LISTINGS: Operation[LiveListingsResponse] = Operation(
+    id="live.csmoney.bot_listings",
+    method="POST",
+    path="/v1/live/csmoney/bot_listings",
+    response=LiveListingsResponse,
+    auth=True,
+    params_in="body",
+    list_params=frozenset(),
+    csv_params=frozenset(),
+    body_constants={"raw_response": False},
+    chunking=None,
+    pagination=Pagination(
+        cursor_field="cursor",
+        next_cursor_path=("page", "next_cursor"),
+        rows_path=("data", "listings"),
+        continuation="cursor_only",
+    ),
+    status="public",
+)
+
+LIVE_CSMONEY_BOT_LISTINGS_OPTIONS: Operation[LiveOptionsResponse] = Operation(
+    id="live.csmoney.bot_listings_options",
+    method="POST",
+    path="/v1/live/csmoney/bot_listings/options",
+    response=LiveOptionsResponse,
+    auth=True,
+    params_in="body",
+    list_params=frozenset(),
+    csv_params=frozenset(),
+    body_constants={},
+    chunking=None,
+    pagination=Pagination(
+        cursor_field="cursor",
+        next_cursor_path=("page", "next_cursor"),
+        rows_path=("options",),
+        continuation="cursor_only",
+    ),
+    status="public",
+)
+
+LIVE_CSMONEY_BOT_LISTINGS_RAW: Operation[LiveRawResponse] = Operation(
+    id="live.csmoney.bot_listings_raw",
+    method="POST",
+    path="/v1/live/csmoney/bot_listings",
+    response=LiveRawResponse,
+    auth=True,
+    params_in="body",
+    list_params=frozenset(),
+    csv_params=frozenset(),
+    body_constants={},
+    chunking=None,
+    pagination=Pagination(
+        cursor_field="cursor",
+        next_cursor_path=("page", "next_cursor"),
+        rows_path=None,
+        continuation="cursor_only",
+    ),
+    status="public",
+)
+
+LIVE_CSMONEY_BOT_OVERSTOCK: Operation[LiveOverstockResponse] = Operation(
+    id="live.csmoney.bot_overstock",
+    method="POST",
+    path="/v1/live/csmoney/bot_overstock",
+    response=LiveOverstockResponse,
+    auth=True,
+    params_in="body",
+    list_params=frozenset(),
+    csv_params=frozenset(),
+    body_constants={"raw_response": False},
+    chunking=None,
+    pagination=None,
+    status="public",
+)
+
+LIVE_CSMONEY_BOT_OVERSTOCK_OPTIONS: Operation[LiveOptionsResponse] = Operation(
+    id="live.csmoney.bot_overstock_options",
+    method="POST",
+    path="/v1/live/csmoney/bot_overstock/options",
+    response=LiveOptionsResponse,
+    auth=True,
+    params_in="body",
+    list_params=frozenset(),
+    csv_params=frozenset(),
+    body_constants={},
+    chunking=None,
+    pagination=Pagination(
+        cursor_field="cursor",
+        next_cursor_path=("page", "next_cursor"),
+        rows_path=("options",),
+        continuation="cursor_only",
+    ),
+    status="public",
+)
+
+LIVE_CSMONEY_BOT_OVERSTOCK_RAW: Operation[LiveRawResponse] = Operation(
+    id="live.csmoney.bot_overstock_raw",
+    method="POST",
+    path="/v1/live/csmoney/bot_overstock",
+    response=LiveRawResponse,
+    auth=True,
+    params_in="body",
+    list_params=frozenset(),
+    csv_params=frozenset(),
+    body_constants={},
+    chunking=None,
+    pagination=None,
+    status="public",
+)
+
+LIVE_CSMONEY_LISTING_DETAIL: Operation[LiveListingDetailResponse] = Operation(
+    id="live.csmoney.listing_detail",
+    method="POST",
+    path="/v1/live/csmoney/listing_detail",
+    response=LiveListingDetailResponse,
+    auth=True,
+    params_in="body",
+    list_params=frozenset(),
+    csv_params=frozenset(),
+    body_constants={"raw_response": False},
+    chunking=None,
+    pagination=None,
+    status="public",
+)
+
+LIVE_CSMONEY_LISTING_DETAIL_OPTIONS: Operation[LiveOptionsResponse] = Operation(
+    id="live.csmoney.listing_detail_options",
+    method="POST",
+    path="/v1/live/csmoney/listing_detail/options",
+    response=LiveOptionsResponse,
+    auth=True,
+    params_in="body",
+    list_params=frozenset(),
+    csv_params=frozenset(),
+    body_constants={},
+    chunking=None,
+    pagination=Pagination(
+        cursor_field="cursor",
+        next_cursor_path=("page", "next_cursor"),
+        rows_path=("options",),
+        continuation="cursor_only",
+    ),
+    status="public",
+)
+
+LIVE_CSMONEY_LISTING_DETAIL_RAW: Operation[LiveRawResponse] = Operation(
+    id="live.csmoney.listing_detail_raw",
+    method="POST",
+    path="/v1/live/csmoney/listing_detail",
+    response=LiveRawResponse,
+    auth=True,
+    params_in="body",
+    list_params=frozenset(),
+    csv_params=frozenset(),
+    body_constants={},
+    chunking=None,
+    pagination=None,
+    status="public",
+)
+
+LIVE_CSMONEY_LISTINGS: Operation[LiveListingsResponse] = Operation(
+    id="live.csmoney.listings",
+    method="POST",
+    path="/v1/live/csmoney/listings",
+    response=LiveListingsResponse,
+    auth=True,
+    params_in="body",
+    list_params=frozenset(),
+    csv_params=frozenset(),
+    body_constants={"raw_response": False},
+    chunking=None,
+    pagination=Pagination(
+        cursor_field="cursor",
+        next_cursor_path=("page", "next_cursor"),
+        rows_path=("data", "listings"),
+        continuation="cursor_only",
+    ),
+    status="public",
+)
+
+LIVE_CSMONEY_LISTINGS_OPTIONS: Operation[LiveOptionsResponse] = Operation(
+    id="live.csmoney.listings_options",
+    method="POST",
+    path="/v1/live/csmoney/listings/options",
+    response=LiveOptionsResponse,
+    auth=True,
+    params_in="body",
+    list_params=frozenset(),
+    csv_params=frozenset(),
+    body_constants={},
+    chunking=None,
+    pagination=Pagination(
+        cursor_field="cursor",
+        next_cursor_path=("page", "next_cursor"),
+        rows_path=("options",),
+        continuation="cursor_only",
+    ),
+    status="public",
+)
+
+LIVE_CSMONEY_LISTINGS_RAW: Operation[LiveRawResponse] = Operation(
+    id="live.csmoney.listings_raw",
+    method="POST",
+    path="/v1/live/csmoney/listings",
+    response=LiveRawResponse,
+    auth=True,
+    params_in="body",
+    list_params=frozenset(),
+    csv_params=frozenset(),
+    body_constants={},
+    chunking=None,
+    pagination=Pagination(
+        cursor_field="cursor",
+        next_cursor_path=("page", "next_cursor"),
+        rows_path=None,
+        continuation="cursor_only",
+    ),
+    status="public",
 )
 
 LIVE_STEAM_BUY_ORDERS: Operation[LiveSteamBuyOrdersResponse] = Operation(
@@ -501,7 +775,7 @@ LIVE_STEAM_BUY_ORDERS: Operation[LiveSteamBuyOrdersResponse] = Operation(
     body_constants={"raw_response": False},
     chunking=None,
     pagination=None,
-    status="unreleased",
+    status="public",
 )
 
 LIVE_STEAM_BUY_ORDERS_OPTIONS: Operation[LiveOptionsResponse] = Operation(
@@ -521,7 +795,7 @@ LIVE_STEAM_BUY_ORDERS_OPTIONS: Operation[LiveOptionsResponse] = Operation(
         rows_path=("options",),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_STEAM_BUY_ORDERS_RAW: Operation[LiveRawResponse] = Operation(
@@ -536,7 +810,7 @@ LIVE_STEAM_BUY_ORDERS_RAW: Operation[LiveRawResponse] = Operation(
     body_constants={},
     chunking=None,
     pagination=None,
-    status="unreleased",
+    status="public",
 )
 
 LIVE_STEAM_LISTINGS: Operation[LiveListingsResponse] = Operation(
@@ -556,7 +830,7 @@ LIVE_STEAM_LISTINGS: Operation[LiveListingsResponse] = Operation(
         rows_path=("data", "listings"),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_STEAM_LISTINGS_OPTIONS: Operation[LiveOptionsResponse] = Operation(
@@ -576,7 +850,7 @@ LIVE_STEAM_LISTINGS_OPTIONS: Operation[LiveOptionsResponse] = Operation(
         rows_path=("options",),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_STEAM_LISTINGS_RAW: Operation[LiveRawResponse] = Operation(
@@ -596,7 +870,7 @@ LIVE_STEAM_LISTINGS_RAW: Operation[LiveRawResponse] = Operation(
         rows_path=None,
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_STEAM_SEARCH: Operation[LiveSearchResponse] = Operation(
@@ -616,7 +890,7 @@ LIVE_STEAM_SEARCH: Operation[LiveSearchResponse] = Operation(
         rows_path=("data", "items"),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_STEAM_SEARCH_OPTIONS: Operation[LiveOptionsResponse] = Operation(
@@ -636,7 +910,7 @@ LIVE_STEAM_SEARCH_OPTIONS: Operation[LiveOptionsResponse] = Operation(
         rows_path=("options",),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_STEAM_SEARCH_RAW: Operation[LiveRawResponse] = Operation(
@@ -656,7 +930,7 @@ LIVE_STEAM_SEARCH_RAW: Operation[LiveRawResponse] = Operation(
         rows_path=None,
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_YOUPIN_BUY_ORDERS: Operation[LiveBuyOrdersResponse] = Operation(
@@ -676,7 +950,7 @@ LIVE_YOUPIN_BUY_ORDERS: Operation[LiveBuyOrdersResponse] = Operation(
         rows_path=("data", "buy_orders"),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_YOUPIN_BUY_ORDERS_OPTIONS: Operation[LiveOptionsResponse] = Operation(
@@ -696,7 +970,7 @@ LIVE_YOUPIN_BUY_ORDERS_OPTIONS: Operation[LiveOptionsResponse] = Operation(
         rows_path=("options",),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_YOUPIN_BUY_ORDERS_RAW: Operation[LiveRawResponse] = Operation(
@@ -716,7 +990,7 @@ LIVE_YOUPIN_BUY_ORDERS_RAW: Operation[LiveRawResponse] = Operation(
         rows_path=None,
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_YOUPIN_FLOAT_RANK: Operation[LiveFloatRankResponse] = Operation(
@@ -736,7 +1010,7 @@ LIVE_YOUPIN_FLOAT_RANK: Operation[LiveFloatRankResponse] = Operation(
         rows_path=("data", "rankings"),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_YOUPIN_FLOAT_RANK_OPTIONS: Operation[LiveOptionsResponse] = Operation(
@@ -756,7 +1030,7 @@ LIVE_YOUPIN_FLOAT_RANK_OPTIONS: Operation[LiveOptionsResponse] = Operation(
         rows_path=("options",),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_YOUPIN_FLOAT_RANK_RAW: Operation[LiveRawResponse] = Operation(
@@ -776,7 +1050,42 @@ LIVE_YOUPIN_FLOAT_RANK_RAW: Operation[LiveRawResponse] = Operation(
         rows_path=None,
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
+)
+
+LIVE_YOUPIN_INSPECT_LINKS: Operation[LiveInspectLinksResponse] = Operation(
+    id="live.youpin.inspect_links",
+    method="POST",
+    path="/v1/live/youpin/inspect_links",
+    response=LiveInspectLinksResponse,
+    auth=True,
+    params_in="body",
+    list_params=frozenset({"listing_ids"}),
+    csv_params=frozenset(),
+    body_constants={},
+    chunking=None,
+    pagination=None,
+    status="public",
+)
+
+LIVE_YOUPIN_INSPECT_LINKS_OPTIONS: Operation[LiveOptionsResponse] = Operation(
+    id="live.youpin.inspect_links_options",
+    method="POST",
+    path="/v1/live/youpin/inspect_links/options",
+    response=LiveOptionsResponse,
+    auth=True,
+    params_in="body",
+    list_params=frozenset({"listing_ids"}),
+    csv_params=frozenset(),
+    body_constants={},
+    chunking=None,
+    pagination=Pagination(
+        cursor_field="cursor",
+        next_cursor_path=("page", "next_cursor"),
+        rows_path=("options",),
+        continuation="cursor_only",
+    ),
+    status="public",
 )
 
 LIVE_YOUPIN_LISTING_DETAIL: Operation[LiveListingDetailResponse] = Operation(
@@ -791,7 +1100,7 @@ LIVE_YOUPIN_LISTING_DETAIL: Operation[LiveListingDetailResponse] = Operation(
     body_constants={"raw_response": False},
     chunking=None,
     pagination=None,
-    status="unreleased",
+    status="public",
 )
 
 LIVE_YOUPIN_LISTING_DETAIL_OPTIONS: Operation[LiveOptionsResponse] = Operation(
@@ -811,7 +1120,7 @@ LIVE_YOUPIN_LISTING_DETAIL_OPTIONS: Operation[LiveOptionsResponse] = Operation(
         rows_path=("options",),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_YOUPIN_LISTING_DETAIL_RAW: Operation[LiveRawResponse] = Operation(
@@ -826,7 +1135,7 @@ LIVE_YOUPIN_LISTING_DETAIL_RAW: Operation[LiveRawResponse] = Operation(
     body_constants={},
     chunking=None,
     pagination=None,
-    status="unreleased",
+    status="public",
 )
 
 LIVE_YOUPIN_LISTINGS: Operation[LiveListingsResponse] = Operation(
@@ -846,7 +1155,7 @@ LIVE_YOUPIN_LISTINGS: Operation[LiveListingsResponse] = Operation(
         rows_path=("data", "listings"),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_YOUPIN_LISTINGS_OPTIONS: Operation[LiveOptionsResponse] = Operation(
@@ -866,7 +1175,7 @@ LIVE_YOUPIN_LISTINGS_OPTIONS: Operation[LiveOptionsResponse] = Operation(
         rows_path=("options",),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_YOUPIN_LISTINGS_RAW: Operation[LiveRawResponse] = Operation(
@@ -886,7 +1195,7 @@ LIVE_YOUPIN_LISTINGS_RAW: Operation[LiveRawResponse] = Operation(
         rows_path=None,
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_YOUPIN_SEARCH: Operation[LiveYoupinSearchResponse] = Operation(
@@ -906,7 +1215,7 @@ LIVE_YOUPIN_SEARCH: Operation[LiveYoupinSearchResponse] = Operation(
         rows_path=None,
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_YOUPIN_SEARCH_OPTIONS: Operation[LiveOptionsResponse] = Operation(
@@ -926,7 +1235,7 @@ LIVE_YOUPIN_SEARCH_OPTIONS: Operation[LiveOptionsResponse] = Operation(
         rows_path=("options",),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_YOUPIN_SEARCH_RAW: Operation[LiveRawResponse] = Operation(
@@ -946,7 +1255,7 @@ LIVE_YOUPIN_SEARCH_RAW: Operation[LiveRawResponse] = Operation(
         rows_path=None,
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_YOUPIN_STORE: Operation[LiveListingsResponse] = Operation(
@@ -966,7 +1275,7 @@ LIVE_YOUPIN_STORE: Operation[LiveListingsResponse] = Operation(
         rows_path=("data", "listings"),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_YOUPIN_STORE_OPTIONS: Operation[LiveOptionsResponse] = Operation(
@@ -986,7 +1295,7 @@ LIVE_YOUPIN_STORE_OPTIONS: Operation[LiveOptionsResponse] = Operation(
         rows_path=("options",),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 LIVE_YOUPIN_STORE_RAW: Operation[LiveRawResponse] = Operation(
@@ -1006,7 +1315,7 @@ LIVE_YOUPIN_STORE_RAW: Operation[LiveRawResponse] = Operation(
         rows_path=None,
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 MARKET_BUFF_HISTORY: Operation[BuffMarketHistoryResponse] = Operation(
@@ -1196,7 +1505,7 @@ SALES_CSFLOAT: Operation[CSFloatSalesResponse] = Operation(
         rows_path=("sales",),
         continuation="cursor_only",
     ),
-    status="unreleased",
+    status="public",
 )
 
 SCHEMA: Operation[SchemaResponse] = Operation(
@@ -1206,6 +1515,36 @@ SCHEMA: Operation[SchemaResponse] = Operation(
     response=SchemaResponse,
     auth=True,
     params_in=None,
+    list_params=frozenset(),
+    csv_params=frozenset(),
+    body_constants={},
+    chunking=None,
+    pagination=None,
+    status="public",
+)
+
+STEAM_FX: Operation[SteamFXResponse] = Operation(
+    id="steam_fx",
+    method="GET",
+    path="/v1/fx/steam",
+    response=SteamFXResponse,
+    auth=True,
+    params_in=None,
+    list_params=frozenset(),
+    csv_params=frozenset(),
+    body_constants={},
+    chunking=None,
+    pagination=None,
+    status="public",
+)
+
+STEAM_FX_HISTORY: Operation[SteamFXHistoryResponse] = Operation(
+    id="steam_fx_history",
+    method="POST",
+    path="/v1/fx/steam/history",
+    response=SteamFXHistoryResponse,
+    auth=True,
+    params_in="body",
     list_params=frozenset(),
     csv_params=frozenset(),
     body_constants={},
@@ -1238,6 +1577,21 @@ OPERATIONS: Mapping[str, Operation[Any]] = {
     "live.csfloat.store": LIVE_CSFLOAT_STORE,
     "live.csfloat.store_options": LIVE_CSFLOAT_STORE_OPTIONS,
     "live.csfloat.store_raw": LIVE_CSFLOAT_STORE_RAW,
+    "live.csmoney.bot_listing_detail": LIVE_CSMONEY_BOT_LISTING_DETAIL,
+    "live.csmoney.bot_listing_detail_options": LIVE_CSMONEY_BOT_LISTING_DETAIL_OPTIONS,
+    "live.csmoney.bot_listing_detail_raw": LIVE_CSMONEY_BOT_LISTING_DETAIL_RAW,
+    "live.csmoney.bot_listings": LIVE_CSMONEY_BOT_LISTINGS,
+    "live.csmoney.bot_listings_options": LIVE_CSMONEY_BOT_LISTINGS_OPTIONS,
+    "live.csmoney.bot_listings_raw": LIVE_CSMONEY_BOT_LISTINGS_RAW,
+    "live.csmoney.bot_overstock": LIVE_CSMONEY_BOT_OVERSTOCK,
+    "live.csmoney.bot_overstock_options": LIVE_CSMONEY_BOT_OVERSTOCK_OPTIONS,
+    "live.csmoney.bot_overstock_raw": LIVE_CSMONEY_BOT_OVERSTOCK_RAW,
+    "live.csmoney.listing_detail": LIVE_CSMONEY_LISTING_DETAIL,
+    "live.csmoney.listing_detail_options": LIVE_CSMONEY_LISTING_DETAIL_OPTIONS,
+    "live.csmoney.listing_detail_raw": LIVE_CSMONEY_LISTING_DETAIL_RAW,
+    "live.csmoney.listings": LIVE_CSMONEY_LISTINGS,
+    "live.csmoney.listings_options": LIVE_CSMONEY_LISTINGS_OPTIONS,
+    "live.csmoney.listings_raw": LIVE_CSMONEY_LISTINGS_RAW,
     "live.steam.buy_orders": LIVE_STEAM_BUY_ORDERS,
     "live.steam.buy_orders_options": LIVE_STEAM_BUY_ORDERS_OPTIONS,
     "live.steam.buy_orders_raw": LIVE_STEAM_BUY_ORDERS_RAW,
@@ -1253,6 +1607,8 @@ OPERATIONS: Mapping[str, Operation[Any]] = {
     "live.youpin.float_rank": LIVE_YOUPIN_FLOAT_RANK,
     "live.youpin.float_rank_options": LIVE_YOUPIN_FLOAT_RANK_OPTIONS,
     "live.youpin.float_rank_raw": LIVE_YOUPIN_FLOAT_RANK_RAW,
+    "live.youpin.inspect_links": LIVE_YOUPIN_INSPECT_LINKS,
+    "live.youpin.inspect_links_options": LIVE_YOUPIN_INSPECT_LINKS_OPTIONS,
     "live.youpin.listing_detail": LIVE_YOUPIN_LISTING_DETAIL,
     "live.youpin.listing_detail_options": LIVE_YOUPIN_LISTING_DETAIL_OPTIONS,
     "live.youpin.listing_detail_raw": LIVE_YOUPIN_LISTING_DETAIL_RAW,
@@ -1276,6 +1632,8 @@ OPERATIONS: Mapping[str, Operation[Any]] = {
     "prices.latest_all": PRICES_LATEST_ALL,
     "sales.csfloat": SALES_CSFLOAT,
     "schema": SCHEMA,
+    "steam_fx": STEAM_FX,
+    "steam_fx_history": STEAM_FX_HISTORY,
 }
 
 #: ``live.follow``: a live data path maps to its structured operation, an
@@ -1289,6 +1647,16 @@ LIVE_FOLLOW: Mapping[str, Operation[Any]] = {
     "/v1/live/csfloat/listings/options": LIVE_CSFLOAT_LISTINGS_OPTIONS,
     "/v1/live/csfloat/store": LIVE_CSFLOAT_STORE,
     "/v1/live/csfloat/store/options": LIVE_CSFLOAT_STORE_OPTIONS,
+    "/v1/live/csmoney/bot_listing_detail": LIVE_CSMONEY_BOT_LISTING_DETAIL,
+    "/v1/live/csmoney/bot_listing_detail/options": LIVE_CSMONEY_BOT_LISTING_DETAIL_OPTIONS,
+    "/v1/live/csmoney/bot_listings": LIVE_CSMONEY_BOT_LISTINGS,
+    "/v1/live/csmoney/bot_listings/options": LIVE_CSMONEY_BOT_LISTINGS_OPTIONS,
+    "/v1/live/csmoney/bot_overstock": LIVE_CSMONEY_BOT_OVERSTOCK,
+    "/v1/live/csmoney/bot_overstock/options": LIVE_CSMONEY_BOT_OVERSTOCK_OPTIONS,
+    "/v1/live/csmoney/listing_detail": LIVE_CSMONEY_LISTING_DETAIL,
+    "/v1/live/csmoney/listing_detail/options": LIVE_CSMONEY_LISTING_DETAIL_OPTIONS,
+    "/v1/live/csmoney/listings": LIVE_CSMONEY_LISTINGS,
+    "/v1/live/csmoney/listings/options": LIVE_CSMONEY_LISTINGS_OPTIONS,
     "/v1/live/steam/buy_orders": LIVE_STEAM_BUY_ORDERS,
     "/v1/live/steam/buy_orders/options": LIVE_STEAM_BUY_ORDERS_OPTIONS,
     "/v1/live/steam/listings": LIVE_STEAM_LISTINGS,
@@ -1299,6 +1667,8 @@ LIVE_FOLLOW: Mapping[str, Operation[Any]] = {
     "/v1/live/youpin/buy_orders/options": LIVE_YOUPIN_BUY_ORDERS_OPTIONS,
     "/v1/live/youpin/float_rank": LIVE_YOUPIN_FLOAT_RANK,
     "/v1/live/youpin/float_rank/options": LIVE_YOUPIN_FLOAT_RANK_OPTIONS,
+    "/v1/live/youpin/inspect_links": LIVE_YOUPIN_INSPECT_LINKS,
+    "/v1/live/youpin/inspect_links/options": LIVE_YOUPIN_INSPECT_LINKS_OPTIONS,
     "/v1/live/youpin/listing_detail": LIVE_YOUPIN_LISTING_DETAIL,
     "/v1/live/youpin/listing_detail/options": LIVE_YOUPIN_LISTING_DETAIL_OPTIONS,
     "/v1/live/youpin/listings": LIVE_YOUPIN_LISTINGS,
@@ -1314,9 +1684,11 @@ LIVE_FOLLOW: Mapping[str, Operation[Any]] = {
 LiveFollowResponse = Union[
     LiveBuyOrdersResponse,
     LiveFloatRankResponse,
+    LiveInspectLinksResponse,
     LiveListingDetailResponse,
     LiveListingsResponse,
     LiveOptionsResponse,
+    LiveOverstockResponse,
     LiveSearchResponse,
     LiveSteamBuyOrdersResponse,
     LiveYoupinSearchResponse,
@@ -1874,6 +2246,164 @@ ROWS: Mapping[type[_Response], RowTable] = {
             RowColumn(
                 name="steam_close_time", source="level", level=1, path=("steam", "close_time")
             ),
+            RowColumn(
+                name="csmoney_open_ask", source="level", level=1, path=("csmoney", "open_ask")
+            ),
+            RowColumn(
+                name="csmoney_high_ask", source="level", level=1, path=("csmoney", "high_ask")
+            ),
+            RowColumn(name="csmoney_low_ask", source="level", level=1, path=("csmoney", "low_ask")),
+            RowColumn(
+                name="csmoney_close_ask", source="level", level=1, path=("csmoney", "close_ask")
+            ),
+            RowColumn(
+                name="csmoney_ask_volume", source="level", level=1, path=("csmoney", "ask_volume")
+            ),
+            RowColumn(
+                name="csmoney_open_bid", source="level", level=1, path=("csmoney", "open_bid")
+            ),
+            RowColumn(
+                name="csmoney_high_bid", source="level", level=1, path=("csmoney", "high_bid")
+            ),
+            RowColumn(name="csmoney_low_bid", source="level", level=1, path=("csmoney", "low_bid")),
+            RowColumn(
+                name="csmoney_close_bid", source="level", level=1, path=("csmoney", "close_bid")
+            ),
+            RowColumn(
+                name="csmoney_bid_volume", source="level", level=1, path=("csmoney", "bid_volume")
+            ),
+            RowColumn(
+                name="csmoney_sample_count",
+                source="level",
+                level=1,
+                path=("csmoney", "sample_count"),
+            ),
+            RowColumn(
+                name="csmoney_open_time", source="level", level=1, path=("csmoney", "open_time")
+            ),
+            RowColumn(
+                name="csmoney_close_time", source="level", level=1, path=("csmoney", "close_time")
+            ),
+            RowColumn(
+                name="csmoney_trade_open_ask",
+                source="level",
+                level=1,
+                path=("csmoney_trade", "open_ask"),
+            ),
+            RowColumn(
+                name="csmoney_trade_high_ask",
+                source="level",
+                level=1,
+                path=("csmoney_trade", "high_ask"),
+            ),
+            RowColumn(
+                name="csmoney_trade_low_ask",
+                source="level",
+                level=1,
+                path=("csmoney_trade", "low_ask"),
+            ),
+            RowColumn(
+                name="csmoney_trade_close_ask",
+                source="level",
+                level=1,
+                path=("csmoney_trade", "close_ask"),
+            ),
+            RowColumn(
+                name="csmoney_trade_ask_volume",
+                source="level",
+                level=1,
+                path=("csmoney_trade", "ask_volume"),
+            ),
+            RowColumn(
+                name="csmoney_trade_open_bid",
+                source="level",
+                level=1,
+                path=("csmoney_trade", "open_bid"),
+            ),
+            RowColumn(
+                name="csmoney_trade_high_bid",
+                source="level",
+                level=1,
+                path=("csmoney_trade", "high_bid"),
+            ),
+            RowColumn(
+                name="csmoney_trade_low_bid",
+                source="level",
+                level=1,
+                path=("csmoney_trade", "low_bid"),
+            ),
+            RowColumn(
+                name="csmoney_trade_close_bid",
+                source="level",
+                level=1,
+                path=("csmoney_trade", "close_bid"),
+            ),
+            RowColumn(
+                name="csmoney_trade_bid_volume",
+                source="level",
+                level=1,
+                path=("csmoney_trade", "bid_volume"),
+            ),
+            RowColumn(
+                name="csmoney_trade_sample_count",
+                source="level",
+                level=1,
+                path=("csmoney_trade", "sample_count"),
+            ),
+            RowColumn(
+                name="csmoney_trade_open_time",
+                source="level",
+                level=1,
+                path=("csmoney_trade", "open_time"),
+            ),
+            RowColumn(
+                name="csmoney_trade_close_time",
+                source="level",
+                level=1,
+                path=("csmoney_trade", "close_time"),
+            ),
+            RowColumn(
+                name="lisskins_open_ask", source="level", level=1, path=("lisskins", "open_ask")
+            ),
+            RowColumn(
+                name="lisskins_high_ask", source="level", level=1, path=("lisskins", "high_ask")
+            ),
+            RowColumn(
+                name="lisskins_low_ask", source="level", level=1, path=("lisskins", "low_ask")
+            ),
+            RowColumn(
+                name="lisskins_close_ask", source="level", level=1, path=("lisskins", "close_ask")
+            ),
+            RowColumn(
+                name="lisskins_ask_volume", source="level", level=1, path=("lisskins", "ask_volume")
+            ),
+            RowColumn(
+                name="lisskins_open_bid", source="level", level=1, path=("lisskins", "open_bid")
+            ),
+            RowColumn(
+                name="lisskins_high_bid", source="level", level=1, path=("lisskins", "high_bid")
+            ),
+            RowColumn(
+                name="lisskins_low_bid", source="level", level=1, path=("lisskins", "low_bid")
+            ),
+            RowColumn(
+                name="lisskins_close_bid", source="level", level=1, path=("lisskins", "close_bid")
+            ),
+            RowColumn(
+                name="lisskins_bid_volume", source="level", level=1, path=("lisskins", "bid_volume")
+            ),
+            RowColumn(
+                name="lisskins_sample_count",
+                source="level",
+                level=1,
+                path=("lisskins", "sample_count"),
+            ),
+            RowColumn(
+                name="lisskins_open_time", source="level", level=1, path=("lisskins", "open_time")
+            ),
+            RowColumn(
+                name="lisskins_close_time", source="level", level=1, path=("lisskins", "close_time")
+            ),
         ),
     ),
     ItemLiquidityResponse: RowTable(
@@ -2108,6 +2638,57 @@ ROWS: Mapping[type[_Response], RowTable] = {
             RowColumn(name="steam_bid", source="level", level=0, path=("steam", "bid")),
             RowColumn(
                 name="steam_bid_volume", source="level", level=0, path=("steam", "bid_volume")
+            ),
+            RowColumn(
+                name="csmoney_updated_at", source="level", level=0, path=("csmoney", "updated_at")
+            ),
+            RowColumn(
+                name="csmoney_collected_at",
+                source="level",
+                level=0,
+                path=("csmoney", "collected_at"),
+            ),
+            RowColumn(name="csmoney_ask", source="level", level=0, path=("csmoney", "ask")),
+            RowColumn(
+                name="csmoney_ask_volume", source="level", level=0, path=("csmoney", "ask_volume")
+            ),
+            RowColumn(name="csmoney_bid", source="level", level=0, path=("csmoney", "bid")),
+            RowColumn(
+                name="csmoney_trade_updated_at",
+                source="level",
+                level=0,
+                path=("csmoney_trade", "updated_at"),
+            ),
+            RowColumn(
+                name="csmoney_trade_collected_at",
+                source="level",
+                level=0,
+                path=("csmoney_trade", "collected_at"),
+            ),
+            RowColumn(
+                name="csmoney_trade_ask", source="level", level=0, path=("csmoney_trade", "ask")
+            ),
+            RowColumn(
+                name="csmoney_trade_ask_volume",
+                source="level",
+                level=0,
+                path=("csmoney_trade", "ask_volume"),
+            ),
+            RowColumn(
+                name="csmoney_trade_bid", source="level", level=0, path=("csmoney_trade", "bid")
+            ),
+            RowColumn(
+                name="lisskins_updated_at", source="level", level=0, path=("lisskins", "updated_at")
+            ),
+            RowColumn(
+                name="lisskins_collected_at",
+                source="level",
+                level=0,
+                path=("lisskins", "collected_at"),
+            ),
+            RowColumn(name="lisskins_ask", source="level", level=0, path=("lisskins", "ask")),
+            RowColumn(
+                name="lisskins_ask_volume", source="level", level=0, path=("lisskins", "ask_volume")
             ),
         ),
     ),

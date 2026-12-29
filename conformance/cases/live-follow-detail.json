@@ -3,7 +3,7 @@
   "description": "live.follow posts a row's detail_query body plus raw_response:false and returns the structured detail.",
   "operation": "live.follow",
   "mode": "follow",
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {
     "path": "/v1/live/csfloat/listing_detail",
     "body": {

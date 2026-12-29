@@ -1,0 +1,77 @@
+{
+  "id": "latest-csmoney",
+  "description": "CS.MONEY Market and Trade have independent asks and bids.",
+  "operation": "prices.latest",
+  "depends_on_unreleased": false,
+  "params": {
+    "items": [
+      "AK-47 | Redline (Field-Tested)"
+    ],
+    "sources": [
+      "csmoney",
+      "csmoney_trade"
+    ]
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "latest-csmoney.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/prices/latest",
+        "json": {
+          "items": [
+            "AK-47 | Redline (Field-Tested)"
+          ],
+          "sources": [
+            "csmoney",
+            "csmoney_trade"
+          ]
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "items",
+          "AK-47 | Redline (Field-Tested)",
+          "csmoney",
+          "ask"
+        ],
+        "equals": 24.43
+      },
+      {
+        "path": [
+          "items",
+          "AK-47 | Redline (Field-Tested)",
+          "csmoney",
+          "bid"
+        ],
+        "equals": 21.41
+      },
+      {
+        "path": [
+          "items",
+          "AK-47 | Redline (Field-Tested)",
+          "csmoney_trade",
+          "ask"
+        ],
+        "equals": 26.74
+      },
+      {
+        "path": [
+          "items",
+          "AK-47 | Redline (Field-Tested)",
+          "csmoney_trade",
+          "bid"
+        ],
+        "equals": 24.16
+      }
+    ],
+    "sleeps": []
+  }
+}

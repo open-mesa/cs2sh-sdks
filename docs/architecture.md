@@ -52,7 +52,9 @@ decides where each enters:
   `spec/overlay.yaml`, backed by a captured response under `shared/fixtures/`
   or by the server's behavior.
 - **Live routes** enter from `spec/live-capabilities.json`, a copy of the
-  manifest the API serves at `GET /v1/live/capabilities`. Its JSON Schemas
+  manifest the API serves at `GET /v1/live/capabilities`. Each data and
+  options path must have a matching public POST operation. The raw and
+  structured methods share one operation ID. The manifest's JSON Schemas
   (Draft 2020-12) are converted into named IR types, so a live schema change
   reaches the SDKs on the next build without overlay edits, unless it
   introduces a type the overlay must name.
@@ -65,6 +67,13 @@ decides where each enters:
   left out. They are not part of this tree, and `generate.py` reports each as
   skipped. Nothing here reads a file outside this tree to build or test.
 
+## Price comparisons
+
+The source order also determines tie breaks. The default comparison includes
+CS.MONEY Market and its Instant Sell bid. LIS-SKINS and Skinport contribute
+asks only. The helpers compare CS.MONEY Trade quotes only when the caller
+selects `csmoney_trade`. Row and CSV exports retain all sources.
+
 ## The Overlay
 
 `spec/overlay.yaml` sections, in file order:
@@ -75,7 +84,7 @@ decides where each enters:
 | `names.components` | Spec component -> SDK type name. Several components mapped to one name are merged: union of fields, required only where every source requires it, nullable where any source allows null; field types must agree |
 | `names.inline` | Names for inline spec objects (`SchemaItem.rarity` -> `SchemaItemRarity`) |
 | `enums` | Named enums; which spec sites they cover |
-| `types` | Patches to converted types (`add_fields`, `set_fields`, `optional_fields`) and new types for unreleased routes |
+| `types` | Patches to converted types (`add_fields`, `set_fields`, `optional_fields`, `required_fields`, `field_order`) and SDK-owned types |
 | `live` | How the capabilities manifest becomes types and operations: data and envelope names per pair, row paths, `$defs` and inline names, request fields |
 | `operations` | Per-operation SDK metadata (below) |
 | `fixtures` | Which operation each shared fixture answers; a fixture missing from this list fails `check_fixtures.py` |
@@ -154,13 +163,17 @@ language can tell them apart.
 
 ### Live conversion
 
-Each pair in the manifest (13 today) becomes three operations:
+Each pair in the manifest (14 today) becomes three operations:
 
 | Operation | Sends | Returns |
 | --- | --- | --- |
 | `live.<market>.<op>` | params plus `raw_response:false` | the structured envelope (`Live<Data>Response`) |
 | `live.<market>.<op>_raw` | params only (the server defaults to raw) | `LiveRawResponse`, data untyped |
 | `live.<market>.<op>_options` | `field`, `contains` and context | `LiveOptionsResponse` |
+
+A pair whose `request_schema` has no `raw_response` (`youpin/inspect_links`)
+has one response format: its call sends the params only, and it gets no `_raw`
+operation.
 
 `$defs` become `Live<Name>` types (overrides in `live.def_names`), and
 structurally identical inline objects must share one name (`live.inline_names`)

@@ -39,14 +39,17 @@ __all__ = [
     "rows_to_csv",
 ]
 
-#: Objects that carry the six latest per-source price blocks.
+#: Objects that carry the latest per-source price blocks.
 _PriceCarrier = Union[Item, Variant]
 
-#: The six sources in their spec order (ties resolve to the earlier one).
+#: The price sources in their spec order (ties resolve to the earlier one).
 _SOURCES: tuple[str, ...] = get_args(Source)
 
-#: Sources that carry a bid; Skinport is ask-only.
-_BID_SOURCES: tuple[str, ...] = tuple(name for name in _SOURCES if name != "skinport")
+#: CS.MONEY Trade quotes use trade balance. Include them only on explicit request.
+_CASH_SOURCES = tuple(name for name in _SOURCES if name != "csmoney_trade")
+_BID_SOURCES: tuple[str, ...] = tuple(
+    name for name in _SOURCES if name not in ("skinport", "lisskins")
+)
 
 
 @dataclass
@@ -78,13 +81,13 @@ def best_ask_entry(item: _PriceCarrier, source: Optional[Source] = None) -> Opti
     """The lowest non-null ``ask`` as a :class:`PriceEntry`.
 
     With ``source`` given, that source's ask (or ``None`` when the source or
-    its ask is absent). Otherwise the lowest ask across the six sources; ties
+    its ask is absent). Otherwise the lowest ask excluding trade balance. Ties
     resolve to the first source in spec order. ``None`` when no ask exists.
     """
     if source is not None:
         return _entry(item, source, "ask")
     best: Optional[PriceEntry] = None
-    for name in _SOURCES:
+    for name in _CASH_SOURCES:
         entry = _entry(item, name, "ask")
         if entry is not None and (best is None or entry.price < best.price):
             best = entry
@@ -94,14 +97,16 @@ def best_ask_entry(item: _PriceCarrier, source: Optional[Source] = None) -> Opti
 def best_bid_entry(item: _PriceCarrier, source: Optional[Source] = None) -> Optional[PriceEntry]:
     """The highest non-null ``bid`` as a :class:`PriceEntry`.
 
-    Every source except ``skinport`` carries a bid (``csfloat``'s comes from its
-    buy orders); ``skinport`` is ask-only, so asking for it yields ``None``.
+    Skinport and LIS-SKINS have no bids. CS.MONEY Instant Sell is a cash bid.
+    Pass ``csmoney_trade`` explicitly for trade credit.
     Ties resolve to the first source in spec order. ``None`` when no bid exists.
     """
     if source is not None:
         return _entry(item, source, "bid") if source in _BID_SOURCES else None
     best: Optional[PriceEntry] = None
     for name in _BID_SOURCES:
+        if name == "csmoney_trade":
+            continue
         entry = _entry(item, name, "bid")
         if entry is not None and (best is None or entry.price > best.price):
             best = entry

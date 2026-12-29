@@ -1,0 +1,102 @@
+{
+  "id": "live-structured-only",
+  "description": "live.youpin.inspect_links has one response format, so it sends no raw_response, and returns structured rows.",
+  "operation": "live.youpin.inspect_links",
+  "depends_on_unreleased": false,
+  "params": {
+    "listing_ids": [
+      "2124180122",
+      "2186606046",
+      "2197794374"
+    ]
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body_fixture": "live-youpin-inspect-links.json"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/live/youpin/inspect_links",
+        "json": {
+          "listing_ids": [
+            "2124180122",
+            "2186606046",
+            "2197794374"
+          ]
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": [
+          "operation"
+        ],
+        "equals": "inspect_links"
+      },
+      {
+        "path": [
+          "data",
+          "listings"
+        ],
+        "count": 3
+      },
+      {
+        "path": [
+          "data",
+          "listings",
+          0,
+          "id"
+        ],
+        "equals": "2124180122"
+      },
+      {
+        "path": [
+          "data",
+          "listings",
+          0,
+          "item",
+          "asset_id"
+        ],
+        "equals": "54076521133"
+      },
+      {
+        "path": [
+          "data",
+          "listings",
+          0,
+          "item",
+          "inspect_link"
+        ],
+        "equals": "steam://run/730/en/+csgo_econ_action_preview%200010ADF5D8B9C9011807209A02280530043881E3F2F403408001621408031084451DD7A3303F3D4005F8BB4500FBB63B621408001084451D14AE473F3DDEF745BE4500886239621408001084451D48E13A3F3D28CDFEBD45001ECC3A621408001084451D8FC2353F3DB05856BD450028CCB9621408021084451DA4703D3F3D1D45493E4500E15D3B689A01700819028FED"
+      },
+      {
+        "path": [
+          "data",
+          "listings",
+          1,
+          "item",
+          "stickers",
+          4,
+          "rotation"
+        ],
+        "equals": -3
+      },
+      {
+        "path": [
+          "data",
+          "listings",
+          1,
+          "item",
+          "charms",
+          0,
+          "offset_z"
+        ],
+        "equals": 11.018394
+      }
+    ]
+  }
+}

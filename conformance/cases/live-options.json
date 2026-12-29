@@ -2,7 +2,7 @@
   "id": "live-options",
   "description": "The _options variant posts field and context to the /options path.",
   "operation": "live.csfloat.listings_options",
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {
     "field": "listing_type",
     "contains": "buy"

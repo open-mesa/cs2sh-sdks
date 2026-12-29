@@ -2,7 +2,7 @@
   "id": "sales-csfloat-page",
   "description": "POST /v1/sales/csfloat returns one page of sales.",
   "operation": "sales.csfloat",
-  "depends_on_unreleased": true,
+  "depends_on_unreleased": false,
   "params": {
     "market_hash_name": "AK-47 | Aphrodite (Field-Tested)",
     "start": "2026-10-04",

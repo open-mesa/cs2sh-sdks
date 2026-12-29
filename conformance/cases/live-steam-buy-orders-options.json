@@ -1,0 +1,9 @@
+{
+  "id": "live-steam-buy-orders-options",
+  "description": "live.steam.buy_orders_options sends the options request and propagates plan restrictions.",
+  "operation": "live.steam.buy_orders_options",
+  "depends_on_unreleased": false,
+  "params": {"field": "sort.field"},
+  "responses": [{"status": 403, "headers": {"X-Request-ID": "f-1"}, "body": {"error": "forbidden", "message": "Your plan does not include this endpoint.", "request_id": "f-1"}}],
+  "expect": {"requests": [{"method": "POST", "path": "/v1/live/steam/buy_orders/options", "json": {"field": "sort.field"}}], "error": {"class": "forbidden", "status": 403, "code": "forbidden"}, "sleeps": []}
+}
